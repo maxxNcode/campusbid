@@ -115,7 +115,7 @@ describe.skipIf(!supabaseConfigured)('purchase requests and meetups', () => {
     const req = (await send(buyer, id)).data!
     for (const who of [buyer, buyer2, outsider]) {
       expect((await who.client.rpc('accept_purchase_request', { target_request_id: req.id })).error).not.toBeNull()
-      expect((await who.client.rpc('decline_purchase_request', { target_request_id: req.id, decline_reason: null })).error).not.toBeNull()
+      expect((await who.client.rpc('decline_purchase_request', { target_request_id: req.id, decline_reason: null as unknown as string })).error).not.toBeNull()
     }
     expect(await requestStatus(req.id)).toBe('pending')
     expect(await listingStatus(id)).toBe('active')

@@ -3,6 +3,12 @@ import { fetchMyListings } from './listings'
 import { demo, demoMode } from './demo'
 import type { Listing, MeetupPlace, PurchaseRequest } from '../types/database'
 
+// Blank optional text is sent as SQL null. The generated types list every
+// function argument as plain text, although these functions accept null.
+function optionalText(value: string): string {
+  return (value.trim() === '' ? null : value) as string
+}
+
 // Messages written for people come from the database functions (error codes
 // P0001, P0002 and 42501). Anything else gets a general message.
 export function requestErrorMessage(error: { code?: string; message: string }): string {
@@ -50,7 +56,7 @@ export async function sendPurchaseRequest(
   if (demoMode) return demo.sendPurchaseRequest(listingId, note, place, meetupIso)
   const { data, error } = await supabase.rpc('send_purchase_request', {
     target_listing_id: listingId,
-    request_note: note.trim() === '' ? null : note,
+    request_note: optionalText(note),
     place,
     meetup_time: meetupIso,
   })
@@ -69,7 +75,7 @@ export async function declinePurchaseRequest(id: number, reason: string): Promis
   if (demoMode) return demo.declinePurchaseRequest(id, reason)
   const { data, error } = await supabase.rpc('decline_purchase_request', {
     target_request_id: id,
-    decline_reason: reason.trim() === '' ? null : reason,
+    decline_reason: optionalText(reason),
   })
   if (error) throw error
   return data

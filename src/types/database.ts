@@ -1,217 +1,248 @@
-// Database types in the shape produced by `supabase gen types typescript`.
-// Regenerate after each migration once the Supabase project exists (see README).
+// Generated from the live schema with the Supabase type generator (public schema).
+// Regenerate after each migration (see README); keep the short aliases at the end.
 
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
   public: {
     Tables: {
-      profiles: {
-        Row: {
-          id: string
-          full_name: string
-          program: string
-          year_level: number
-          is_admin: boolean
-          approval_status: Database['public']['Enums']['approval_status']
-          reviewed_by: string | null
-          reviewed_at: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id: string
-          full_name: string
-          program: string
-          year_level: number
-          is_admin?: boolean
-          approval_status?: Database['public']['Enums']['approval_status']
-          reviewed_by?: string | null
-          reviewed_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          full_name?: string
-          program?: string
-          year_level?: number
-          is_admin?: boolean
-          approval_status?: Database['public']['Enums']['approval_status']
-          reviewed_by?: string | null
-          reviewed_at?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: 'profiles_reviewed_by_fkey'
-            columns: ['reviewed_by']
-            isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
-          },
-        ]
-      }
       categories: {
         Row: {
+          created_at: string
           id: number
           name: string
           slug: string
-          created_at: string
         }
+        ComputedFields: never
         Insert: {
+          created_at?: string
           id?: never
           name: string
           slug: string
-          created_at?: string
         }
         Update: {
+          created_at?: string
           id?: never
           name?: string
           slug?: string
-          created_at?: string
         }
         Relationships: []
       }
       listings: {
         Row: {
-          id: number
-          seller_id: string
           category_id: number
-          program: string
-          title: string
+          condition: Database["public"]["Enums"]["item_condition"]
+          created_at: string
           description: string
-          price: number
-          condition: Database['public']['Enums']['item_condition']
-          model_or_edition: string | null
+          id: number
           included_parts: string | null
           known_defects: string
+          model_or_edition: string | null
           photo_path: string | null
-          status: Database['public']['Enums']['listing_status']
-          created_at: string
+          price: number
+          program: string
+          seller_id: string
+          status: Database["public"]["Enums"]["listing_status"]
+          title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          id?: never
-          seller_id?: string
           category_id: number
-          program: string
-          title: string
+          condition: Database["public"]["Enums"]["item_condition"]
+          created_at?: string
           description: string
-          price: number
-          condition: Database['public']['Enums']['item_condition']
-          model_or_edition?: string | null
+          id?: never
           included_parts?: string | null
           known_defects: string
+          model_or_edition?: string | null
           photo_path?: string | null
-          status?: Database['public']['Enums']['listing_status']
-          created_at?: string
+          price: number
+          program: string
+          seller_id?: string
+          status?: Database["public"]["Enums"]["listing_status"]
+          title: string
           updated_at?: string
         }
         Update: {
-          id?: never
-          seller_id?: string
           category_id?: number
-          program?: string
-          title?: string
+          condition?: Database["public"]["Enums"]["item_condition"]
+          created_at?: string
           description?: string
-          price?: number
-          condition?: Database['public']['Enums']['item_condition']
-          model_or_edition?: string | null
+          id?: never
           included_parts?: string | null
           known_defects?: string
+          model_or_edition?: string | null
           photo_path?: string | null
-          status?: Database['public']['Enums']['listing_status']
-          created_at?: string
+          price?: number
+          program?: string
+          seller_id?: string
+          status?: Database["public"]["Enums"]["listing_status"]
+          title?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'listings_seller_id_fkey'
-            columns: ['seller_id']
+            foreignKeyName: "listings_category_id_fkey"
+            columns: ["category_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'listings_category_id_fkey'
-            columns: ['category_id']
+            foreignKeyName: "listings_seller_id_fkey"
+            columns: ["seller_id"]
             isOneToOne: false
-            referencedRelation: 'categories'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
       meetup_places: {
-        Row: { id: number; name: string; is_active: boolean; sort_order: number }
-        Insert: { id?: never; name: string; is_active?: boolean; sort_order?: number }
-        Update: { id?: never; name?: string; is_active?: boolean; sort_order?: number }
-        Relationships: []
-      }
-      purchase_requests: {
         Row: {
           id: number
-          listing_id: number
-          buyer_id: string
-          note: string | null
-          status: Database['public']['Enums']['request_status']
-          meetup_place: string
-          meetup_at: string
-          price_seen: number
-          accepted_at: string | null
-          completed_at: string | null
-          closed_at: string | null
-          closed_reason: string | null
-          created_at: string
-          updated_at: string
+          is_active: boolean
+          name: string
+          sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id?: never
-          listing_id: number
-          buyer_id?: string
-          note?: string | null
-          status?: Database['public']['Enums']['request_status']
-          meetup_place: string
-          meetup_at: string
-          price_seen: number
-          accepted_at?: string | null
-          completed_at?: string | null
-          closed_at?: string | null
-          closed_reason?: string | null
-          created_at?: string
-          updated_at?: string
+          is_active?: boolean
+          name: string
+          sort_order?: number
         }
         Update: {
           id?: never
-          listing_id?: number
-          buyer_id?: string
-          note?: string | null
-          status?: Database['public']['Enums']['request_status']
-          meetup_place?: string
-          meetup_at?: string
-          price_seen?: number
+          is_active?: boolean
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          approval_status: Database["public"]["Enums"]["approval_status"]
+          created_at: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          program: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          year_level: number
+        }
+        ComputedFields: never
+        Insert: {
+          approval_status?: Database["public"]["Enums"]["approval_status"]
+          created_at?: string
+          full_name: string
+          id: string
+          is_admin?: boolean
+          program: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          year_level: number
+        }
+        Update: {
+          approval_status?: Database["public"]["Enums"]["approval_status"]
+          created_at?: string
+          full_name?: string
+          id?: string
+          is_admin?: boolean
+          program?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          updated_at?: string
+          year_level?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_requests: {
+        Row: {
+          accepted_at: string | null
+          buyer_id: string
+          closed_at: string | null
+          closed_reason: string | null
+          completed_at: string | null
+          created_at: string
+          id: number
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note: string | null
+          price_seen: number
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
           accepted_at?: string | null
-          completed_at?: string | null
+          buyer_id?: string
           closed_at?: string | null
           closed_reason?: string | null
+          completed_at?: string | null
           created_at?: string
+          id?: never
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note?: string | null
+          price_seen: number
+          status?: Database["public"]["Enums"]["request_status"]
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          buyer_id?: string
+          closed_at?: string | null
+          closed_reason?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: never
+          listing_id?: number
+          meetup_at?: string
+          meetup_place?: string
+          note?: string | null
+          price_seen?: number
+          status?: Database["public"]["Enums"]["request_status"]
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: 'purchase_requests_listing_id_fkey'
-            columns: ['listing_id']
+            foreignKeyName: "purchase_requests_buyer_id_fkey"
+            columns: ["buyer_id"]
             isOneToOne: false
-            referencedRelation: 'listings'
-            referencedColumns: ['id']
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'purchase_requests_buyer_id_fkey'
-            columns: ['buyer_id']
+            foreignKeyName: "purchase_requests_listing_id_fkey"
+            columns: ["listing_id"]
             isOneToOne: false
-            referencedRelation: 'profiles'
-            referencedColumns: ['id']
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -220,6 +251,81 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_purchase_request: {
+        Args: { target_request_id: number }
+        Returns: {
+          accepted_at: string | null
+          buyer_id: string
+          closed_at: string | null
+          closed_reason: string | null
+          completed_at: string | null
+          created_at: string
+          id: number
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note: string | null
+          price_seen: number
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchase_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_purchase_request: {
+        Args: { cancel_reason: string; target_request_id: number }
+        Returns: {
+          accepted_at: string | null
+          buyer_id: string
+          closed_at: string | null
+          closed_reason: string | null
+          completed_at: string | null
+          created_at: string
+          id: number
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note: string | null
+          price_seen: number
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchase_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      complete_purchase_request: {
+        Args: { target_request_id: number }
+        Returns: {
+          accepted_at: string | null
+          buyer_id: string
+          closed_at: string | null
+          closed_reason: string | null
+          completed_at: string | null
+          created_at: string
+          id: number
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note: string | null
+          price_seen: number
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchase_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       current_user_has_request_on: {
         Args: { target_listing_id: number }
         Returns: boolean
@@ -232,69 +338,142 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
-      listing_photo_in_use: {
-        Args: { path: string }
-        Returns: boolean
+      decline_purchase_request: {
+        Args: { decline_reason: string; target_request_id: number }
+        Returns: {
+          accepted_at: string | null
+          buyer_id: string
+          closed_at: string | null
+          closed_reason: string | null
+          completed_at: string | null
+          created_at: string
+          id: number
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note: string | null
+          price_seen: number
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchase_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
-      listing_photo_path_is_own: {
-        Args: { path: string }
-        Returns: boolean
-      }
+      listing_photo_in_use: { Args: { path: string }; Returns: boolean }
+      listing_photo_path_is_own: { Args: { path: string }; Returns: boolean }
       member_names: {
         Args: { member_ids: string[] }
         Returns: {
-          id: string
           full_name: string
+          id: string
         }[]
       }
       pending_accounts: {
         Args: Record<PropertyKey, never>
         Returns: {
-          id: string
+          created_at: string
           email: string
           full_name: string
+          id: string
           program: string
           year_level: number
-          created_at: string
         }[]
-      }
-      send_purchase_request: {
-        Args: { target_listing_id: number; request_note: string | null; place: string; meetup_time: string }
-        Returns: Database['public']['Tables']['purchase_requests']['Row']
-      }
-      accept_purchase_request: {
-        Args: { target_request_id: number }
-        Returns: Database['public']['Tables']['purchase_requests']['Row']
-      }
-      decline_purchase_request: {
-        Args: { target_request_id: number; decline_reason: string | null }
-        Returns: Database['public']['Tables']['purchase_requests']['Row']
-      }
-      cancel_purchase_request: {
-        Args: { target_request_id: number; cancel_reason: string }
-        Returns: Database['public']['Tables']['purchase_requests']['Row']
-      }
-      complete_purchase_request: {
-        Args: { target_request_id: number }
-        Returns: Database['public']['Tables']['purchase_requests']['Row']
-      }
-      withdraw_listing: {
-        Args: { target_listing_id: number }
-        Returns: Database['public']['Tables']['listings']['Row']
       }
       review_account: {
         Args: {
+          decision: Database["public"]["Enums"]["approval_status"]
           target_profile_id: string
-          decision: Database['public']['Enums']['approval_status']
         }
-        Returns: Database['public']['Tables']['profiles']['Row']
+        Returns: {
+          approval_status: Database["public"]["Enums"]["approval_status"]
+          created_at: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          program: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          year_level: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      send_purchase_request: {
+        Args: {
+          meetup_time: string
+          place: string
+          request_note: string
+          target_listing_id: number
+        }
+        Returns: {
+          accepted_at: string | null
+          buyer_id: string
+          closed_at: string | null
+          closed_reason: string | null
+          completed_at: string | null
+          created_at: string
+          id: number
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note: string | null
+          price_seen: number
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchase_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      withdraw_listing: {
+        Args: { target_listing_id: number }
+        Returns: {
+          category_id: number
+          condition: Database["public"]["Enums"]["item_condition"]
+          created_at: string
+          description: string
+          id: number
+          included_parts: string | null
+          known_defects: string
+          model_or_edition: string | null
+          photo_path: string | null
+          price: number
+          program: string
+          seller_id: string
+          status: Database["public"]["Enums"]["listing_status"]
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "listings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {
-      approval_status: 'pending' | 'approved' | 'rejected'
-      item_condition: 'new' | 'like_new' | 'good' | 'fair' | 'poor'
-      listing_status: 'active' | 'reserved' | 'sold' | 'withdrawn'
-      request_status: 'pending' | 'accepted' | 'declined' | 'cancelled' | 'completed'
+      approval_status: "pending" | "approved" | "rejected"
+      item_condition: "new" | "like_new" | "good" | "fair" | "poor"
+      listing_status: "active" | "reserved" | "sold" | "withdrawn"
+      request_status:
+        | "pending"
+        | "accepted"
+        | "declined"
+        | "cancelled"
+        | "completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -302,7 +481,142 @@ export type Database = {
   }
 }
 
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      approval_status: ["pending", "approved", "rejected"],
+      item_condition: ["new", "like_new", "good", "fair", "poor"],
+      listing_status: ["active", "reserved", "sold", "withdrawn"],
+      request_status: [
+        "pending",
+        "accepted",
+        "declined",
+        "cancelled",
+        "completed",
+      ],
+    },
+  },
+} as const
+
 type PublicSchema = Database['public']
+
 
 export type Profile = PublicSchema['Tables']['profiles']['Row']
 export type Category = PublicSchema['Tables']['categories']['Row']
