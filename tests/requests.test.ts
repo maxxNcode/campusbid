@@ -46,7 +46,7 @@ describe.skipIf(!supabaseConfigured)('purchase requests and meetups', () => {
   async function approvedMember(): Promise<Member> {
     const created = await createTestApplicant(service)
     extraUserIds.push(created.userId)
-    const { error } = await service.from('profiles').update({ approval_status: 'approved' }).eq('id', created.userId)
+    const { error } = await service.from('profiles').update({ approval_status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', created.userId)
     if (error) throw new Error(error.message)
     return { client: created.client, userId: created.userId }
   }
