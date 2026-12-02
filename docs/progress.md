@@ -129,5 +129,6 @@ The screens got a finished Bootstrap theme (`docs/design.md`), confirm dialogs f
 | 5dcc0c0 | Request tests record a review time when they approve a member (real test bug: the profile check rejected the update) |
 | 9425ecd | Database types regenerated from the live schema |
 | a8377ea | The "request sent" notice shows only while the request is pending (found in the real two-session run) |
+| 0145ffc | Request, My Listings and approval pages fetch the new state before showing an action's message, so status, timeline and buttons always match it |
 
 Setup check, seed, `reset:demo` and all 75 tests (51 of them on Supabase, including the two-buyer race) passed on the real project. The two-session main flow ran end to end, and five screenshots of the real app are in `docs/screenshots/`. Details in `docs/testing.md`.

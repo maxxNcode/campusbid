@@ -7,6 +7,7 @@ Open items first, then closed ones. Owners marked "proposed" are not confirmed b
 | 2026-12-02 | Newer Supabase projects do not grant the public tables to `service_role`, so the seed, setup check and tests failed with "permission denied" | Migration `20261202090000_grant_service_role_table_access.sql` grants it; `anon` and `authenticated` are unchanged |
 | 2026-12-02 | The request tests approved members without a review time, which the profile check rejects | The test helper records `reviewed_at` |
 | 2026-12-02 | After a reload, a completed request still showed "Your request is sent" | The notice shows only while the request is pending |
+| 2026-12-02 | After accept, decline, cancel or handover the message showed while the old status and buttons stayed on screen until the reload finished | The page loads the new state first, then shows the message (0145ffc) |
 | 2026-12-02 | The seed, the 51 integration tests, the parallel double-accept, the photo bucket limits and the two-session flow had never run on hosted Supabase | All ran on the team's project; see `docs/testing.md` |
 | 2026-12-02 | `src/types/database.ts` was written by hand | Regenerated from the live schema |
 | The photo bucket checks the declared file type, not the file contents | A non-image could be uploaded with an image type | Photos are shown only in `<img>` tags through short-lived signed links to approved members | Team | Revisit if photos are ever served another way |
