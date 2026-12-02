@@ -16,7 +16,7 @@ npm run test:offline   # 166 access-rule checks on an in-memory database; no Sup
 npm run dev            # then open http://localhost:5173
 ```
 
-`npm run test:offline` needs no database or internet after `npm install`. Without a `.env`, `npm run dev` shows a short "not connected to a database yet" page instead of the sign-in screen; to click through the app without a database, use `npm run demo` (below). Signing in needs a `.env` with only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the team's Supabase project (copy `.env.example`; the other values are for the seed and tests). That project has not been created yet, so sign-in cannot work until it is; see "Day of setup" below.
+`npm run test:offline` needs no database or internet after `npm install`. Without a `.env`, `npm run dev` shows a short "not connected to a database yet" page instead of the sign-in screen; to click through the app without a database, use `npm run demo` (below). Signing in needs a `.env` with only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the team's Supabase project (copy `.env.example`; the other values are for the seed and tests). The project exists and is set up (2026-12-02); ask the team for the two values, never commit them. The demo accounts below sign in with the team's demo password.
 
 ### Offline demo mode (no database, no internet)
 
@@ -103,9 +103,9 @@ Exact dependency versions are locked in `package-lock.json`.
 ### Day of setup (checklist)
 
 1. Create the free Supabase project (CampusBid only).
-2. Apply every file in `supabase/migrations/` in order (SQL Editor, or `npx supabase db push`).
+2. Apply every file in `supabase/migrations/` in order (SQL Editor, or `npx supabase db push`). Do not skip `20261202090000_grant_service_role_table_access.sql`: Supabase projects created since late 2026 no longer grant the tables to `service_role` by default, and without it `setup:check`, the seed and the tests fail with "permission denied for table profiles".
 3. Turn off "Confirm email" (Authentication > Sign In / Providers > Email).
-4. `cp .env.example .env` and fill in the URL, anon key, service-role key, a demo password and `CAMPUSBID_ENVIRONMENT=development` (development project only).
+4. `cp .env.example .env` and fill in the URL, anon key, service-role key (the newer `sb_publishable_` and `sb_secret_` keys work too), a demo password and `CAMPUSBID_ENVIRONMENT=development` (development project only).
 5. `npm install`, then `npm run setup:check`. It reads `.env` and lists anything missing: tables, functions, the `listing-photos` bucket (private, 5 MB, JPEG/PNG/WebP), "Confirm email" and the demo settings. It never prints your keys. Fix what it lists and run it again until it says everything is in place.
 6. `npm run seed`, then `npm test` (the Supabase tests stop being skipped), then `npm run dev`.
 
@@ -126,7 +126,7 @@ Running the seed again resets these accounts, including putting the pending appl
 
 ### Demo listings
 
-The seed adds ten fictional listings from the seller and buyer accounts: seven available, two sold (each with a completed request from the buyer) and one withdrawn. Their photos in `scripts/seed-photos/` are plain grey placeholders that read "PLACEHOLDER IMAGE" and "Demo listing. Not a photo of a real item." They are not photos of real items and are not pilot results.
+The seed adds ten fictional listings from the seller and buyer accounts: seven available, two sold (each with a completed request from the buyer) and one withdrawn. Their photos in `scripts/seed-photos/` are drawn placeholders (a line icon and the item name on graph paper) labelled "Demo listing. Not a photo of a real item." They are not photos of real items and are not pilot results.
 
 ### Regenerating database types
 
@@ -136,7 +136,7 @@ The seed adds ten fictional listings from the seller and buyer accounts: seven a
 npx supabase gen types typescript --project-id <your-project-ref> > src/types/database.ts
 ```
 
-Then re-add the short type aliases at the bottom of the file.
+Then re-add the short type aliases at the bottom of the file. The current file was generated from the team's project on 2026-12-02.
 
 ## Checks
 
@@ -158,7 +158,7 @@ Planned demo flow: a seller lists an item with a photo and details, a buyer find
 
 ## Known limitations
 
-See `docs/known-issues.md`. In short: the integration tests and seed have not yet been run against a Supabase project.
+See `docs/known-issues.md`. The seed, the 51 integration tests (including the two-buyer race) and the two-session main flow passed on the team's Supabase project on 2026-12-02; screenshots are in `docs/screenshots/`.
 
 ## Credits
 

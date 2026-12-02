@@ -1,6 +1,6 @@
 # Checkpoint 2 evidence summary
 
-Written 2026-11-23 from the repository, `git log` and `docs/testing.md`. No number below is estimated.
+Written 2026-11-23 and updated 2026-12-02 after the first run on the team's Supabase project. From the repository, `git log` and `docs/testing.md`. No number below is estimated.
 
 ## Built (in code)
 
@@ -12,20 +12,19 @@ Written 2026-11-23 from the repository, `git log` and `docs/testing.md`. No numb
 
 ## Has run
 
-| What | Result (2026-11-23) |
+| What | Result (2026-12-02, real Supabase project) |
 | --- | --- |
 | Typecheck, lint, production build | Passed |
-| `npm run test:offline` (in-memory Postgres, 12 migrations, access and request rules) | 166 of 166 passed |
-| `npm test` | 10 passed, 51 skipped (the 51 need a Supabase project) |
-| Setup check and demo-reset guard | Tested against a local stub server only |
+| `npm run test:offline` (in-memory Postgres, 13 migrations, access and request rules) | 166 of 166 passed |
+| `npm run setup:check` | Everything in place (after the service-role grant migration) |
+| `npm run seed` and `npm run reset:demo` | Ran on the real project: 4 demo accounts, 10 listings, 2 requests, 10 photos |
+| `npm test` | 75 of 75 passed, including the 51 Supabase integration tests and the parallel double-accept on two connections (exactly one winner) |
+| Two-session main flow on the real project | Passed at 1280 and 360 px; 5 screenshots in `docs/screenshots/` |
 | Browser run with stubbed responses at 360 and 1280 px | Request flow and a labels/focus/empty-state pass found no problems. This is a check on scaffolding, not evidence of the real app |
 
 ## Has not run
 
-- Nothing has run against a real Supabase project: no project exists yet.
-- The seed, `reset:demo` against a real project, and the 51 Supabase integration tests.
-- The parallel double-accept on two real connections (the offline database is one connection; replays and stale clicks are tested one after another).
-- Real screenshots of the running app, and the backup demo recording.
+- The backup demo recording.
 - Real feedback sessions T01 to T03 and mentor feedback: none received.
 - Metrics: completed exchanges, sell-through and unaided task success are all "not yet measurable" or "not measured" (`docs/metrics.md`).
 
@@ -35,14 +34,13 @@ Written 2026-11-23 from the repository, `git log` and `docs/testing.md`. No numb
 - 2026-11-16, Phase 2: 1bf32c5, 9ffbfab, b6fc8d1, d8912b8, 23ac664, bf4ac61, f21cb61, c4a4633, 2c7763b.
 - 2026-11-20, Phase 3: 8db4f43, 9992c4f, 9474536, 471a880, c758d0b, 29d3a1c, b2d79e2, 8ba4980, abc29a0.
 - 2026-11-23, Phase 4 part A: e0bc4b5, 57b5194, b3bf61d, and the records commit that adds this file.
+- 2026-11-25, UI polish: c4ce464, ec17360, e3abe43, ae343da, 3bd3ae5, a95a089.
+- 2026-12-02, Phase 4 part B: 0729fb7, 5dcc0c0, 9425ecd, a8377ea, and the records commit.
 
 Code was drafted with an AI assistant and committed under Mark's identity (disclosed in the README). No commit by Nicholas, Lance or Rene exists yet.
 
 ## Open items, in order
 
-1. Create the Supabase project (free, Singapore) and give the team's URL, anon key and service-role key to whoever runs the setup.
-2. Apply the migrations, turn off "Confirm email", fill `.env`, run `npm run setup:check`, `npm run seed`, `npm test`. Record the real results in `docs/testing.md`.
-3. Run the two-session main flow on the real project; take screenshots and a backup recording from it.
-4. Apply the design the team supplies (the screens are plain Bootstrap).
-5. Hold real feedback sessions T01 to T03 with consent, and ask the mentor the questions in `docs/contributions.md`.
-6. Decide whether a buyer may send a new request after a decline or an expired meetup (`docs/known-issues.md`).
+1. Record a backup video of the two-session main flow on the real project.
+2. Hold real feedback sessions T01 to T03 with consent, and ask the mentor the questions in `docs/contributions.md`.
+3. Decide whether a buyer may send a new request after a decline or an expired meetup (`docs/known-issues.md`).

@@ -117,3 +117,17 @@ No Supabase project exists yet, so the real screenshots, the seed, the 51 Supaba
 
 Dates in this log are the real dates of the sessions (2026-11-12, 2026-11-16, 2026-11-20 and 2026-11-23). The stack change from the Checkpoint 1 plan (Laravel, Blade, MySQL) to React, TypeScript and Supabase was decided on 2026-11-09 and is explained at the top of this file.
 
+## 2026-11-25, UI polish
+
+The screens got a finished Bootstrap theme (`docs/design.md`), confirm dialogs for actions that cannot be undone, and the Back-after-search fix. Checked in demo mode at 360, 768 and 1440 px.
+
+## 2026-12-02, Phase 4 part B: first run on the team's Supabase project
+
+| Commit | Change |
+| --- | --- |
+| 0729fb7 | Migration granting `service_role` table access, which newer Supabase projects no longer give by default (real bug: the seed, setup check and tests failed with "permission denied") |
+| 5dcc0c0 | Request tests record a review time when they approve a member (real test bug: the profile check rejected the update) |
+| 9425ecd | Database types regenerated from the live schema |
+| a8377ea | The "request sent" notice shows only while the request is pending (found in the real two-session run) |
+
+Setup check, seed, `reset:demo` and all 75 tests (51 of them on Supabase, including the two-buyer race) passed on the real project. The two-session main flow ran end to end, and five screenshots of the real app are in `docs/screenshots/`. Details in `docs/testing.md`.

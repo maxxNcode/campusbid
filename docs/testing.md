@@ -165,3 +165,22 @@ These check the demo mode only. They are not evidence of the real app and say no
 | Section 4 flow in demo mode | Playwright on `npm run demo` at 360, 768 and 1440 px, 27 screens each | Register and sign-in pages, Browse, sell form errors and photo preview, publish, buyer search and empty search, request, accept (confirm dialog), reserved, mark as handed over (confirm dialog), sold, My Listings and withdraw (confirm dialog), pending page, admin approval (confirm dialog), not found, not-connected page. Browser Back after a search restores the form values and Forward brings them back. No native `confirm()` popups, no horizontal scroll, no request left the local server |
 
 These check the demo mode only. They are not evidence of the real app and say nothing about Supabase.
+
+## Checks run on 2026-12-02 (Phase 4 part B, the team's Supabase project)
+
+The first run against hosted Supabase. The project was created by the student; the 12 migrations were applied through the Supabase Management API, and "Confirm email" was turned off.
+
+| Check | Result |
+| --- | --- |
+| `npm run setup:check` | First run failed "Service role key: permission denied for table profiles". New projects no longer grant the public tables to `service_role`. After the grant migration (commit 0729fb7): everything in place |
+| `npm run seed` | 4 accounts, 5 categories, 10 listings with placeholder photos uploaded to Storage |
+| `npm test` first run | 65 passed, 10 skipped: the request tests stopped in their setup, because the helper approved members without `reviewed_at` (profile check constraint). Test fix: 5dcc0c0 |
+| `npm test` after the fix | **75 of 75 passed**, including all 51 that were skipped without a project: account access 17, listings 28 (bucket type, size and folder limits included), requests 10 (the two-buyer race "two parallel accepts from two connections give exactly one winner" included), demo store 14, setup scripts 6 |
+| Types | `src/types/database.ts` regenerated from the live schema (commit 9425ecd). The generator lists SQL function arguments as plain text, so blank optional text is now sent as null through one helper |
+| `npm run reset:demo` | Ran on the real project: back to 4 accounts, 10 listings, 2 requests, 10 photos |
+| Leftovers | After the tests and the reset: 4 users, 10 listings, 2 requests, 10 stored photos, all seed data |
+| Typecheck, lint, build, `npm run test:offline` | Passed; 166 of 166 offline checks (13 migrations) |
+| Two-session main flow | Playwright, two separate browser sessions (seller and buyer) against `npm run dev` on the real project, at 1280 px (screenshots saved) and 360 px. Both sign in; the seller lists an item with a photo; the buyer finds it by keyword and category, sees the uploaded photo and sends a request; the seller accepts (listing Reserved, buyer sees Accepted after reload); the seller records the handover (request Completed, listing Sold, gone from Browse). No browser errors, no sideways scroll, only the app and the Supabase project contacted |
+| Bug found by the flow | After a reload, a completed request still showed "Your request is sent". Fixed in a8377ea; the flow was rerun |
+
+Screenshots of the real app (fictional `@example.test` data only) are in `docs/screenshots/`: `01-browse.png`, `02-listing-published.png`, `03-request-sent.png`, `04-seller-accepted.png`, `05-buyer-sees-completed.png`. The seed was run again afterwards, so the project is back to its starting data.
