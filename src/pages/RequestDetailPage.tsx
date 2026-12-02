@@ -73,7 +73,7 @@ export default function RequestDetailPage() {
 
   return (
     <article>
-      {sent && (
+      {sent && request.status === 'pending' && !outcome && (
         <p className="alert alert-success" role="status">
           Your request is sent. The seller can accept or decline it.
         </p>
