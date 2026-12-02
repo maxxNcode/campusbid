@@ -18,6 +18,19 @@ type LoadState =
 
 const FILTERS: (RequestStatus | 'all')[] = ['all', 'pending', 'accepted', 'declined', 'cancelled', 'completed']
 
+async function loadRequests(role: Props['role'], userId: string): Promise<LoadState> {
+  try {
+    const { requests, listings } = await (role === 'seller' ? fetchRequestsReceived(userId) : fetchMyRequests(userId))
+    const people = role === 'seller'
+      ? requests.map((request) => request.buyer_id)
+      : [...listings.values()].map((listing) => listing.seller_id)
+    const names = await fetchMemberNames(people)
+    return { kind: 'ready', requests, listings, names }
+  } catch {
+    return { kind: 'error' }
+  }
+}
+
 // My Requests (role buyer) and Requests Received (role seller) share one layout.
 export default function RequestListPage({ role }: Props) {
   const { session } = useAuth()
@@ -25,27 +38,23 @@ export default function RequestListPage({ role }: Props) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
   const [filter, setFilter] = useState<RequestStatus | 'all'>('all')
   const [outcome, setOutcome] = useState<{ ok: boolean; message: string } | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    async function load() {
-      try {
-        const { requests, listings } = await (role === 'seller' ? fetchRequestsReceived(userId) : fetchMyRequests(userId))
-        const people = role === 'seller'
-          ? requests.map((request) => request.buyer_id)
-          : [...listings.values()].map((listing) => listing.seller_id)
-        const names = await fetchMemberNames(people)
-        if (!cancelled) setState({ kind: 'ready', requests, listings, names })
-      } catch {
-        if (!cancelled) setState({ kind: 'error' })
-      }
-    }
-    load()
+    loadRequests(role, userId).then((next) => {
+      if (!cancelled) setState(next)
+    })
     return () => {
       cancelled = true
     }
-  }, [role, userId, reloadKey])
+  }, [role, userId])
+
+  // After an action, fetch the list again and only then show the message.
+  async function handleDone(result: { ok: boolean; message: string }) {
+    const next = await loadRequests(role, userId)
+    setState(next)
+    setOutcome(result)
+  }
 
   const title = role === 'seller' ? 'Requests Received' : 'My Requests'
   const intro =
@@ -154,10 +163,7 @@ export default function RequestListPage({ role }: Props) {
                   request={request}
                   role={role}
                   itemTitle={itemTitle}
-                  onDone={(result) => {
-                    setOutcome(result)
-                    setReloadKey((key) => key + 1)
-                  }}
+                  onDone={handleDone}
                 />
               </li>
             )

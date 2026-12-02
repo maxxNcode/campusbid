@@ -12,6 +12,29 @@ import type { Listing, PurchaseRequest } from '../types/database'
 type Details = { request: PurchaseRequest; listing: Listing | null; buyerName: string; sellerName: string }
 type LoadState = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; details: Details }
 
+// Loads the request, its listing and the two names. Row level security returns
+// a request only to its buyer and the listing's seller, so a guessed id looks
+// the same as a missing one.
+async function loadDetails(requestId: number): Promise<LoadState> {
+  try {
+    const request = Number.isInteger(requestId) ? await fetchRequest(requestId) : null
+    if (!request) return { kind: 'missing' }
+    const listing = await fetchListing(request.listing_id)
+    const names = await fetchMemberNames([request.buyer_id, ...(listing ? [listing.seller_id] : [])])
+    return {
+      kind: 'ready',
+      details: {
+        request,
+        listing,
+        buyerName: names.get(request.buyer_id) ?? 'A CampusBid member',
+        sellerName: listing ? (names.get(listing.seller_id) ?? 'A CampusBid member') : 'The seller',
+      },
+    }
+  } catch {
+    return { kind: 'error' }
+  }
+}
+
 export default function RequestDetailPage() {
   const { id } = useParams()
   const requestId = Number(id)
@@ -20,40 +43,24 @@ export default function RequestDetailPage() {
   const sent = (location.state as { sent?: boolean } | null)?.sent
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
   const [outcome, setOutcome] = useState<{ ok: boolean; message: string } | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
-    async function load() {
-      try {
-        // Row level security returns a request only to its buyer and the
-        // listing's seller, so a guessed id looks the same as a missing one.
-        const request = Number.isInteger(requestId) ? await fetchRequest(requestId) : null
-        if (!request) {
-          if (!cancelled) setState({ kind: 'missing' })
-          return
-        }
-        const listing = await fetchListing(request.listing_id)
-        const names = await fetchMemberNames([request.buyer_id, ...(listing ? [listing.seller_id] : [])])
-        if (cancelled) return
-        setState({
-          kind: 'ready',
-          details: {
-            request,
-            listing,
-            buyerName: names.get(request.buyer_id) ?? 'A CampusBid member',
-            sellerName: listing ? (names.get(listing.seller_id) ?? 'A CampusBid member') : 'The seller',
-          },
-        })
-      } catch {
-        if (!cancelled) setState({ kind: 'error' })
-      }
-    }
-    load()
+    loadDetails(requestId).then((next) => {
+      if (!cancelled) setState(next)
+    })
     return () => {
       cancelled = true
     }
-  }, [requestId, reloadKey])
+  }, [requestId])
+
+  // After an action, fetch the request again and only then show the message,
+  // so the status, timeline and buttons always match it.
+  async function handleDone(result: { ok: boolean; message: string }) {
+    const next = await loadDetails(requestId)
+    setState(next)
+    setOutcome(result)
+  }
 
   if (state.kind === 'loading') return <Loading>Loading the request…</Loading>
   if (state.kind === 'error') return <ErrorNotice>Could not load this request. Check your connection and reload.</ErrorNotice>
@@ -152,10 +159,7 @@ export default function RequestDetailPage() {
               request={request}
               role={isBuyer ? 'buyer' : 'seller'}
               itemTitle={listing ? listing.title : 'this item'}
-              onDone={(result) => {
-                setOutcome(result)
-                setReloadKey((key) => key + 1)
-              }}
+              onDone={handleDone}
             />
           </section>
         </div>

@@ -15,8 +15,9 @@ type Props = {
   role: 'buyer' | 'seller'
   itemTitle: string
   // Called after every attempt, so the page reloads and shows the real state
-  // even when the click was stale. The message is shown above the list.
-  onDone: (outcome: { ok: boolean; message: string }) => void
+  // even when the click was stale. The buttons stay disabled until the page
+  // has the fresh data, so no stale action is offered in between.
+  onDone: (outcome: { ok: boolean; message: string }) => void | Promise<void>
 }
 
 export default function RequestActions({ request, role, itemTitle, onDone }: Props) {
@@ -29,12 +30,16 @@ export default function RequestActions({ request, role, itemTitle, onDone }: Pro
 
   async function run(kind: typeof busy, action: () => Promise<unknown>, success: string) {
     setBusy(kind)
+    let outcome: { ok: boolean; message: string }
     try {
       await action()
       setReason('')
-      onDone({ ok: true, message: success })
+      outcome = { ok: true, message: success }
     } catch (error) {
-      onDone({ ok: false, message: requestErrorMessage(error as { code?: string; message: string }) })
+      outcome = { ok: false, message: requestErrorMessage(error as { code?: string; message: string }) }
+    }
+    try {
+      await onDone(outcome)
     } finally {
       setBusy('')
     }

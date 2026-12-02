@@ -53,24 +53,26 @@ export default function AdminApprovalsPage() {
     setBusyAccountId(account.id)
     setActionMessage('')
     setActionError('')
+    let saved = ''
+    let failed = ''
     try {
       await reviewAccount(account.id, decision)
-      setActionMessage(
-        `${account.full_name} was ${decision === 'approved' ? 'approved' : 'rejected'}.`,
-      )
+      saved = `${account.full_name} was ${decision === 'approved' ? 'approved' : 'rejected'}.`
     } catch (error) {
-      setActionError(
+      failed =
         error instanceof Error && /already been reviewed/.test(error.message)
           ? `${account.full_name} was already reviewed by another admin.`
-          : `Could not save the decision for ${account.full_name}. Try again.`,
-      )
+          : `Could not save the decision for ${account.full_name}. Try again.`
     }
-    // Reload so a reviewed account disappears, including one reviewed elsewhere.
+    // Reload so a reviewed account disappears, including one reviewed elsewhere,
+    // and only then show the message, so the list and the message agree.
     try {
       setAccounts(await fetchPendingAccounts())
     } catch {
       setLoadError('Could not reload pending accounts. Reload the page.')
     }
+    setActionMessage(saved)
+    setActionError(failed)
     setBusyAccountId(null)
   }
 

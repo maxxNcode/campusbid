@@ -16,6 +16,16 @@ type LoadState =
   | { kind: 'error' }
   | { kind: 'ready'; listings: Listing[]; photoUrls: Map<string, string> }
 
+async function loadListings(userId: string): Promise<LoadState> {
+  try {
+    const listings = await fetchMyListings(userId)
+    const photoUrls = await signedPhotoUrls(listings.flatMap((listing) => (listing.photo_path ? [listing.photo_path] : [])))
+    return { kind: 'ready', listings, photoUrls }
+  } catch {
+    return { kind: 'error' }
+  }
+}
+
 export default function MyListingsPage() {
   const { session } = useAuth()
   const userId = session?.user.id ?? ''
@@ -24,25 +34,17 @@ export default function MyListingsPage() {
   const [message, setMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [busyId, setBusyId] = useState<number | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
   const [confirm, dialog] = useConfirm()
 
   useEffect(() => {
     let cancelled = false
-    async function load() {
-      try {
-        const listings = await fetchMyListings(userId)
-        const photoUrls = await signedPhotoUrls(listings.flatMap((listing) => (listing.photo_path ? [listing.photo_path] : [])))
-        if (!cancelled) setState({ kind: 'ready', listings, photoUrls })
-      } catch {
-        if (!cancelled) setState({ kind: 'error' })
-      }
-    }
-    load()
+    loadListings(userId).then((next) => {
+      if (!cancelled) setState(next)
+    })
     return () => {
       cancelled = true
     }
-  }, [userId, reloadKey])
+  }, [userId])
 
   async function handleWithdraw(listing: Listing) {
     const ok = await confirm({
@@ -61,14 +63,17 @@ export default function MyListingsPage() {
     setMessage('')
     setErrorMessage('')
     setBusyId(listing.id)
+    let withdrawn = true
     try {
       await withdrawListing(listing.id)
-      setMessage(`“${listing.title}” is withdrawn.`)
     } catch {
-      setErrorMessage(`“${listing.title}” could not be withdrawn. It may no longer be available; the list has been refreshed.`)
+      withdrawn = false
     }
+    // Refresh first, then show the message, so the row and the message agree.
+    setState(await loadListings(userId))
+    if (withdrawn) setMessage(`“${listing.title}” is withdrawn.`)
+    else setErrorMessage(`“${listing.title}” could not be withdrawn. It may no longer be available; the list has been refreshed.`)
     setBusyId(null)
-    setReloadKey((key) => key + 1)
   }
 
   const header = (
