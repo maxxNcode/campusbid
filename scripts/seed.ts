@@ -160,6 +160,10 @@ async function seedListings(ids: Map<DemoAccount['key'], string>) {
       .upload(photoPath, readFileSync(new URL(`${item.photo}.jpg`, photoDir)), { contentType: 'image/jpeg' })
     if (upload.error) throw new Error(`${item.title} photo: ${upload.error.message}`)
 
+    // Sold items get a believable history: listed, then requested, accepted
+    // and handed over on later days, so the timeline reads in order.
+    const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+
     // Every listing starts active, as in the app; sold and withdrawn are set below.
     const { data: listing, error: insertError } = await admin
       .from('listings')
@@ -175,13 +179,14 @@ async function seedListings(ids: Map<DemoAccount['key'], string>) {
         included_parts: item.includedParts,
         known_defects: item.knownDefects,
         photo_path: photoPath,
+        ...(item.status === 'sold' ? { created_at: daysAgo(5) } : {}),
       })
       .select('id')
       .single()
     if (insertError) throw new Error(`${item.title}: ${insertError.message}`)
 
     if (item.status === 'sold') {
-      const handover = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+      const handover = daysAgo(1)
       const request = await admin.from('purchase_requests').insert({
         listing_id: listing.id,
         buyer_id: buyerId,
@@ -190,7 +195,8 @@ async function seedListings(ids: Map<DemoAccount['key'], string>) {
         price_seen: Number(item.price),
         meetup_at: handover,
         status: 'completed',
-        accepted_at: handover,
+        created_at: daysAgo(3),
+        accepted_at: daysAgo(2),
         completed_at: handover,
       })
       if (request.error) throw new Error(`${item.title} request: ${request.error.message}`)
