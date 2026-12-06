@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
+import { ClockIcon, XCircleIcon } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { signOut } from '../lib/accounts'
 import AuthShell from '../components/AuthShell'
+import { Alert, AlertDescription } from '../components/ui/alert'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
 
 export default function PendingApprovalPage() {
   const { profile, refreshProfile } = useAuth()
@@ -39,28 +43,38 @@ export default function PendingApprovalPage() {
     explanation =
       'An admin could not confirm your student status. Speak to a CampusBid admin if you think this is a mistake.'
   }
+  const pending = profile?.approval_status === 'pending'
 
   return (
     <AuthShell>
       {profile && (
-        <p className="mb-2">
-          <span className={`cb-badge cb-badge--${profile.approval_status === 'pending' ? 'amber' : 'red'}`}>
-            Account status: {profile.approval_status === 'pending' ? 'Pending' : 'Not approved'}
-          </span>
+        <Badge
+          variant="outline"
+          className={pending ? 'mb-3 border-amber-300 bg-amber-50 text-amber-900' : 'mb-3 border-red-300 bg-red-50 text-red-900'}
+        >
+          {pending ? <ClockIcon /> : <XCircleIcon />}
+          Account status: {pending ? 'Pending' : 'Not approved'}
+        </Badge>
+      )}
+      <h1 className="text-2xl font-semibold tracking-tight">{heading}</h1>
+      <p className="mt-2 text-sm">{explanation}</p>
+      {profile && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Signed in as {profile.full_name}, {profile.program}, year {profile.year_level}.
         </p>
       )}
-      <h1 className="h3">{heading}</h1>
-      <p>{explanation}</p>
-      {checkedAgain && profile?.approval_status === 'pending' && (
-        <p className="alert alert-info py-2" role="status">Still pending. Please check again later.</p>
+      {checkedAgain && pending && (
+        <Alert role="status" className="mt-4">
+          <AlertDescription>Still pending. Please check again later.</AlertDescription>
+        </Alert>
       )}
-      <div className="d-flex flex-wrap gap-2">
-        <button type="button" className="btn btn-primary" onClick={handleCheckAgain} disabled={checking}>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button type="button" onClick={handleCheckAgain} disabled={checking}>
           {checking ? 'Checking…' : 'Check again'}
-        </button>
-        <button type="button" className="btn btn-outline-secondary" onClick={handleSignOut}>
+        </Button>
+        <Button type="button" variant="outline" onClick={handleSignOut}>
           Sign out
-        </button>
+        </Button>
       </div>
     </AuthShell>
   )

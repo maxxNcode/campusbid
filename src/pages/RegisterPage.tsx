@@ -3,10 +3,15 @@ import { Link, useNavigate } from 'react-router'
 import { registerAccount } from '../lib/accounts'
 import { PROGRAMS, YEAR_LEVELS } from '../lib/programs'
 import AuthShell from '../components/AuthShell'
+import { ErrorNotice, Field, NativeSelect } from '../components/ui'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
 
 const MIN_PASSWORD_LENGTH = 8
 
 type FormErrors = Partial<Record<'fullName' | 'email' | 'password' | 'program' | 'yearLevel', string>>
+
+const linkClass = 'font-medium text-primary underline-offset-4 hover:underline'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
@@ -67,131 +72,82 @@ export default function RegisterPage() {
   if (confirmationSent) {
     return (
       <AuthShell>
-        <h1 className="h3">Check your email</h1>
-        <p>Open the confirmation link we sent to {email.trim()}, then sign in.</p>
-        <Link to="/sign-in">Go to sign in</Link>
+        <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
+        <p className="mt-2 mb-4 text-sm">Open the confirmation link we sent to {email.trim()}, then sign in.</p>
+        <Link to="/sign-in" className={linkClass}>
+          Go to sign in
+        </Link>
       </AuthShell>
     )
   }
 
   return (
     <AuthShell>
-      <h1 className="h3 mb-1">Create an account</h1>
-      <p className="cb-muted">
-        New accounts start as pending. An admin confirms your student status in person before you
-        can browse or trade.
+      <h1 className="text-2xl font-semibold tracking-tight">Create an account</h1>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">
+        New accounts start as pending. An admin confirms your student status in person before you can browse or trade.
       </p>
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="mb-3">
-          <label htmlFor="register-name" className="form-label">
-            Full name
-          </label>
-          <input
-            id="register-name"
-            className={`form-control${fieldErrors.fullName ? ' is-invalid' : ''}`}
-            autoComplete="name"
-            value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
-            aria-describedby="register-name-error"
-          />
-          <div id="register-name-error" className="invalid-feedback">
-            {fieldErrors.fullName}
-          </div>
+      <form onSubmit={handleSubmit} noValidate className="grid gap-4">
+        <Field label="Full name" id="register-name" error={fieldErrors.fullName}>
+          {(props) => <Input {...props} autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} />}
+        </Field>
+        <Field label="Email" id="register-email" error={fieldErrors.email}>
+          {(props) => (
+            <Input {...props} type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+          )}
+        </Field>
+        <Field
+          label="Password"
+          id="register-password"
+          hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+          error={fieldErrors.password}
+        >
+          {(props) => (
+            <Input
+              {...props}
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          )}
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Program" id="register-program" error={fieldErrors.program}>
+            {(props) => (
+              <NativeSelect {...props} value={program} onChange={(event) => setProgram(event.target.value)}>
+                <option value="">Choose a program</option>
+                {PROGRAMS.map((programName) => (
+                  <option key={programName} value={programName}>
+                    {programName}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </Field>
+          <Field label="Year level" id="register-year" error={fieldErrors.yearLevel}>
+            {(props) => (
+              <NativeSelect {...props} value={yearLevel} onChange={(event) => setYearLevel(event.target.value)}>
+                <option value="">Choose a year level</option>
+                {YEAR_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    Year {level}
+                  </option>
+                ))}
+              </NativeSelect>
+            )}
+          </Field>
         </div>
-        <div className="mb-3">
-          <label htmlFor="register-email" className="form-label">
-            Email
-          </label>
-          <input
-            id="register-email"
-            type="email"
-            className={`form-control${fieldErrors.email ? ' is-invalid' : ''}`}
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-describedby="register-email-error"
-          />
-          <div id="register-email-error" className="invalid-feedback">
-            {fieldErrors.email}
-          </div>
-        </div>
-        <div className="mb-3">
-          <label htmlFor="register-password" className="form-label">
-            Password
-          </label>
-          <input
-            id="register-password"
-            type="password"
-            className={`form-control${fieldErrors.password ? ' is-invalid' : ''}`}
-            autoComplete="new-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-describedby="register-password-help register-password-error"
-          />
-          <div id="register-password-help" className="form-text">
-            At least {MIN_PASSWORD_LENGTH} characters.
-          </div>
-          <div id="register-password-error" className="invalid-feedback">
-            {fieldErrors.password}
-          </div>
-        </div>
-        <div className="row g-3 mb-3">
-        <div className="col-sm-7">
-          <label htmlFor="register-program" className="form-label">
-            Program
-          </label>
-          <select
-            id="register-program"
-            className={`form-select${fieldErrors.program ? ' is-invalid' : ''}`}
-            value={program}
-            onChange={(event) => setProgram(event.target.value)}
-            aria-describedby="register-program-error"
-          >
-            <option value="">Choose a program</option>
-            {PROGRAMS.map((programName) => (
-              <option key={programName} value={programName}>
-                {programName}
-              </option>
-            ))}
-          </select>
-          <div id="register-program-error" className="invalid-feedback">
-            {fieldErrors.program}
-          </div>
-        </div>
-        <div className="col-sm-5">
-          <label htmlFor="register-year" className="form-label">
-            Year level
-          </label>
-          <select
-            id="register-year"
-            className={`form-select${fieldErrors.yearLevel ? ' is-invalid' : ''}`}
-            value={yearLevel}
-            onChange={(event) => setYearLevel(event.target.value)}
-            aria-describedby="register-year-error"
-          >
-            <option value="">Choose a year level</option>
-            {YEAR_LEVELS.map((level) => (
-              <option key={level} value={level}>
-                Year {level}
-              </option>
-            ))}
-          </select>
-          <div id="register-year-error" className="invalid-feedback">
-            {fieldErrors.yearLevel}
-          </div>
-        </div>
-        </div>
-        {errorMessage && (
-          <p className="alert alert-danger py-2" role="alert">
-            {errorMessage}
-          </p>
-        )}
-        <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+        {errorMessage && <ErrorNotice>{errorMessage}</ErrorNotice>}
+        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account'}
-        </button>
+        </Button>
       </form>
-      <p className="mt-3">
-        Already registered? <Link to="/sign-in">Sign in</Link>
+      <p className="mt-6 text-center text-sm">
+        Already registered?{' '}
+        <Link to="/sign-in" className={linkClass}>
+          Sign in
+        </Link>
       </p>
     </AuthShell>
   )
