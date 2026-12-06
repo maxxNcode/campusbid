@@ -1,48 +1,57 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout'
-import AdminApprovalsPage from './pages/AdminApprovalsPage'
 import { RequireAdmin, RequireApproved, RequireSignedIn, RequireSignedOut } from './components/RouteGuards'
-import ListingDetailsPage from './pages/ListingDetailsPage'
-import ListingFormPage from './pages/ListingFormPage'
-import MarketplacePage from './pages/MarketplacePage'
-import MyListingsPage from './pages/MyListingsPage'
-import NotFoundPage from './pages/NotFoundPage'
-import PendingApprovalPage from './pages/PendingApprovalPage'
-import RegisterPage from './pages/RegisterPage'
-import AccountPage from './pages/AccountPage'
-import RequestDetailPage from './pages/RequestDetailPage'
-import RequestListPage from './pages/RequestListPage'
-import SignInPage from './pages/SignInPage'
+import { Loading } from './components/ui'
+
+// Each page is its own chunk, so the first load only fetches the page it opens.
+const AccountPage = lazy(() => import('./pages/AccountPage'))
+const AdminApprovalsPage = lazy(() => import('./pages/AdminApprovalsPage'))
+const ListingDetailsPage = lazy(() => import('./pages/ListingDetailsPage'))
+const ListingFormPage = lazy(() => import('./pages/ListingFormPage'))
+const MarketplacePage = lazy(() => import('./pages/MarketplacePage'))
+const MyListingsPage = lazy(() => import('./pages/MyListingsPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+const PendingApprovalPage = lazy(() => import('./pages/PendingApprovalPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const RequestDetailPage = lazy(() => import('./pages/RequestDetailPage'))
+const RequestListPage = lazy(() => import('./pages/RequestListPage'))
+const SignInPage = lazy(() => import('./pages/SignInPage'))
+
+// The fallback sits inside the layout, so the header stays put while a page loads.
+function Page({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<Loading />}>{children}</Suspense>
+}
 
 export default function App() {
   return (
     <Routes>
       <Route element={<RequireSignedOut />}>
-        <Route path="/sign-in" element={<SignInPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/sign-in" element={<Page><SignInPage /></Page>} />
+        <Route path="/register" element={<Page><RegisterPage /></Page>} />
       </Route>
 
       <Route element={<RequireSignedIn />}>
-        <Route path="/pending" element={<PendingApprovalPage />} />
+        <Route path="/pending" element={<Page><PendingApprovalPage /></Page>} />
         <Route element={<RequireApproved />}>
           <Route element={<AppLayout />}>
-            <Route path="/" element={<MarketplacePage />} />
-            <Route path="/sell" element={<ListingFormPage />} />
-            <Route path="/listings/:id" element={<ListingDetailsPage />} />
-            <Route path="/listings/:id/edit" element={<ListingFormPage />} />
-            <Route path="/my-listings" element={<MyListingsPage />} />
-            <Route path="/my-requests" element={<RequestListPage role="buyer" />} />
-            <Route path="/requests-received" element={<RequestListPage role="seller" />} />
-            <Route path="/requests/:id" element={<RequestDetailPage />} />
-            <Route path="/account" element={<AccountPage />} />
+            <Route path="/" element={<Page><MarketplacePage /></Page>} />
+            <Route path="/sell" element={<Page><ListingFormPage /></Page>} />
+            <Route path="/listings/:id" element={<Page><ListingDetailsPage /></Page>} />
+            <Route path="/listings/:id/edit" element={<Page><ListingFormPage /></Page>} />
+            <Route path="/my-listings" element={<Page><MyListingsPage /></Page>} />
+            <Route path="/my-requests" element={<Page><RequestListPage role="buyer" /></Page>} />
+            <Route path="/requests-received" element={<Page><RequestListPage role="seller" /></Page>} />
+            <Route path="/requests/:id" element={<Page><RequestDetailPage /></Page>} />
+            <Route path="/account" element={<Page><AccountPage /></Page>} />
             <Route element={<RequireAdmin />}>
-              <Route path="/admin/approvals" element={<AdminApprovalsPage />} />
+              <Route path="/admin/approvals" element={<Page><AdminApprovalsPage /></Page>} />
             </Route>
           </Route>
         </Route>
       </Route>
 
-      <Route path="*" element={<NotFoundPage />} />
+      <Route path="*" element={<Page><NotFoundPage /></Page>} />
     </Routes>
   )
 }
