@@ -12,7 +12,7 @@ No feature is marked Done yet, because nothing has run against a Supabase projec
 | Marketplace with search, filters, pagination, empty states | Partly done | `src/pages/MarketplacePage.tsx`, `src/lib/listing-search.ts`, `tests/listings.test.ts` | Available items only by default; reserved on request |
 | Create, view, edit listings with photo and condition disclosure | Partly done | `ListingFormPage`, `ListingDetailsPage`, listing and storage policies | Photo bucket limits are enforced by Storage, so only checked once the project exists |
 | My Listings and withdraw | Partly done | `MyListingsPage`, `withdraw_listing()` | |
-| Seeded demo listings (10, with placeholder photos) | Partly done | `scripts/demo-listings.ts`, `scripts/seed-photos/` | Not yet run |
+| Seeded demo listings (10, with licensed stock photos) | Partly done | `scripts/demo-listings.ts`, `scripts/seed-photos/` | Not yet run |
 | Purchase requests: send, accept, decline, cancel, complete | Partly done | Migrations `20261120*`, `RequestForm`, `RequestActions`, 166 offline SQL checks, stubbed screen run | Integration tests in `tests/requests.test.ts` written, not yet run. A withdrawn listing is not reopened (see below) |
 | Incoming and outgoing request views | Partly done | My Requests, Requests Received, request detail | Same caveat |
 | One-step setup check and development-only demo reset | Partly done | `npm run setup:check`, `npm run reset:demo`, `tests/setup-scripts.test.ts` (local stub server) | Checked against a stub, not a real project |

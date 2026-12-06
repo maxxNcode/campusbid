@@ -19,7 +19,7 @@ Written 2026-11-23 and updated 2026-12-02 after the first run on the team's Supa
 | `npm run setup:check` | Everything in place (after the service-role grant migration) |
 | `npm run seed` and `npm run reset:demo` | Ran on the real project: 4 demo accounts, 10 listings, 2 requests, 10 photos |
 | `npm test` | 75 of 75 passed, including the 51 Supabase integration tests and the parallel double-accept on two connections (exactly one winner) |
-| Two-session main flow on the real project | Passed at 1280 and 360 px; 5 screenshots in `docs/screenshots/` |
+| Two-session main flow on the real project | Passed at 1280 and 360 px; screenshots in `docs/screenshots/` (retaken 2026-12-07 after the move to shadcn/ui) |
 | Browser run with stubbed responses at 360 and 1280 px | Request flow and a labels/focus/empty-state pass found no problems. This is a check on scaffolding, not evidence of the real app |
 
 ## Has not run

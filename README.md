@@ -29,7 +29,7 @@ npm run demo           # then open http://localhost:5173
 
 - Accounts: `admin@example.test`, `seller@example.test`, `buyer@example.test`, `pending@example.test` (listed on the sign-in page in demo mode only). Any password works.
 - Seller and buyer at once: use two tabs of the same browser (each tab keeps its own sign-in, the data is shared), or the account switcher. A private window or a second browser profile has separate storage and does **not** see the same data, so it is not supported in demo mode.
-- The data starts from the same fictional accounts, listings and placeholder photos as `npm run seed`. Uploaded photos are kept as data URLs.
+- The data starts from the same fictional accounts, listings and demo photos as `npm run seed`. Uploaded photos are kept as data URLs.
 
 Demo mode is a backup for when there is no internet or database. It is **not** evidence: never use demo mode screenshots for Checkpoint 2 or the final report. What the demo store does not mirror:
 
@@ -41,7 +41,7 @@ Demo mode is a backup for when there is no internet or database. It is **not** e
 
 ## Current status
 
-Phases 1 to 3 of the build (accounts and approval, listings, then purchase requests with meetups) are implemented. The screens use a finished Bootstrap theme; `docs/design.md` explains the palette, type, components and the reasons. See `docs/progress.md` for the dated log and `docs/scope.md` for feature status.
+Phases 1 to 3 of the build (accounts and approval, listings, then purchase requests with meetups) are implemented. The screens use shadcn/ui (Radix primitives styled with Tailwind CSS 4); `docs/design.md` explains the palette, type, components and the reasons. See `docs/progress.md` for the dated log and `docs/scope.md` for feature status.
 
 What works now:
 
@@ -69,7 +69,8 @@ The Checkpoint 1 plan proposed Laravel, Blade and MySQL. On 2026-11-09 the team 
 | TypeScript | 7.0.2 |
 | React Router | 8.5.1 |
 | @supabase/supabase-js | 2.119.0 |
-| Bootstrap (CSS only, bundled from npm) | 5.3.9 |
+| Tailwind CSS | 4.3.5 |
+| shadcn/ui components on radix-ui | radix-ui 1.8.2 |
 | Vitest | 5.1.0 |
 | oxlint | 1.93.0 |
 
@@ -126,7 +127,7 @@ Running the seed again resets these accounts, including putting the pending appl
 
 ### Demo listings
 
-The seed adds ten fictional listings from the seller and buyer accounts: seven available, two sold (each with a completed request from the buyer) and one withdrawn. Their photos in `scripts/seed-photos/` are drawn placeholders (a line icon and the item name on graph paper) labelled "Demo listing. Not a photo of a real item." They are not photos of real items and are not pilot results.
+The seed adds ten fictional listings from the seller and buyer accounts: seven available, two sold (each with a completed request from the buyer) and one withdrawn. Their photos in `scripts/seed-photos/` are licensed stock photos of each item type (credits in `docs/photo-credits.md`), captioned "Demo listing. Stock photo, not the seller's item." They are not the sellers' items and are not pilot results.
 
 ### Regenerating database types
 
@@ -164,7 +165,8 @@ See `docs/known-issues.md`. The seed, the 51 integration tests (including the tw
 
 - [React](https://react.dev/), [Vite](https://vite.dev/), [TypeScript](https://www.typescriptlang.org/), [React Router](https://reactrouter.com/)
 - [Supabase](https://supabase.com/) (Postgres, Auth, Storage) and `@supabase/supabase-js`
-- [Bootstrap](https://getbootstrap.com/) CSS, MIT License
+- [shadcn/ui](https://ui.shadcn.com/), [Radix UI](https://www.radix-ui.com/), [Tailwind CSS](https://tailwindcss.com/) and [lucide](https://lucide.dev/) icons, MIT License; the [Geist](https://vercel.com/font) font, SIL Open Font License
+- Demo listing photos from [Unsplash](https://unsplash.com/), Unsplash License (see `docs/photo-credits.md`)
 - [Vitest](https://vitest.dev/) and [oxlint](https://oxc.rs/)
 - Project scaffold from `create-vite` (react-ts template), with its sample content removed
 

@@ -73,7 +73,7 @@ The first Day 2 commit (1bf32c5) had four checks for a second pending applicant 
 
 Screens checked with stubbed responses: the Sell form's validation messages (input kept), publishing and the success banner, editing, the blocked page for someone else's or a reserved listing, Browse with search, filters, pagination and each empty state, and My Listings with the status filter and a confirmed Withdraw. No horizontal scrolling at 360 px.
 
-Not run: the integration tests, the seed (ten demo listings with placeholder photos) and any upload to real Storage, so the bucket's size and type limits have not been seen refusing a file.
+Not run: the integration tests, the seed (ten demo listings with demo photos) and any upload to real Storage, so the bucket's size and type limits have not been seen refusing a file.
 
 ## Checks run on 2026-11-16 after the Day 2 review (about 19:45)
 
@@ -173,7 +173,7 @@ The first run against hosted Supabase. The project was created by the student; t
 | Check | Result |
 | --- | --- |
 | `npm run setup:check` | First run failed "Service role key: permission denied for table profiles". New projects no longer grant the public tables to `service_role`. After the grant migration (commit 0729fb7): everything in place |
-| `npm run seed` | 4 accounts, 5 categories, 10 listings with placeholder photos uploaded to Storage |
+| `npm run seed` | 4 accounts, 5 categories, 10 listings with licensed stock photos uploaded to Storage |
 | `npm test` first run | 65 passed, 10 skipped: the request tests stopped in their setup, because the helper approved members without `reviewed_at` (profile check constraint). Test fix: 5dcc0c0 |
 | `npm test` after the fix | **75 of 75 passed**, including all 51 that were skipped without a project: account access 17, listings 28 (bucket type, size and folder limits included), requests 10 (the two-buyer race "two parallel accepts from two connections give exactly one winner" included), demo store 14, setup scripts 6 |
 | Types | `src/types/database.ts` regenerated from the live schema (commit 9425ecd). The generator lists SQL function arguments as plain text, so blank optional text is now sent as null through one helper |
@@ -185,4 +185,4 @@ The first run against hosted Supabase. The project was created by the student; t
 | Bug found in review of the screenshots | After accept (and decline, cancel, handover) the success message appeared while the page still showed the old status, timeline and buttons until the reload finished; the first `04-seller-accepted.png` caught it. Fixed in 0145ffc: the page fetches the new state first and shows the message with it |
 | Flow rerun after the fix | The flow now reads the page the moment each message appears and checks the exact badges, timeline step and remaining buttons, for decline and cancel (two seed listings) as well as accept and handover. Against the old code it reported the stale Pending/Available badges and the old buttons; with the fix it passed at 1280 and 360 px. `reset:demo` afterwards: 4 users, 10 listings, 2 requests, 10 photos. `npm test` 75 of 75, `test:offline` 166 of 166, typecheck, lint and build passed |
 
-Screenshots of the real app (fictional `@example.test` data only) are in `docs/screenshots/`: `01-browse.png`, `02-listing-published.png`, `03-request-sent.png`, `04-seller-accepted.png`, `05b-seller-completed.png`, `05-buyer-sees-completed.png` (retaken after 0145ffc). The seed was run again afterwards, so the project is back to its starting data.
+Screenshots of the real app (fictional `@example.test` data only) are in `docs/screenshots/`. They were retaken on 2026-12-07 after the move to shadcn/ui: `01-browse-search.png` to `08-buyer-completed.png` at 1440px, and `09-phone-listing.png` and `10-phone-request-accepted.png` at 360px. The seed was run again afterwards, so the project is back to its starting data.

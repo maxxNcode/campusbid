@@ -119,7 +119,7 @@ Dates in this log are the real dates of the sessions (2026-11-12, 2026-11-16, 20
 
 ## 2026-11-25, UI polish
 
-The screens got a finished Bootstrap theme (`docs/design.md`), confirm dialogs for actions that cannot be undone, and the Back-after-search fix. Checked in demo mode at 360, 768 and 1440 px.
+The screens got a finished Bootstrap theme (since replaced, see 2026-12-07), confirm dialogs for actions that cannot be undone, and the Back-after-search fix. Checked in demo mode at 360, 768 and 1440 px.
 
 ## 2026-12-02, Phase 4 part B: first run on the team's Supabase project
 
@@ -132,3 +132,19 @@ The screens got a finished Bootstrap theme (`docs/design.md`), confirm dialogs f
 | 0145ffc | Request, My Listings and approval pages fetch the new state before showing an action's message, so status, timeline and buttons always match it |
 
 Setup check, seed, `reset:demo` and all 75 tests (51 of them on Supabase, including the two-buyer race) passed on the real project. The two-session main flow ran end to end, and five screenshots of the real app are in `docs/screenshots/`. Details in `docs/testing.md`.
+
+## 2026-12-07, Bootstrap to shadcn/ui
+
+The team switched the screens from Bootstrap to shadcn/ui (Radix primitives styled with Tailwind CSS 4). Radix gives the dialogs, menus, mobile sheet and tabs tested keyboard and focus behaviour, and the component code lives in the repo where the team can change it. The layout now follows a second-hand marketplace (search in the header, photo-first cards, the item page split into photo and price columns). Business rules, RPCs, migrations and the data layer did not change. Library, reasons and tokens are in `docs/design.md`.
+
+| Commit | Change |
+| --- | --- |
+| 37caab8 | shadcn/ui on Tailwind 4; layout, header with search, footer and shared pieces |
+| a379007 | Browse and the item page; licensed stock photos for the seed listings, captioned "Demo listing. Stock photo, not the seller's item." (credits in `docs/photo-credits.md`) |
+| 0ecb535 | Sign in, registration, the pending page and 404 |
+| 4e5e7c9 | Sell, Edit and My Listings |
+| 927ea9d | My Requests, Requests Received and the request page |
+| 1e847fe | A read-only My account page; admin approvals |
+| 713cee7 | Bootstrap, the old stylesheet and unused components removed |
+
+The two-session main flow (sell, search, request, accept, hand over) ran on the real project at 1440 and 360px with no sideways scroll. The screenshots in `docs/screenshots/` were retaken from that run, and `reset:demo` put the project back to its starting data afterwards.

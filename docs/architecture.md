@@ -50,7 +50,7 @@ src/lib/              Supabase client, data functions, listing rules and search
 src/types/            database types
 supabase/migrations/  tables, indexes, RLS policies, functions
 scripts/              seed script and demo data (service-role key, local only)
-scripts/seed-photos/  plain labelled placeholder images for the demo listings
+scripts/seed-photos/  licensed stock photos for the demo listings (credits in docs/photo-credits.md)
 tests/                Vitest integration tests against the real project
 tests/offline/        SQL checks of the migrations on in-memory Postgres
 docs/
