@@ -9,6 +9,7 @@ import MyListingsPage from './pages/MyListingsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PendingApprovalPage from './pages/PendingApprovalPage'
 import RegisterPage from './pages/RegisterPage'
+import AccountPage from './pages/AccountPage'
 import RequestDetailPage from './pages/RequestDetailPage'
 import RequestListPage from './pages/RequestListPage'
 import SignInPage from './pages/SignInPage'
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="/my-requests" element={<RequestListPage role="buyer" />} />
             <Route path="/requests-received" element={<RequestListPage role="seller" />} />
             <Route path="/requests/:id" element={<RequestDetailPage />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route element={<RequireAdmin />}>
               <Route path="/admin/approvals" element={<AdminApprovalsPage />} />
             </Route>

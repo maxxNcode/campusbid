@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import { fetchPendingAccounts, reviewAccount } from '../lib/accounts'
 import { formatManilaDateTime } from '../lib/format'
 import type { PendingAccount } from '../types/database'
-import { EmptyState, ErrorNotice, Loading, PageHeader } from '../components/ui'
+import { CheckIcon, ClockIcon, XIcon } from 'lucide-react'
+import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, initials } from '../components/ui'
+import { Avatar, AvatarFallback } from '../components/ui/avatar'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
 import { useConfirm } from '../components/use-confirm'
 
 type Decision = 'approved' | 'rejected'
@@ -77,7 +81,7 @@ export default function AdminApprovalsPage() {
   }
 
   return (
-    <section>
+    <section className="mx-auto max-w-4xl">
       {dialog}
       <PageHeader title="Account approvals">
         Approve an applicant only after confirming in person that they are a current UC Main Campus student and that
@@ -85,11 +89,7 @@ export default function AdminApprovalsPage() {
         the time are recorded with each decision.
       </PageHeader>
 
-      {actionMessage && (
-        <p className="alert alert-success" role="status">
-          {actionMessage}
-        </p>
-      )}
+      {actionMessage && <Outcome outcome={{ ok: true, message: actionMessage }} />}
       {actionError && <ErrorNotice>{actionError}</ErrorNotice>}
 
       {loading && <Loading>Loading pending accounts…</Loading>}
@@ -100,50 +100,48 @@ export default function AdminApprovalsPage() {
 
       {accounts.length > 0 && (
         <>
-          <p className="cb-muted mb-2">
+          <p className="mb-3 text-sm text-muted-foreground">
             {accounts.length} {accounts.length === 1 ? 'account is' : 'accounts are'} waiting, oldest first.
           </p>
-          <ul className="list-unstyled d-grid gap-3 mb-0">
+          <ul className="grid gap-4">
             {accounts.map((account) => (
-              <li key={account.id} className="cb-card cb-card-body">
-                <div className="d-flex flex-wrap align-items-start gap-2 mb-2">
-                  <h2 className="cb-row-title mb-0 me-auto">{account.full_name}</h2>
-                  <span className="cb-badge cb-badge--amber">Pending</span>
+              <li key={account.id} className="rounded-xl border bg-card p-4 shadow-sm sm:p-5">
+                <div className="flex flex-wrap items-start gap-3">
+                  <Avatar className="size-10">
+                    <AvatarFallback className="bg-secondary text-sm font-medium">{initials(account.full_name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-semibold break-words">{account.full_name}</h2>
+                    <p className="text-sm break-all text-muted-foreground">{account.email}</p>
+                  </div>
+                  <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900">
+                    <ClockIcon /> Pending
+                  </Badge>
                 </div>
-                <dl className="cb-facts mb-3">
-                  <div>
-                    <dt>Email</dt>
-                    <dd className="text-break-anywhere">{account.email}</dd>
-                  </div>
-                  <div>
-                    <dt>Program and year</dt>
-                    <dd>
-                      {account.program}, year {account.year_level}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Registered</dt>
-                    <dd>{formatManilaDateTime(account.created_at)}</dd>
-                  </div>
+                <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+                  <dt className="text-muted-foreground">Program and year</dt>
+                  <dd>
+                    {account.program}, year {account.year_level}
+                  </dd>
+                  <dt className="text-muted-foreground">Registered</dt>
+                  <dd>{formatManilaDateTime(account.created_at)}</dd>
                 </dl>
-                <div className="d-flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={busyAccountId !== null}
-                    onClick={() => handleDecision(account, 'approved')}
-                  >
+                <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+                  <Button type="button" disabled={busyAccountId !== null} onClick={() => handleDecision(account, 'approved')}>
+                    <CheckIcon />
                     {busyAccountId === account.id ? 'Saving…' : 'Approve'}
-                    <span className="visually-hidden"> {account.full_name}</span>
-                  </button>
-                  <button
+                    <span className="sr-only"> {account.full_name}</span>
+                  </Button>
+                  <Button
                     type="button"
-                    className="btn btn-outline-danger"
+                    variant="outline"
+                    className="border-destructive/40 text-destructive hover:bg-destructive/5 hover:text-destructive"
                     disabled={busyAccountId !== null}
                     onClick={() => handleDecision(account, 'rejected')}
                   >
-                    Reject<span className="visually-hidden"> {account.full_name}</span>
-                  </button>
+                    <XIcon />
+                    Reject<span className="sr-only"> {account.full_name}</span>
+                  </Button>
                 </div>
               </li>
             ))}

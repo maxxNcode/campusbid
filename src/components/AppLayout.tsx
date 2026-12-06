@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { LogOutIcon, MenuIcon, PlusIcon, SearchIcon, ShieldCheckIcon } from 'lucide-react'
+import { LogOutIcon, MenuIcon, PlusIcon, SearchIcon, ShieldCheckIcon, UserIcon } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { signOut } from '../lib/accounts'
 import { cn } from '@/lib/utils'
@@ -91,6 +91,11 @@ export default function AppLayout() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
+                  <Link to="/account">
+                    <UserIcon /> My account
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link to="/my-listings">My Listings</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -142,6 +147,17 @@ export default function AppLayout() {
                     </NavLink>
                   ))}
                   <Separator className="my-2" />
+                  <NavLink
+                    to="/account"
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                        isActive && 'bg-muted font-semibold',
+                      )
+                    }
+                  >
+                    <UserIcon className="size-4" aria-hidden="true" /> My account
+                  </NavLink>
                   <Button variant="ghost" className="justify-start" onClick={handleSignOut} disabled={signingOut}>
                     <LogOutIcon /> {signingOut ? 'Signing out…' : 'Sign out'}
                   </Button>
