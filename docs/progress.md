@@ -131,7 +131,7 @@ The screens got a finished Bootstrap theme (since replaced, see 2026-12-07), con
 | a8377ea | The "request sent" notice shows only while the request is pending (found in the real two-session run) |
 | 0145ffc | Request, My Listings and approval pages fetch the new state before showing an action's message, so status, timeline and buttons always match it |
 
-Setup check, seed, `reset:demo` and all 75 tests (51 of them on Supabase, including the two-buyer race) passed on the real project. The two-session main flow ran end to end, and five screenshots of the real app are in `docs/screenshots/`. Details in `docs/testing.md`.
+Setup check, seed, `reset:demo` and all 75 tests (51 of them on Supabase, including the two-buyer race) passed on the real project. The two-session main flow ran end to end, and five screenshots of the real app were saved (since replaced by the 2026-12-07 live set). Details in `docs/testing.md`.
 
 ## 2026-12-07, Bootstrap to shadcn/ui
 
@@ -148,3 +148,12 @@ The team switched the screens from Bootstrap to shadcn/ui (Radix primitives styl
 | 713cee7 | Bootstrap, the old stylesheet and unused components removed |
 
 The two-session main flow (sell, search, request, accept, hand over) ran on the real project at 1440 and 360px with no sideways scroll. The screenshots in `docs/screenshots/` were retaken from that run, and `reset:demo` put the project back to its starting data afterwards.
+
+## 2026-12-07, live deploy and final fixes
+
+- Deployed to Vercel: https://campusbid-liart.vercel.app (`vercel.json` rewrites every path to `index.html`). Vercel holds only the project URL and the publishable key. The Supabase Auth site URL and redirect allow-list now point at the live URL (plus `http://localhost:5173`).
+- Student decision: after a decline or cancel, a buyer may send a new request for the same item, with one open (pending or accepted) request at a time (a2fc26a, migration `20261207050000`, test check 4b, four offline checks).
+- Seed timestamps now run in order: listed, then requested, accepted and handed over (af86eeb).
+- Routes are lazy-loaded, so the first download is about half the size (c0d149c). Favicon, page description and theme colour added (85f83aa).
+- The full flow ran on the live URL in separate browser sessions at 1440 and 360 px: register, approve, reject, list with a photo, search and filter, request, refresh, accept, same meetup on both sides, decline, cancel, a new request after the cancel, handover to Sold, withdraw, sign out. No browser errors. The screenshots in `docs/screenshots/` come from these runs, and a backup video of the 1440 run was recorded (kept outside the repository).
+- Afterwards the run's applicant accounts were deleted and `reset:demo` restored 4 users, 10 listings, 2 requests, 10 photos. `npm test` 76 of 76, `test:offline` 170 of 170, typecheck, lint and build passed.

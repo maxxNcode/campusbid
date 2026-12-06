@@ -2,6 +2,8 @@
 
 CampusBid by Ctrl+Alt Build is a responsive web application where University of Cebu Main Campus students buy and sell secondhand academic materials (calculators, reference books, drafting tools, project kits) at fixed prices. Payment and handover happen in person, outside the app. Auctions are not part of this release.
 
+**Live app: https://campusbid-liart.vercel.app** (the team's Supabase project; sign in with a demo account below, or register and wait for an admin to approve you).
+
 Team: Mark Froilan Lendio (leader), John Nicholas De La Calzada, Rene James Aleonar, Lance Busico. BSIT 4C, Lean Startup Methodology / IT-FRELEAN. Faculty mentor: Christian Barral.
 
 ## Run it in the lab
@@ -12,11 +14,13 @@ Needs Node.js 20.19 or newer (22.12+ also works; the project was built on Node 2
 git clone https://github.com/maxxNcode/campusbid.git
 cd campusbid
 npm install
-npm run test:offline   # 166 access-rule checks on an in-memory database; no Supabase, no .env
+npm run test:offline   # 170 access-rule checks on an in-memory database; no Supabase, no .env
 npm run dev            # then open http://localhost:5173
 ```
 
 `npm run test:offline` needs no database or internet after `npm install`. Without a `.env`, `npm run dev` shows a short "not connected to a database yet" page instead of the sign-in screen; to click through the app without a database, use `npm run demo` (below). Signing in needs a `.env` with only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the team's Supabase project (copy `.env.example`; the other values are for the seed and tests). The project exists and is set up (2026-12-02); ask the team for the two values, never commit them. The demo accounts below sign in with the team's demo password.
+
+If the lab machine has no Node.js at all, open the live app above in a browser instead: it is the same build on the same project.
 
 ### Offline demo mode (no database, no internet)
 
@@ -51,7 +55,7 @@ What works now:
 - Database tables, Row Level Security and the admin review function (`supabase/migrations/`).
 - Approved members can list an item with a photo, price in pesos, condition, known defects, model or edition and included or missing parts, and edit it while it is available.
 - Browse: keyword search, category and program filters, newest first, 12 per page, with empty states. Only available items show unless "Also show reserved items" is ticked.
-- Item details page with the seller's name. Buyers send one purchase request per item with a note, a campus meetup place and a time.
+- Item details page with the seller's name. Buyers send a purchase request (one open request per item; a new one is allowed after a decline or cancel) with a note, a campus meetup place and a time.
 - My Listings with Available, Reserved, Sold and Withdrawn filters, and a Withdraw that asks for confirmation and keeps request history.
 - Photos are stored in a private bucket that only approved members can read; uploads get generated names and must be JPEG, PNG or WebP up to 5 MB.
 - A seed script for categories, fictional demo accounts and ten demo listings.
@@ -112,9 +116,9 @@ Exact dependency versions are locked in `package-lock.json`.
 
 Before a demo, `npm run reset:demo` puts the demo data back to its starting state. It deletes only the `@example.test` accounts' listings, requests (including ones they sent to others) and photos, then runs the seed. It refuses to run unless `CAMPUSBID_ENVIRONMENT=development`, so it cannot touch a project that holds real users.
 
-### Demo accounts (local demo only)
+### Demo accounts
 
-`npm run seed` creates these fictional accounts. All use the `DEMO_ACCOUNT_PASSWORD` from your `.env`. They are demo data: exclude every `@example.test` account from pilot metrics, and do not create them on a project that holds real users (the seed refuses to run unless `CAMPUSBID_ENVIRONMENT=development`).
+`npm run seed` creates these fictional accounts, and they also sign in on the live app. All use one demo password (`DEMO_ACCOUNT_PASSWORD` in `.env`). The password is not in this repository; the team leader has it. They are demo data: exclude every `@example.test` account from pilot metrics, and do not create them on a project that holds real users (the seed refuses to run unless `CAMPUSBID_ENVIRONMENT=development`).
 
 | Email | Name | Role |
 | --- | --- | --- |
@@ -155,11 +159,15 @@ npm run reset:demo  # development project only: reset the demo data
 
 ## Main flow
 
-Planned demo flow: a seller lists an item with a photo and details, a buyer finds it and sends a purchase request with a proposed campus meetup, the seller accepts (the listing becomes reserved), and after the handover the seller marks it completed (the listing becomes sold). Accounts, approval, listings and the full request flow exist. In the two-browser demo, buyer@example.test sends a request, seller@example.test accepts it under Requests Received, and marks the handover done.
+Demo flow (the five-minute script is in `docs/demo-plan.md`): a seller lists an item with a photo and details, a buyer finds it and sends a purchase request with a proposed campus meetup, the seller accepts (the listing becomes reserved), and after the handover the seller marks it completed (the listing becomes sold). Accounts, approval, listings and the full request flow exist. In the two-browser demo, buyer@example.test sends a request, seller@example.test accepts it under Requests Received, and marks the handover done.
 
 ## Known limitations
 
-See `docs/known-issues.md`. The seed, the 51 integration tests (including the two-buyer race) and the two-session main flow passed on the team's Supabase project on 2026-12-02; screenshots are in `docs/screenshots/`.
+See `docs/known-issues.md`. The seed, the 51 integration tests (including the two-buyer race) and the two-session main flow passed on the team's Supabase project on 2026-12-02, and the full flow passed on the live app on 2026-12-07; screenshots are in `docs/screenshots/`. There is no password reset (an admin resets a password in the Supabase dashboard), the My account page is read-only, and a rejection has no reason field.
+
+## Deployment
+
+The live app is a static build on Vercel (project `campusbid`, `vercel.json` sends every path to `index.html` so deep links work). Vercel holds only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the publishable key). The service-role key, access token and database password stay in the local `.env` and are never put on Vercel. The Supabase Auth site URL is the live URL, and the redirect allow-list has the live URL and `http://localhost:5173`. Redeploy with `vercel --prod` from the project folder.
 
 ## Credits
 

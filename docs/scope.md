@@ -2,22 +2,25 @@
 
 Status values: Done (works and checked on Supabase), Partly done, Not started, Cut.
 
-No feature is marked Done yet, because nothing has run against a Supabase project. "Partly done" below means built and checked offline (PGlite SQL checks, stubbed screen runs), with the integration tests written but not run.
+Updated 2026-12-07. Every promised feature ran on the team's Supabase project: the integration tests on 2026-12-02 and the full two-session flow on the live app (https://campusbid-liart.vercel.app) on 2026-12-07. Results and dates are in `docs/testing.md`.
 
 | Promised feature | Status | Evidence | Notes |
 | --- | --- | --- | --- |
-| Register, sign in, sign out (Supabase Auth) | Partly done | Screens built; checked with stubbed responses | Not yet run against a Supabase project |
-| Manual student-status approval with pending/approved states | Partly done | Migration, admin page, offline SQL checks | Integration tests written, not yet run |
-| Seeded approved buyer, seller, admin and pending applicant | Partly done | `scripts/seed.ts` | Not yet run |
-| Marketplace with search, filters, pagination, empty states | Partly done | `src/pages/MarketplacePage.tsx`, `src/lib/listing-search.ts`, `tests/listings.test.ts` | Available items only by default; reserved on request |
-| Create, view, edit listings with photo and condition disclosure | Partly done | `ListingFormPage`, `ListingDetailsPage`, listing and storage policies | Photo bucket limits are enforced by Storage, so only checked once the project exists |
-| My Listings and withdraw | Partly done | `MyListingsPage`, `withdraw_listing()` | |
-| Seeded demo listings (10, with licensed stock photos) | Partly done | `scripts/demo-listings.ts`, `scripts/seed-photos/` | Not yet run |
-| Purchase requests: send, accept, decline, cancel, complete | Partly done | Migrations `20261120*`, `RequestForm`, `RequestActions`, 166 offline SQL checks, stubbed screen run | Integration tests in `tests/requests.test.ts` written, not yet run. A withdrawn listing is not reopened (see below) |
-| Incoming and outgoing request views | Partly done | My Requests, Requests Received, request detail | Same caveat |
-| One-step setup check and development-only demo reset | Partly done | `npm run setup:check`, `npm run reset:demo`, `tests/setup-scripts.test.ts` (local stub server) | Checked against a stub, not a real project |
-| Admin approval page | Partly done | `src/pages/AdminApprovalsPage.tsx` | Same caveat as the approval flow |
+| Register, sign in, sign out (Supabase Auth) | Done | `tests/account-access.test.ts`; live run 2026-12-07 (register, sign out for seller, buyer and admin) | No password reset; an admin resets one in the Supabase dashboard |
+| Manual student-status approval with pending/approved states | Done | Admin approvals page; account-access tests; live run (approve Miguel Tan, reject a new applicant, applicant sees the decision) | A rejection has no reason field |
+| Seeded approved buyer, seller, admin and pending applicant | Done | `scripts/seed.ts`, `npm run reset:demo` on the real project | |
+| Marketplace with search, filters, pagination, empty states | Done | `tests/listings.test.ts`; live run (header search plus category filter) | Available items only by default; reserved on request |
+| Create, view, edit listings with photo and condition disclosure | Done | Listing and storage tests (bucket type, size and folder limits); live run (list with a photo) | |
+| My Listings and withdraw | Done | `withdraw_listing()` tests; live run (withdraw with confirmation) | |
+| Seeded demo listings (10, with licensed stock photos) | Done | `scripts/demo-listings.ts`, `scripts/seed-photos/`; 10 photos in Storage after `reset:demo` | |
+| Purchase requests: send, accept, decline, cancel, complete | Done | `tests/requests.test.ts` (11 tests, two-buyer race included), 170 offline SQL checks; live run (accept, decline, cancel accepted, new request after cancel, cancel pending, handover to Sold) | One open request per buyer per item; a new one is allowed after a decline or cancel. A withdrawn listing is not reopened (see below) |
+| Incoming and outgoing request views | Done | My Requests, Requests Received, request page; live run (seller and buyer see the same meetup) | |
+| One-step setup check and development-only demo reset | Done | `npm run setup:check`, `npm run reset:demo` on the real project, `tests/setup-scripts.test.ts` | |
+| Admin approval page | Done | `src/pages/AdminApprovalsPage.tsx`; live run | |
+| My account page | Done | `src/pages/AccountPage.tsx` | Read-only by design: name and program are checked at approval |
 
 Outside this release (unchanged): auctions, payments and fees, chat and notifications, ratings, multiple campuses, native apps, AI recommendations, maps.
 
 Decision (Day 3, student choice): a withdrawn listing cannot be reopened. The seller lists the item again. Each request also records the price the buyer saw when sending it (`price_seen`), and the request pages show it.
+
+Decision (2026-12-07): after a decline or cancel, a buyer may send a new request for the same item, with only one open (pending or accepted) request at a time. Migration `20261207050000`.

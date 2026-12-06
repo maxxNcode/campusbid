@@ -4,7 +4,7 @@ Only checks that actually ran are marked as passed.
 
 ## Supabase integration tests (`npm test`)
 
-**Status: written, not yet run against Supabase.** The team's Supabase project did not exist on 2026-11-12 or 2026-11-16, so the suite reports its 39 Supabase tests as skipped (17 from Day 1, 22 from Day 2).
+**Status: run on the team's Supabase project.** 75 of 75 passed on 2026-12-02 and 76 of 76 on 2026-12-07 (results below). On 2026-11-12 and 2026-11-16 the project did not exist yet, so those early runs reported the Supabase tests as skipped.
 
 `tests/account-access.test.ts` covers handoff checks 1 and 2. It signs in as the seeded buyer, seller and admin and as a throwaway applicant, each in its own client, and checks that:
 
@@ -168,7 +168,7 @@ These check the demo mode only. They are not evidence of the real app and say no
 
 ## Checks run on 2026-12-02 (Phase 4 part B, the team's Supabase project)
 
-The first run against hosted Supabase. The project was created by the student; the 12 migrations were applied through the Supabase Management API, and "Confirm email" was turned off.
+The first run against hosted Supabase. The project was created by the student; the 12 migrations that existed then were applied through the Supabase Management API (13 once the grant migration below was added; 14 since 2026-12-07), and "Confirm email" was turned off.
 
 | Check | Result |
 | --- | --- |
@@ -185,4 +185,31 @@ The first run against hosted Supabase. The project was created by the student; t
 | Bug found in review of the screenshots | After accept (and decline, cancel, handover) the success message appeared while the page still showed the old status, timeline and buttons until the reload finished; the first `04-seller-accepted.png` caught it. Fixed in 0145ffc: the page fetches the new state first and shows the message with it |
 | Flow rerun after the fix | The flow now reads the page the moment each message appears and checks the exact badges, timeline step and remaining buttons, for decline and cancel (two seed listings) as well as accept and handover. Against the old code it reported the stale Pending/Available badges and the old buttons; with the fix it passed at 1280 and 360 px. `reset:demo` afterwards: 4 users, 10 listings, 2 requests, 10 photos. `npm test` 75 of 75, `test:offline` 166 of 166, typecheck, lint and build passed |
 
-Screenshots of the real app (fictional `@example.test` data only) are in `docs/screenshots/`. They were retaken on 2026-12-07 after the move to shadcn/ui: `01-browse-search.png` to `08-buyer-completed.png` at 1440px, and `09-phone-listing.png` and `10-phone-request-accepted.png` at 360px. The seed was run again afterwards, so the project is back to its starting data.
+Screenshots of the real app (fictional `@example.test` data only) are in `docs/screenshots/`. The current set was taken on 2026-12-07 from the live app (see the next section).
+
+## 2026-12-07, live app on Vercel
+
+The app was deployed to Vercel (https://campusbid-liart.vercel.app, static build, SPA rewrite in `vercel.json`). Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set on Vercel. The Supabase Auth site URL was set to the live URL and the redirect allow-list to the live URL and `http://localhost:5173`, through the Management API.
+
+| Check | Result |
+| --- | --- |
+| Deep links | `/`, `/sign-in`, `/listings/1` and an unknown path all return 200 from Vercel and render in the app |
+| Keys in the bundle | Only the publishable key. No service-role key, access token or database password |
+| Full flow on the live URL, 1440 px | Playwright, four separate browser sessions. A new applicant registers (pending page). The admin approves Miguel Tan and rejects the new applicant, who sees the decision. The seller lists "Casio fx-570MS scientific calculator" with a photo. The buyer finds it with the header search plus the Calculators category, sends a request with a note, and reloads. The seller accepts; seller and buyer see the same meetup place and time. Decline (Arduino kit), cancel an accepted request with a reason (T-square, item back to Available), a new request on the same item after the cancel, then cancel that one while pending. Handover: request Completed, item Sold and gone from Browse. Withdraw a listing with confirmation. Seller, buyer and admin sign out. Passed: no console errors, no page errors, no sideways scroll, no broken images, no key or test text on screen, only the app and the Supabase project contacted |
+| Same flow, 360 px | Passed the same checks, with "Triangular scale ruler, 30 cm" in Drafting tools |
+| Refresh mid-flow | The applicant's page is reloaded to show the admin's decision, and the buyer's request page is reloaded after sending and after the seller accepts. The state survives each reload, with no console errors |
+| Re-request rule (migration `20261207050000`) | `tests/requests.test.ts` check 4b (decline, new request, second open one refused, cancel, new request; statuses declined, cancelled, pending) and four new offline checks |
+| Cleanup | The applicant accounts made by the runs were deleted with the admin API, then `npm run reset:demo`: 4 users, 10 listings, 2 requests, 10 photos |
+| Typecheck, lint, build | Passed. Routes are lazy-loaded; the entry chunk fell from 714 kB to 355 kB |
+| `npm test` | **76 of 76 passed** (account access 17, listings 28, requests 11, demo store 14, setup scripts 6). Afterwards the project still had 4 users, 10 listings, 2 requests, 10 photos |
+| `npm run test:offline` | **170 of 170 passed** (14 migrations) |
+
+Screenshots in `docs/screenshots/` (fictional `@example.test` data and stock photos only): `01-registered-pending` to `11-listing-withdrawn` at 1440 px, and the same eleven with a `phone-` prefix at 360 px. A backup video of the 1440 run was recorded and is kept outside the repository.
+
+| Commit | Change |
+| --- | --- |
+| af86eeb | Seed timestamps in order (listed, requested, accepted, handed over) |
+| 449fa1b | `vercel.json` with the SPA rewrite; `.vercel` ignored |
+| a2fc26a | A new request is allowed after a decline or cancel, one open request per item |
+| 85f83aa | Favicon, description and theme colour |
+| c0d149c | Lazy-loaded routes |

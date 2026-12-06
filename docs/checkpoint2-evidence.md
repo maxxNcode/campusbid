@@ -1,6 +1,6 @@
 # Checkpoint 2 evidence summary
 
-Written 2026-11-23 and updated 2026-12-02 after the first run on the team's Supabase project. From the repository, `git log` and `docs/testing.md`. No number below is estimated.
+Written 2026-11-23, updated 2026-12-02 after the first run on the team's Supabase project, and on 2026-12-07 after the deploy to https://campusbid-liart.vercel.app. From the repository, `git log` and `docs/testing.md`. No number below is estimated.
 
 ## Built (in code)
 
@@ -12,14 +12,16 @@ Written 2026-11-23 and updated 2026-12-02 after the first run on the team's Supa
 
 ## Has run
 
-| What | Result (2026-12-02, real Supabase project) |
+| What | Result (real Supabase project; latest run 2026-12-07) |
 | --- | --- |
-| Typecheck, lint, production build | Passed |
-| `npm run test:offline` (in-memory Postgres, 13 migrations, access and request rules) | 166 of 166 passed |
+| Typecheck, lint, production build | Passed (2026-12-07) |
+| `npm run test:offline` (in-memory Postgres, 14 migrations, access and request rules) | 170 of 170 passed (2026-12-07); 166 of 166 on 2026-12-02 |
 | `npm run setup:check` | Everything in place (after the service-role grant migration) |
 | `npm run seed` and `npm run reset:demo` | Ran on the real project: 4 demo accounts, 10 listings, 2 requests, 10 photos |
-| `npm test` | 75 of 75 passed, including the 51 Supabase integration tests and the parallel double-accept on two connections (exactly one winner) |
-| Two-session main flow on the real project | Passed at 1280 and 360 px; screenshots in `docs/screenshots/` (retaken 2026-12-07 after the move to shadcn/ui) |
+| `npm test` | 76 of 76 passed on 2026-12-07 (75 of 75 on 2026-12-02), including the Supabase integration tests and the parallel double-accept on two connections (exactly one winner) |
+| Two-session main flow on the real project | Passed at 1280 and 360 px on `npm run dev` (2026-12-02) |
+| Full flow on the live app, https://campusbid-liart.vercel.app | Passed on 2026-12-07 at 1440 and 360 px in separate browser sessions: register, admin approve and reject, list with a photo, search and filter, request, refresh, accept, same meetup on both sides, decline, cancel, a new request after a cancel, handover to Sold, withdraw, sign out. No browser errors. Screenshots in `docs/screenshots/` |
+| Backup recording | Recorded 2026-12-07 from the 1440 px live run; kept outside the repository |
 | Browser run with stubbed responses at 360 and 1280 px | Request flow and a labels/focus/empty-state pass found no problems. This is a check on scaffolding, not evidence of the real app |
 
 ## Has not run
@@ -36,11 +38,11 @@ Written 2026-11-23 and updated 2026-12-02 after the first run on the team's Supa
 - 2026-11-23, Phase 4 part A: e0bc4b5, 57b5194, b3bf61d, and the records commit that adds this file.
 - 2026-11-25, UI polish: c4ce464, ec17360, e3abe43, ae343da, 3bd3ae5, a95a089.
 - 2026-12-02, Phase 4 part B: 0729fb7, 5dcc0c0, 9425ecd, a8377ea, and the records commit.
+- 2026-12-07, deploy and final fixes: af86eeb, 449fa1b, a2fc26a, 85f83aa, c0d149c, and the records commit.
 
 Code was drafted with an AI assistant and committed under Mark's identity (disclosed in the README). No commit by Nicholas, Lance or Rene exists yet.
 
 ## Open items, in order
 
-1. Record a backup video of the two-session main flow on the real project.
-2. Hold real feedback sessions T01 to T03 with consent, and ask the mentor the questions in `docs/contributions.md`.
-3. Decide whether a buyer may send a new request after a decline or an expired meetup (`docs/known-issues.md`).
+1. Hold real feedback sessions T01 to T03 with consent, and ask the mentor the questions in `docs/contributions.md`.
+2. Decide whether the backup video (kept outside the repository) is the one to show if the live demo fails.
