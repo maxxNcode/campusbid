@@ -9,6 +9,11 @@ import {
 import { reasonProblem } from '../lib/request-rules'
 import type { PurchaseRequest } from '../types/database'
 import { useConfirm } from './use-confirm'
+import { AlertTriangleIcon } from 'lucide-react'
+import { Alert, AlertDescription } from './ui/alert'
+import { Button } from './ui/button'
+import { Input } from './ui/input'
+import { Label } from './ui/label'
 
 type Props = {
   request: PurchaseRequest
@@ -123,52 +128,61 @@ export default function RequestActions({ request, role, itemTitle, onDone }: Pro
   const label = (kind: typeof busy, idle: string, working: string) => (busy === kind ? working : idle)
 
   return (
-    <div className="cb-actions">
+    <div className="mt-4 space-y-3 border-t pt-4">
       {dialog}
       {meetupPassed && (
-        <p className="alert alert-warning py-2" role="note">
-          The meetup time for this request has passed, so it cannot be accepted. Decline it and ask the buyer for new times.
-        </p>
+        <Alert role="note" className="border-amber-300 bg-amber-50 text-amber-950">
+          <AlertTriangleIcon />
+          <AlertDescription className="text-amber-950">
+            The meetup time for this request has passed, so it cannot be accepted. Decline it and ask the buyer for new times.
+          </AlertDescription>
+        </Alert>
       )}
-      <div className="cb-actions-row">
-      <div className="cb-reason">
-        <label htmlFor={fieldId} className="form-label mb-1">{reasonLabel}</label>
-        <input
-          id={fieldId}
-          type="text"
-          maxLength={500}
-          className={`form-control${reasonError ? ' is-invalid' : ''}`}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          aria-describedby={reasonError ? `${fieldId}-error` : undefined}
-        />
-        {reasonError && <div id={`${fieldId}-error`} className="invalid-feedback d-block">{reasonError}</div>}
-      </div>
-      <div className="d-flex flex-wrap gap-2">
-        {sellerPending && (
-          <>
-            {!meetupPassed && (
-              <button type="button" className="btn btn-primary" onClick={accept} disabled={busy !== ''}>
-                {label('accept', 'Accept request', 'Accepting…')}
-              </button>
-            )}
-            <button type="button" className="btn btn-outline-danger" onClick={decline} disabled={busy !== ''}>
-              {label('decline', 'Decline request', 'Declining…')}
-            </button>
-          </>
-        )}
-        {sellerAccepted && (
-          <button type="button" className="btn btn-primary" onClick={complete} disabled={busy !== ''}>
-            {label('complete', 'Mark as handed over', 'Saving…')}
-          </button>
-        )}
-        {(buyerCanCancel || sellerAccepted) && (
-          <button type="button" className="btn btn-outline-danger" onClick={cancel} disabled={busy !== ''}>
-            {label('cancel', role === 'seller' ? 'Cancel arrangement' : 'Cancel request', 'Cancelling…')}
-          </button>
-        )}
-      </div>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <div className="grid min-w-0 flex-1 gap-1.5">
+          <Label htmlFor={fieldId}>{reasonLabel}</Label>
+          <Input
+            id={fieldId}
+            type="text"
+            maxLength={500}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            aria-invalid={reasonError ? true : undefined}
+            aria-describedby={reasonError ? `${fieldId}-error` : undefined}
+          />
+          {reasonError && (
+            <p id={`${fieldId}-error`} className="text-sm font-medium text-destructive">
+              {reasonError}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2 lg:mb-[1px]">
+          {sellerPending && (
+            <>
+              {!meetupPassed && (
+                <Button type="button" onClick={accept} disabled={busy !== ''}>
+                  {label('accept', 'Accept request', 'Accepting…')}
+                </Button>
+              )}
+              <Button type="button" variant="outline" className={dangerOutline} onClick={decline} disabled={busy !== ''}>
+                {label('decline', 'Decline request', 'Declining…')}
+              </Button>
+            </>
+          )}
+          {sellerAccepted && (
+            <Button type="button" onClick={complete} disabled={busy !== ''}>
+              {label('complete', 'Mark as handed over', 'Saving…')}
+            </Button>
+          )}
+          {(buyerCanCancel || sellerAccepted) && (
+            <Button type="button" variant="outline" className={dangerOutline} onClick={cancel} disabled={busy !== ''}>
+              {label('cancel', role === 'seller' ? 'Cancel arrangement' : 'Cancel request', 'Cancelling…')}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   )
 }
+
+const dangerOutline = 'border-destructive/40 text-destructive hover:bg-destructive/5 hover:text-destructive'

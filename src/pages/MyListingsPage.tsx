@@ -126,9 +126,7 @@ export default function MyListingsPage() {
         </Alert>
       )}
       {errorMessage && (
-        <div className="mb-4">
-          <ErrorNotice>{errorMessage}</ErrorNotice>
-        </div>
+        <ErrorNotice>{errorMessage}</ErrorNotice>
       )}
 
       {listings.length === 0 ? (

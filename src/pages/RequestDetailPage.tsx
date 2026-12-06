@@ -1,15 +1,30 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { CalendarClockIcon, CheckCircle2Icon, CheckIcon, MapPinIcon, XIcon } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
 import { formatPeso } from '../lib/listing-rules'
-import { fetchListing, fetchMemberNames } from '../lib/listings'
+import { fetchListing, fetchMemberNames, signedPhotoUrls } from '../lib/listings'
 import RequestActions from '../components/RequestActions'
 import { fetchRequest } from '../lib/requests'
-import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, PageHeader, RequestStatusBadge } from '../components/ui'
+import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, Outcome, PageHeader, RequestStatusBadge } from '../components/ui'
+import ListingPhoto from '../components/ListingPhoto'
+import { SellerChip } from '../components/ListingCard'
+import StockNote from '../components/StockNote'
+import { Alert, AlertDescription } from '../components/ui/alert'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '../components/ui/breadcrumb'
+import { Button } from '../components/ui/button'
+import { Card, CardContent } from '../components/ui/card'
 import type { Listing, PurchaseRequest } from '../types/database'
 
-type Details = { request: PurchaseRequest; listing: Listing | null; buyerName: string; sellerName: string }
+type Details = { request: PurchaseRequest; listing: Listing | null; buyerName: string; sellerName: string; photoUrl?: string }
 type LoadState = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; details: Details }
 
 // Loads the request, its listing and the two names. Row level security returns
@@ -21,6 +36,10 @@ async function loadDetails(requestId: number): Promise<LoadState> {
     if (!request) return { kind: 'missing' }
     const listing = await fetchListing(request.listing_id)
     const names = await fetchMemberNames([request.buyer_id, ...(listing ? [listing.seller_id] : [])])
+    // The photo is a nice-to-have; a failed signed URL shows the 'No photo' box.
+    const photoUrl = listing?.photo_path
+      ? (await signedPhotoUrls([listing.photo_path]).catch(() => new Map<string, string>())).get(listing.photo_path)
+      : undefined
     return {
       kind: 'ready',
       details: {
@@ -28,6 +47,7 @@ async function loadDetails(requestId: number): Promise<LoadState> {
         listing,
         buyerName: names.get(request.buyer_id) ?? 'A CampusBid member',
         sellerName: listing ? (names.get(listing.seller_id) ?? 'A CampusBid member') : 'The seller',
+        photoUrl,
       },
     }
   } catch {
@@ -66,123 +86,189 @@ export default function RequestDetailPage() {
   if (state.kind === 'error') return <ErrorNotice>Could not load this request. Check your connection and reload.</ErrorNotice>
   if (state.kind === 'missing') {
     return (
-      <EmptyState title="Request not found" action={<Link to="/my-requests" className="btn btn-primary">Back to My Requests</Link>}>
+      <EmptyState
+        title="Request not found"
+        action={
+          <Button asChild>
+            <Link to="/my-requests">Back to My Requests</Link>
+          </Button>
+        }
+      >
         This request does not exist, or it is not yours to see.
       </EmptyState>
     )
   }
 
-  const { request, listing, buyerName, sellerName } = state.details
+  const { request, listing, buyerName, sellerName, photoUrl } = state.details
   const userId = session?.user.id
   const isBuyer = request.buyer_id === userId
   const priceChanged = listing !== null && Number(listing.price) !== Number(request.price_seen)
   const steps = timeline(request, isBuyer)
+  const otherName = isBuyer ? sellerName : buyerName
 
   return (
     <article>
       {sent && request.status === 'pending' && !outcome && (
-        <p className="alert alert-success" role="status">
-          Your request is sent. The seller can accept or decline it.
-        </p>
+        <Alert role="status" className="mb-4">
+          <CheckCircle2Icon />
+          <AlertDescription>Your request is sent. The seller can accept or decline it.</AlertDescription>
+        </Alert>
       )}
-      {outcome && (
-        <p className={`alert ${outcome.ok ? 'alert-success' : 'alert-danger'}`} role={outcome.ok ? 'status' : 'alert'}>
-          {outcome.message}
-        </p>
-      )}
-      <Link to={isBuyer ? '/my-requests' : '/requests-received'} className="cb-back">
-        ← {isBuyer ? 'My Requests' : 'Requests Received'}
-      </Link>
+      {outcome && <Outcome outcome={outcome} />}
+
+      <Breadcrumb className="mb-4">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link to={isBuyer ? '/my-requests' : '/requests-received'}>{isBuyer ? 'My Requests' : 'Requests Received'}</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem className="min-w-0">
+            <BreadcrumbPage className="truncate">Request #{request.id}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
       <PageHeader title={<>Request for {listing ? listing.title : 'an item'}</>}>
-        <span className="d-inline-flex flex-wrap align-items-center gap-2">
+        <span className="inline-flex flex-wrap items-center gap-2 text-sm">
           <span>Request status:</span> <RequestStatusBadge status={request.status} />
           {listing && (
             <>
-              <span className="ms-sm-2">Listing:</span> <ListingStatusBadge status={listing.status} />
+              <span className="sm:ml-2">Listing:</span> <ListingStatusBadge status={listing.status} />
             </>
           )}
         </span>
       </PageHeader>
 
-      <div className="row g-4">
-        <div className="col-lg-7 d-grid gap-3 align-content-start">
-          <section className="cb-card cb-card-body cb-meetup" aria-labelledby="meetup-heading">
-            <h2 id="meetup-heading" className="cb-card-title mb-2">Meetup</h2>
-            <p className="fs-5 fw-semibold mb-0">{request.meetup_place}</p>
-            <p className="mb-2">{formatManilaDateTime(request.meetup_at)} (Manila time)</p>
-            <p className="small cb-muted mb-0">
-              Payment and handover happen in person, outside CampusBid. Inspect the item before you pay.
-            </p>
-          </section>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-6">
+          <Card className="gap-3 border-primary/30 bg-primary/5 py-5" aria-labelledby="meetup-heading">
+            <CardContent className="px-5">
+              <h2 id="meetup-heading" className="flex items-center gap-2 text-sm font-medium text-primary">
+                <MapPinIcon className="size-4" aria-hidden="true" /> Meetup
+              </h2>
+              <p className="mt-2 text-xl font-semibold break-words">{request.meetup_place}</p>
+              <p className="flex items-center gap-2">
+                <CalendarClockIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                {formatManilaDateTime(request.meetup_at)} (Manila time)
+              </p>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Payment and handover happen in person, outside CampusBid. Inspect the item before you pay.
+              </p>
+            </CardContent>
+          </Card>
 
-          <section className="cb-card cb-card-body" aria-labelledby="request-details-heading">
-            <h2 id="request-details-heading" className="cb-card-title">Details</h2>
-            <dl className="cb-specs">
-              <div>
-                <dt>Item</dt>
-                <dd>{listing ? <Link to={`/listings/${listing.id}`}>{listing.title}</Link> : 'No longer visible to you'}</dd>
-              </div>
-              <div>
-                <dt>Price the buyer saw</dt>
-                <dd>
-                  <span className="cb-price">{formatPeso(request.price_seen)}</span>
+          <Card className="py-5" aria-labelledby="request-details-heading">
+            <CardContent className="px-5">
+              <h2 id="request-details-heading" className="text-lg font-semibold">
+                Details
+              </h2>
+              <dl className="mt-2 divide-y text-sm">
+                <Row label="Item">
+                  {listing ? (
+                    <Link to={`/listings/${listing.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                      {listing.title}
+                    </Link>
+                  ) : (
+                    'No longer visible to you'
+                  )}
+                </Row>
+                <Row label="Price the buyer saw">
+                  <span className="font-semibold">{formatPeso(request.price_seen)}</span>
                   {priceChanged && listing && (
-                    <span className="d-block small cb-muted">
+                    <span className="block text-muted-foreground">
                       The listing price is now {formatPeso(listing.price)}. Confirm the price before you pay.
                     </span>
                   )}
-                </dd>
-              </div>
-              <div>
-                <dt>Buyer</dt>
-                <dd>{isBuyer ? 'You' : buyerName}</dd>
-              </div>
-              <div>
-                <dt>Seller</dt>
-                <dd>{isBuyer ? sellerName : 'You'}</dd>
-              </div>
-              {request.note && (
-                <div>
-                  <dt>Buyer's note</dt>
-                  <dd className="listing-description">{request.note}</dd>
-                </div>
-              )}
-              {request.closed_reason && (
-                <div>
-                  <dt>Reason given</dt>
-                  <dd>{request.closed_reason}</dd>
-                </div>
-              )}
-            </dl>
-            <RequestActions
-              request={request}
-              role={isBuyer ? 'buyer' : 'seller'}
-              itemTitle={listing ? listing.title : 'this item'}
-              onDone={handleDone}
-            />
-          </section>
+                </Row>
+                <Row label="Buyer">{isBuyer ? 'You' : buyerName}</Row>
+                <Row label="Seller">{isBuyer ? sellerName : 'You'}</Row>
+                {request.note && (
+                  <Row label="Buyer's note">
+                    <span className="whitespace-pre-line">{request.note}</span>
+                  </Row>
+                )}
+                {request.closed_reason && <Row label="Reason given">{request.closed_reason}</Row>}
+              </dl>
+              <RequestActions
+                request={request}
+                role={isBuyer ? 'buyer' : 'seller'}
+                itemTitle={listing ? listing.title : 'this item'}
+                onDone={handleDone}
+              />
+            </CardContent>
+          </Card>
         </div>
 
-        <div className="col-lg-5">
-          <section className="cb-card cb-card-body" aria-labelledby="timeline-heading">
-            <h2 id="timeline-heading" className="cb-card-title">What has happened</h2>
-            <ol className="cb-timeline">
-              {steps.map((step) => (
-                <li key={step.label} className={step.state}>
-                  <strong>{step.label}</strong>
-                  <span className="visually-hidden">
-                    {step.state === 'done' ? ' (done)' : step.state === 'stopped' ? ' (ended here)' : ' (not yet)'}
-                  </span>
-                  <span className="cb-when">{step.when}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+        <div className="min-w-0 space-y-6">
+          {listing && (
+            <Card className="gap-0 overflow-hidden py-0">
+              <ListingPhoto url={photoUrl} title={listing.title} className="aspect-[4/3] w-full" />
+              <CardContent className="space-y-3 p-5">
+                <StockNote photoPath={listing.photo_path} />
+                <SellerChip
+                  name={otherName}
+                  note={isBuyer ? 'Seller' : 'Buyer'}
+                />
+              </CardContent>
+            </Card>
+          )}
+          <Card className="py-5" aria-labelledby="timeline-heading">
+            <CardContent className="px-5">
+              <h2 id="timeline-heading" className="text-lg font-semibold">
+                What has happened
+              </h2>
+              <ol className="mt-4">
+                {steps.map((step, index) => (
+                  <li key={step.label} className="relative flex gap-3 pb-5 last:pb-0">
+                    {index < steps.length - 1 && <span className="absolute top-6 bottom-0 left-[11px] w-px bg-border" aria-hidden="true" />}
+                    <StepIcon state={step.state} />
+                    <div className="min-w-0">
+                      <p className={step.state === 'next' ? 'font-medium text-muted-foreground' : 'font-medium'}>
+                        {step.label}
+                        <span className="sr-only">
+                          {step.state === 'done' ? ' (done)' : step.state === 'stopped' ? ' (ended here)' : ' (not yet)'}
+                        </span>
+                      </p>
+                      {step.when && <p className="text-sm text-muted-foreground">{step.when}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </article>
   )
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1 py-2.5 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="break-words">{children}</dd>
+    </div>
+  )
+}
+
+function StepIcon({ state }: { state: Step['state'] }) {
+  if (state === 'done') {
+    return (
+      <span className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+        <CheckIcon className="size-3.5" />
+      </span>
+    )
+  }
+  if (state === 'stopped') {
+    return (
+      <span className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full bg-destructive text-white" aria-hidden="true">
+        <XIcon className="size-3.5" />
+      </span>
+    )
+  }
+  return <span className="relative z-10 size-6 shrink-0 rounded-full border-2 border-dashed border-muted-foreground/50 bg-background" aria-hidden="true" />
 }
 
 type Step = { label: string; when: string; state: 'done' | 'stopped' | 'next' }

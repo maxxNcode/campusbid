@@ -7,7 +7,10 @@ import { formatPeso } from '../lib/listing-rules'
 import { fetchMemberNames } from '../lib/listings'
 import { fetchMyRequests, fetchRequestsReceived } from '../lib/requests'
 import { REQUEST_STATUS_LABELS, type RequestStatus } from '../lib/request-rules'
-import { EmptyState, ErrorNotice, Loading, PageHeader, RequestStatusBadge } from '../components/ui'
+import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, RequestStatusBadge } from '../components/ui'
+import { SellerChip } from '../components/ListingCard'
+import { Button } from '../components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import type { Listing, PurchaseRequest } from '../types/database'
 
 type Props = { role: 'buyer' | 'seller' }
@@ -80,95 +83,117 @@ export default function RequestListPage({ role }: Props) {
   }
 
   const { requests, listings, names } = state
-  const shown = filter === 'all' ? requests : requests.filter((request) => request.status === filter)
-  const counts = (status: RequestStatus | 'all') =>
-    status === 'all' ? requests.length : requests.filter((request) => request.status === status).length
+  const shownFor = (status: RequestStatus | 'all') =>
+    status === 'all' ? requests : requests.filter((request) => request.status === status)
+
+  const list = (shown: PurchaseRequest[]) => (
+    <ul className="grid gap-4">
+      {shown.map((request) => {
+        const listing = listings.get(request.listing_id)
+        const itemTitle = listing?.title ?? 'An item'
+        const other = role === 'seller' ? names.get(request.buyer_id) : listing ? names.get(listing.seller_id) : undefined
+        return (
+          <li key={request.id} className="rounded-xl border bg-card p-4 shadow-sm sm:p-5">
+            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+              <SellerChip name={other ?? 'A CampusBid member'} note={role === 'seller' ? 'Buyer' : 'Seller'} className="mr-auto" />
+              <RequestStatusBadge status={request.status} />
+            </div>
+            <h2 className="mt-3 text-lg font-semibold break-words">
+              <Link
+                to={`/requests/${request.id}`}
+                className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              >
+                {itemTitle}
+              </Link>
+            </h2>
+            <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
+              <div className="contents">
+                <dt className="text-muted-foreground">Price seen</dt>
+                <dd className="font-semibold">{formatPeso(request.price_seen)}</dd>
+              </div>
+              <div className="contents">
+                <dt className="text-muted-foreground">Meetup</dt>
+                <dd className="break-words">
+                  {request.meetup_place}, {formatManilaDateTime(request.meetup_at)}
+                </dd>
+              </div>
+              {request.closed_reason && (
+                <div className="contents">
+                  <dt className="text-muted-foreground">Reason</dt>
+                  <dd className="break-words">{request.closed_reason}</dd>
+                </div>
+              )}
+            </dl>
+            <div className="mt-3">
+              <Button asChild variant="link" className="h-auto p-0">
+                <Link to={`/requests/${request.id}`}>
+                  View request and timeline<span className="sr-only"> for {itemTitle}</span>
+                </Link>
+              </Button>
+            </div>
+            <RequestActions request={request} role={role} itemTitle={itemTitle} onDone={handleDone} />
+          </li>
+        )
+      })}
+    </ul>
+  )
 
   return (
-    <section>
+    <section className="mx-auto max-w-4xl">
       <PageHeader title={title}>{intro}</PageHeader>
-      {outcome && (
-        <p className={`alert ${outcome.ok ? 'alert-success' : 'alert-danger'}`} role={outcome.ok ? 'status' : 'alert'}>
-          {outcome.message}
-        </p>
-      )}
-
-      {requests.length > 0 && (
-        <div className="cb-tabs" role="group" aria-label="Filter by request status">
-          {FILTERS.map((status) => (
-            <button
-              key={status}
-              type="button"
-              className="cb-tab"
-              aria-pressed={filter === status}
-              onClick={() => setFilter(status)}
-            >
-              {status === 'all' ? 'All' : REQUEST_STATUS_LABELS[status]} <span className="cb-count">({counts(status)})</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {outcome && <Outcome outcome={outcome} />}
 
       {requests.length === 0 ? (
         role === 'seller' ? (
-          <EmptyState title="No requests yet." action={<Link to="/my-listings" className="btn btn-outline-primary">Go to My Listings</Link>}>
+          <EmptyState
+            title="No requests yet."
+            action={
+              <Button asChild variant="outline">
+                <Link to="/my-listings">Go to My Listings</Link>
+              </Button>
+            }
+          >
             When a buyer requests one of your available items, it shows up here for you to accept or decline.
           </EmptyState>
         ) : (
-          <EmptyState title="You have not sent any requests yet." action={<Link to="/" className="btn btn-primary">Browse items</Link>}>
+          <EmptyState
+            title="You have not sent any requests yet."
+            action={
+              <Button asChild>
+                <Link to="/">Browse items</Link>
+              </Button>
+            }
+          >
             Open an available item in Browse and choose a meetup place and time to send a request.
           </EmptyState>
         )
-      ) : shown.length === 0 ? (
-        <EmptyState title={`No ${REQUEST_STATUS_LABELS[filter as RequestStatus].toLowerCase()} requests.`}>
-          Choose another status above to see the rest.
-        </EmptyState>
       ) : (
-        <ul className="list-unstyled d-grid gap-3 mb-0">
-          {shown.map((request) => {
-            const listing = listings.get(request.listing_id)
-            const itemTitle = listing?.title ?? 'An item'
-            const other = role === 'seller' ? names.get(request.buyer_id) : listing ? names.get(listing.seller_id) : undefined
+        <Tabs value={filter} onValueChange={(value) => setFilter(value as RequestStatus | 'all')}>
+          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <TabsList aria-label="Filter by request status">
+              {FILTERS.map((status) => (
+                <TabsTrigger key={status} value={status}>
+                  {status === 'all' ? 'All' : REQUEST_STATUS_LABELS[status]}{' '}
+                  <span className="text-muted-foreground">({shownFor(status).length})</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          {FILTERS.map((status) => {
+            const shown = shownFor(status)
             return (
-              <li key={request.id} className="cb-card cb-card-body">
-                <div className="d-flex flex-wrap align-items-start gap-2 mb-2">
-                  <h2 className="cb-row-title mb-0 me-auto">
-                    <Link to={`/requests/${request.id}`}>{itemTitle}</Link>
-                  </h2>
-                  <RequestStatusBadge status={request.status} />
-                </div>
-                <dl className="cb-facts">
-                  <div>
-                    <dt>Price seen</dt>
-                    <dd className="cb-price">{formatPeso(request.price_seen)}</dd>
-                  </div>
-                  <div>
-                    <dt>{role === 'seller' ? 'Buyer' : 'Seller'}</dt>
-                    <dd>{other ?? 'A CampusBid member'}</dd>
-                  </div>
-                  <div>
-                    <dt>Meetup</dt>
-                    <dd>
-                      {request.meetup_place}, {formatManilaDateTime(request.meetup_at)}
-                    </dd>
-                  </div>
-                  {request.closed_reason && (
-                    <div>
-                      <dt>Reason</dt>
-                      <dd className="text-break-anywhere">{request.closed_reason}</dd>
-                    </div>
-                  )}
-                </dl>
-                <RequestActions
-                  request={request}
-                  role={role}
-                  itemTitle={itemTitle}
-                  onDone={handleDone}
-                />
-              </li>
+              <TabsContent key={status} value={status} className="mt-3">
+                {shown.length === 0 ? (
+                  <EmptyState title={`No ${status === 'all' ? '' : REQUEST_STATUS_LABELS[status].toLowerCase() + ' '}requests.`}>
+                    Choose another status above to see the rest.
+                  </EmptyState>
+                ) : (
+                  list(shown)
+                )}
+              </TabsContent>
             )
           })}
-        </ul>
+        </Tabs>
       )}
     </section>
   )

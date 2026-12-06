@@ -1,7 +1,7 @@
 // Small shared pieces of the CampusBid look, built on shadcn/ui: wordmark,
 // status badges, page headings, loading, empty and error states, form fields.
 import { useId, type ReactNode } from 'react'
-import { AlertCircleIcon, Loader2Icon } from 'lucide-react'
+import { AlertCircleIcon, CheckCircle2Icon, Loader2Icon } from 'lucide-react'
 import { LISTING_STATUS_LABELS, type ListingStatus } from '../lib/listing-rules'
 import { REQUEST_STATUS_LABELS, type RequestStatus } from '../lib/request-rules'
 import { cn } from '@/lib/utils'
@@ -107,6 +107,17 @@ export function ErrorNotice({ children }: { children: ReactNode }) {
     <Alert variant="destructive" role="alert" className="mb-4">
       <AlertCircleIcon />
       <AlertDescription>{children}</AlertDescription>
+    </Alert>
+  )
+}
+
+// The result of an action: a green note when it worked, an error when it did not.
+export function Outcome({ outcome }: { outcome: { ok: boolean; message: string } }) {
+  if (!outcome.ok) return <ErrorNotice>{outcome.message}</ErrorNotice>
+  return (
+    <Alert role="status" className="mb-4">
+      <CheckCircle2Icon />
+      <AlertDescription>{outcome.message}</AlertDescription>
     </Alert>
   )
 }
