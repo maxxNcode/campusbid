@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso } from '../lib/listing-rules'
 import type { Listing } from '../types/database'
 import ListingPhoto from './ListingPhoto'
-import { initials } from './ui'
+import { initials } from '../lib/initials'
 import { Avatar, AvatarFallback } from './ui/avatar'
 
 // Vinted-style card: member on top, tall photo, price first, then the item.

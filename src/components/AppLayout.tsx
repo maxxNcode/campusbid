@@ -4,7 +4,8 @@ import { LogOutIcon, MenuIcon, PlusIcon, SearchIcon, ShieldCheckIcon, UserIcon }
 import { useAuth } from '../lib/auth-context'
 import { signOut } from '../lib/accounts'
 import { cn } from '@/lib/utils'
-import { initials, Wordmark } from './ui'
+import { Wordmark } from './ui'
+import { initials } from '../lib/initials'
 import { Avatar, AvatarFallback } from './ui/avatar'
 import { Button } from './ui/button'
 import {
