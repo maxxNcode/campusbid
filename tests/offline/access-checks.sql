@@ -488,7 +488,7 @@ do $$ begin
                                        null, 'Canteen seating area', public.test_at(3, '10:00'));
   raise exception 'no error';
 exception when others then
-  if sqlerrm not like 'You already sent a request%' then raise; end if;
+  if sqlerrm not like 'You already have an open request%' then raise; end if;
 end $$;
 select true as pass;
 
@@ -685,10 +685,16 @@ set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000
 select public.decline_purchase_request((select id from public.purchase_requests where buyer_id = '00000000-0000-0000-0000-00000000000b'
    and listing_id = (select id from public.listings where title = 'Request target two')), null);
 
--- CHECK a declined buyer cannot send again, and the message explains the limit [error]
+-- CHECK a declined buyer may send a new request (sent, then rolled back here)
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
-select public.send_purchase_request((select id from public.listings where title = 'Request target two'),
-                                    null, 'Canteen seating area', public.test_at(4, '10:00'));
+do $$ begin
+  perform public.send_purchase_request((select id from public.listings where title = 'Request target two'),
+                                       null, 'Canteen seating area', public.test_at(4, '10:00'));
+  raise exception 'sent, rolled back';
+exception when others then
+  if sqlerrm <> 'sent, rolled back' then raise; end if;
+end $$;
+select true as pass;
 
 -- CHECK the buyer sees the decline reason on their own request
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
@@ -761,10 +767,16 @@ set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000
 select public.cancel_purchase_request((select id from public.purchase_requests where buyer_id = '00000000-0000-0000-0000-00000000000b'
    and listing_id = (select id from public.listings where title = 'Request target one')), 'Again');
 
--- CHECK the cancelled buyer cannot send a second request for the reopened listing [error]
+-- CHECK the cancelled buyer may send a new request for the reopened listing (sent, then rolled back here)
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
-select public.send_purchase_request((select id from public.listings where title = 'Request target one'),
-                                    null, 'Canteen seating area', public.test_at(3, '10:00'));
+do $$ begin
+  perform public.send_purchase_request((select id from public.listings where title = 'Request target one'),
+                                       null, 'Canteen seating area', public.test_at(3, '10:00'));
+  raise exception 'sent, rolled back';
+exception when others then
+  if sqlerrm <> 'sent, rolled back' then raise; end if;
+end $$;
+select true as pass;
 
 -- CHECK a cancelled request cannot be completed [error]
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000c',false);
@@ -914,3 +926,24 @@ select public.cancel_purchase_request((select id from public.purchase_requests
 -- CHECK that failed cancel left the request accepted
 reset role;
 select (select status from public.purchase_requests where listing_id = (select id from public.listings where title = 'Review fix two')) = 'accepted' as pass;
+
+-- CHECK after a decline the buyer can send a new request for the same listing
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+select (public.send_purchase_request((select id from public.listings where title = 'Review fix one'),
+                                     null, 'Canteen seating area', public.test_at(3, '11:00'))).status = 'pending' as pass;
+
+-- CHECK a second open request on that listing is refused [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+select public.send_purchase_request((select id from public.listings where title = 'Review fix one'),
+                                    null, 'Canteen seating area', public.test_at(3, '12:00'));
+
+-- CHECK the table itself refuses two open requests from one buyer on one listing [error]
+reset role;
+insert into public.purchase_requests (listing_id, buyer_id, meetup_place, meetup_at, price_seen)
+select listing_id, buyer_id, meetup_place, meetup_at, price_seen from public.purchase_requests
+ where status = 'pending' and listing_id = (select id from public.listings where title = 'Review fix one');
+
+-- CHECK the declined request is kept as history next to the new one
+reset role;
+select array_agg(status::text order by id) = array['declined','pending'] as pass
+  from public.purchase_requests where listing_id = (select id from public.listings where title = 'Review fix one');

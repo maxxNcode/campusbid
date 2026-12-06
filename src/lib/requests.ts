@@ -35,6 +35,8 @@ export async function fetchMyRequestForListing(listingId: number, buyerId: strin
     .select('*')
     .eq('listing_id', listingId)
     .eq('buyer_id', buyerId)
+    .order('created_at', { ascending: false })
+    .limit(1)
     .maybeSingle()
   if (error) throw error
   return data

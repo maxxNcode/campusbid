@@ -4,6 +4,7 @@ Open items first, then closed ones. Owners marked "proposed" are not confirmed b
 
 | Issue | Impact | Workaround | Owner | Next action |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | A buyer got one request per item for good, even after a decline or cancel | Decided: a buyer may send a new request after a decline or cancel, with one open (pending or accepted) request per item at a time. Migration `20261207050000`; tests check 4 and 4b, offline checks |
 | 2026-12-02 | Newer Supabase projects do not grant the public tables to `service_role`, so the seed, setup check and tests failed with "permission denied" | Migration `20261202090000_grant_service_role_table_access.sql` grants it; `anon` and `authenticated` are unchanged |
 | 2026-12-02 | The request tests approved members without a review time, which the profile check rejects | The test helper records `reviewed_at` |
 | 2026-12-02 | After a reload, a completed request still showed "Your request is sent" | The notice shows only while the request is pending |
@@ -12,7 +13,6 @@ Open items first, then closed ones. Owners marked "proposed" are not confirmed b
 | 2026-12-02 | `src/types/database.ts` was written by hand | Regenerated from the live schema |
 | The photo bucket checks the declared file type, not the file contents | A non-image could be uploaded with an image type | Photos are shown only in `<img>` tags through short-lived signed links to approved members | Team | Revisit if photos are ever served another way |
 | Functions owned by `supabase_admin` (some extension functions) keep Supabase's default grants; the revoke migration covers functions created by `postgres` only | An extension added later may expose functions to `anon` | Check new extension functions after adding one | Team | After the first hosted apply, list functions in `public` that `anon` can execute (query in `docs/testing.md`) |
-| A buyer gets one request per item for good, even after a decline or cancel | A buyer whose request was declined or expired cannot ask again for the same item | The buyer sees why in the message | Team | Decide whether a re-request is wanted |
 | An expired pending request (meetup time passed) can only be declined | The buyer must be told another way to arrange new times | The seller sees why and declines with a reason | Team | Same decision as the row above |
 | A seller can change the price of an available listing after a request arrives and before accepting | The buyer may be accepted at a different price than the one they asked at | Each request stores `price_seen`; the request pages show it and a notice if the price differs | Team | Accepted as is for the pilot; revisit if the panel asks |
 | Offline demo mode (`npm run demo`) copies the database rules in TypeScript, without real sign-in, locking or the photo bucket | It could drift from the migrations, and it proves nothing about Supabase | Clearly labelled banner on every page; its own unit tests | Team | Use only as a backup; never as evidence |

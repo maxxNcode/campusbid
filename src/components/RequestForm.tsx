@@ -62,7 +62,7 @@ export default function RequestForm({ listingId, priceText }: Props) {
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           The seller sees the price you saw ({priceText}). Payment and handover happen in person, outside the app. You can
-          send one request per item.
+          have one open request per item.
         </p>
       </div>
       {formError && <ErrorNotice>{formError}</ErrorNotice>}

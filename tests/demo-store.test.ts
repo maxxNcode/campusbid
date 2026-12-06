@@ -107,13 +107,16 @@ describe('demo store: listings', () => {
 })
 
 describe('demo store: requests', () => {
-  it('allows one request per buyer per listing, and none on your own item', () => {
+  it('allows one open request per buyer per listing, and none on your own item', () => {
     const { data, listing } = fresh()
     const request = demoSendRequest(data, BUYER, listing.id, 'Is it still there?', PLACE, TOMORROW_10AM, NOW)
     expect(request.price_seen).toBe(listing.price)
     expect(() => demoSendRequest(data, SELLER, listing.id, '', PLACE, TOMORROW_10AM, NOW)).toThrow('your own item')
+    expect(() => demoSendRequest(data, BUYER, listing.id, '', PLACE, TOMORROW_10AM, NOW)).toThrow('open request')
     demoCancelRequest(data, BUYER, request.id, '', NOW)
-    expect(() => demoSendRequest(data, BUYER, listing.id, '', PLACE, TOMORROW_10AM, NOW)).toThrow('one request per item')
+    const again = demoSendRequest(data, BUYER, listing.id, '', PLACE, TOMORROW_10AM, NOW)
+    expect(again.status).toBe('pending')
+    expect(() => demoSendRequest(data, BUYER, listing.id, '', PLACE, TOMORROW_10AM, NOW)).toThrow('open request')
   })
 
   it('checks the meetup place and time like the database', () => {

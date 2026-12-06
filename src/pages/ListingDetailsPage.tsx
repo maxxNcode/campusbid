@@ -6,6 +6,7 @@ import { formatManilaDateTime } from '../lib/format'
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso } from '../lib/listing-rules'
 import { fetchCategories, fetchListing, fetchMemberNames, signedPhotoUrls } from '../lib/listings'
 import { fetchMyRequestForListing } from '../lib/requests'
+import { REQUEST_STATUS_LABELS } from '../lib/request-rules'
 import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, RequestStatusBadge } from '../components/ui'
 import ListingPhoto from '../components/ListingPhoto'
 import { SellerChip } from '../components/ListingCard'
@@ -185,7 +186,7 @@ export default function ListingDetailsPage() {
                     <p className="text-sm text-muted-foreground">Only available listings can be edited.</p>
                   )}
                 </div>
-              ) : myRequest ? (
+              ) : myRequest && (myRequest.status === 'pending' || myRequest.status === 'accepted' || listing.status !== 'active') ? (
                 <div className="space-y-3 border-t pt-4">
                   <h2 className="font-semibold">You already requested this item</h2>
                   <p className="flex items-center gap-2 text-sm">
@@ -196,7 +197,16 @@ export default function ListingDetailsPage() {
                   </Button>
                 </div>
               ) : listing.status === 'active' ? (
-                <div className="border-t pt-4">
+                <div className="space-y-3 border-t pt-4">
+                  {myRequest && (
+                    <p className="text-sm text-muted-foreground">
+                      Your last request was {REQUEST_STATUS_LABELS[myRequest.status].toLowerCase()}.{' '}
+                      <Link className="underline underline-offset-4" to={`/requests/${myRequest.id}`}>
+                        View it
+                      </Link>
+                      . You can send a new one.
+                    </p>
+                  )}
                   <RequestForm listingId={listing.id} priceText={formatPeso(listing.price)} />
                 </div>
               ) : (

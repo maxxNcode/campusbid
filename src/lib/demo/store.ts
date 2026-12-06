@@ -425,11 +425,13 @@ export function demoSendRequest(
   if (!listing) throw new DemoError('This listing was not found.', 'P0002')
   if (listing.seller_id === me) throw new DemoError('You cannot request your own item.')
   if (listing.status !== 'active') throw new DemoError('This item is no longer available for requests.')
-  if (data.requests.some((request) => request.listing_id === listing.id && request.buyer_id === me)) {
-    throw new DemoError(
-      'You already sent a request for this item. Each buyer can send one request per item, even after it was declined or cancelled.',
-    )
-  }
+  const open = data.requests.some(
+    (request) =>
+      request.listing_id === listing.id &&
+      request.buyer_id === me &&
+      (request.status === 'pending' || request.status === 'accepted'),
+  )
+  if (open) throw new DemoError('You already have an open request for this item. You can send a new one only after it is declined or cancelled.')
   const cleanNote = (note ?? '').trim() || null
   if (cleanNote && cleanNote.length > MAX_NOTE_LENGTH) throw new DemoError('Keep the note under 500 characters.')
   const cleanPlace = place.trim()

@@ -63,7 +63,7 @@ export default function RequestListPage({ role }: Props) {
   const intro =
     role === 'seller'
       ? 'Requests from buyers on your listings. Accepting one reserves the item for that buyer.'
-      : 'Requests you sent to sellers. You can send one request per item.'
+      : 'Requests you sent to sellers. You can have one open request per item.'
 
   if (state.kind === 'loading') {
     return (

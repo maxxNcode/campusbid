@@ -97,7 +97,7 @@ describe.skipIf(!supabaseConfigured)('purchase requests and meetups', () => {
     for (const id of extraUserIds) await deleteTestUser(service, id)
   })
 
-  it('check 4: refuses a request on your own item and a second request on the same item', async () => {
+  it('check 4: refuses a request on your own item and a second open request on the same item', async () => {
     const id = await newListing()
     const own = await send(seller, id)
     expect(own.error?.message).toMatch(/own/i)
@@ -105,9 +105,23 @@ describe.skipIf(!supabaseConfigured)('purchase requests and meetups', () => {
     expect(first.error).toBeNull()
     expect(first.data?.price_seen).toBe(400)
     const again = await send(buyer, id)
-    expect(again.error?.message).toMatch(/one request per item/i)
+    expect(again.error?.message).toMatch(/open request/i)
     const { count } = await service.from('purchase_requests').select('id', { count: 'exact', head: true }).eq('listing_id', id)
     expect(count).toBe(1)
+  })
+
+  it('check 4b: a buyer can send a new request after a decline or cancel, one open at a time', async () => {
+    const id = await newListing()
+    const first = (await send(buyer, id)).data!
+    expect((await seller.client.rpc('decline_purchase_request', { target_request_id: first.id, decline_reason: null as unknown as string })).error).toBeNull()
+    const second = await send(buyer, id)
+    expect(second.error).toBeNull()
+    expect((await send(buyer, id)).error?.message).toMatch(/open request/i)
+    expect((await buyer.client.rpc('cancel_purchase_request', { target_request_id: second.data!.id, cancel_reason: null as unknown as string })).error).toBeNull()
+    const third = await send(buyer, id)
+    expect(third.error).toBeNull()
+    const { data: rows } = await service.from('purchase_requests').select('status').eq('listing_id', id).order('id')
+    expect(rows?.map((row) => row.status)).toEqual(['declined', 'cancelled', 'pending'])
   })
 
   it('check 5: only the listing owner can accept or decline', async () => {
