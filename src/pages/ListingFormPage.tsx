@@ -1,4 +1,5 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
+import { ImagePlusIcon, Loader2Icon } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { PROGRAMS } from '../lib/programs'
@@ -21,7 +22,18 @@ import {
   uploadListingPhoto,
 } from '../lib/listings'
 import ListingPhoto from '../components/ListingPhoto'
-import { ErrorNotice, Loading, PageHeader } from '../components/ui'
+import { ErrorNotice, Field, Loading, NativeSelect, PageHeader } from '../components/ui'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '../components/ui/breadcrumb'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
+import { Textarea } from '../components/ui/textarea'
 import type { Category, Listing } from '../types/database'
 
 const EMPTY_DRAFT: ListingDraft = {
@@ -138,10 +150,12 @@ export default function ListingFormPage() {
   if (loadState.kind === 'loading') return <Loading />
   if (loadState.kind === 'blocked') {
     return (
-      <section>
+      <section className="mx-auto max-w-3xl">
         <PageHeader title={editingId === null ? 'Sell an item' : 'Edit listing'} />
         <ErrorNotice>{loadState.message}</ErrorNotice>
-        <Link to="/my-listings" className="btn btn-outline-primary">Back to My Listings</Link>
+        <Button asChild variant="outline" className="mt-4">
+          <Link to="/my-listings">Back to My Listings</Link>
+        </Button>
       </section>
     )
   }
@@ -187,156 +201,203 @@ export default function ListingFormPage() {
     }
   }
 
-  const fieldClass = (field: keyof ListingDraftErrors, base = 'form-control') =>
-    `${base}${errors[field] ? ' is-invalid' : ''}`
-  const errorText = (field: keyof ListingDraftErrors) => (
-    <div id={`listing-${field}-error`} className="invalid-feedback">
-      {errors[field]}
-    </div>
-  )
+  const fieldId = (field: keyof ListingDraftErrors) => `listing-${field}`
 
   return (
-    <section className="form-wide">
+    <section className="mx-auto max-w-3xl">
+      {existing && (
+        <Breadcrumb className="mb-4">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/my-listings">My Listings</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem className="min-w-0">
+              <BreadcrumbLink asChild>
+                <Link to={`/listings/${existing.id}`} className="truncate">
+                  {existing.title}
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Edit</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      )}
       <PageHeader title={existing ? 'Edit listing' : 'Sell an item'}>
         Fixed price in Philippine pesos. Buyers pay you in person at the handover; CampusBid does not handle payment.
       </PageHeader>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <fieldset className="cb-card cb-form-section">
-          <legend>The item</legend>
-          <p className="cb-section-hint">What it is and who it is useful for. Buyers search these words.</p>
-          <div className="mb-3">
-            <label htmlFor="listing-title" className="form-label">Title</label>
-            <input id="listing-title" className={fieldClass('title')} value={draft.title} onChange={update('title')}
-              maxLength={120} placeholder="e.g. Casio fx-991ES Plus scientific calculator" aria-describedby="listing-title-error" />
-            {errorText('title')}
-          </div>
-
-          <div className="row g-3 mb-3">
-            <div className="col-sm-6">
-              <label htmlFor="listing-categoryId" className="form-label">Category</label>
-              <select id="listing-categoryId" className={fieldClass('categoryId', 'form-select')} value={draft.categoryId}
-                onChange={update('categoryId')} aria-describedby="listing-categoryId-error">
-                <option value="">Choose…</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>{category.name}</option>
-                ))}
-              </select>
-              {errorText('categoryId')}
-            </div>
-            <div className="col-sm-6">
-              <label htmlFor="listing-program" className="form-label">Program it is for</label>
-              <select id="listing-program" className={fieldClass('program', 'form-select')} value={draft.program}
-                onChange={update('program')} aria-describedby="listing-program-error">
-                <option value="">Choose…</option>
-                {PROGRAMS.map((program) => (
-                  <option key={program} value={program}>{program}</option>
-                ))}
-              </select>
-              {errorText('program')}
-            </div>
-          </div>
-
-          <div className="mb-3">
-            <label htmlFor="listing-modelOrEdition" className="form-label">Model or edition (optional)</label>
-            <input id="listing-modelOrEdition" className={fieldClass('modelOrEdition')} value={draft.modelOrEdition}
-              onChange={update('modelOrEdition')} maxLength={200} placeholder="e.g. fx-991ES Plus, or 10th edition"
-              aria-describedby="listing-modelOrEdition-error" />
-            {errorText('modelOrEdition')}
-          </div>
-
-          <div>
-            <label htmlFor="listing-description" className="form-label">Description</label>
-            <textarea id="listing-description" className={fieldClass('description')} rows={4} value={draft.description}
-              onChange={update('description')} maxLength={2000} aria-describedby="listing-description-hint listing-description-error" />
-            <div id="listing-description-hint" className="form-text">How long you used it, why you are selling, anything a buyer should know.</div>
-            {errorText('description')}
-          </div>
-        </fieldset>
-
-        <fieldset className="cb-card cb-form-section">
-          <legend>Price and condition</legend>
-          <p className="cb-section-hint">Be honest here. Buyers check the item at the meetup before they pay.</p>
-          <div className="row g-3 mb-3">
-            <div className="col-sm-6">
-              <label htmlFor="listing-price" className="form-label">Price</label>
-              <div className="input-group has-validation">
-                <span className="input-group-text" aria-hidden="true">₱</span>
-                <input id="listing-price" className={fieldClass('price')} inputMode="decimal" value={draft.price}
-                  onChange={update('price')} placeholder="450.00" aria-describedby="listing-price-hint listing-price-error" />
-                {errorText('price')}
-              </div>
-              <div id="listing-price-hint" className="form-text">Fixed price, up to two decimal places.</div>
-            </div>
-            <div className="col-sm-6">
-              <label htmlFor="listing-condition" className="form-label">Condition</label>
-              <select id="listing-condition" className={fieldClass('condition', 'form-select')} value={draft.condition}
-                onChange={update('condition')} aria-describedby="listing-condition-error">
-                <option value="">Choose…</option>
-                {Object.entries(CONDITION_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-              {errorText('condition')}
-            </div>
-          </div>
-
-          <div className="mb-3">
-            <label htmlFor="listing-knownDefects" className="form-label">Known defects</label>
-            <textarea id="listing-knownDefects" className={fieldClass('knownDefects')} rows={2} value={draft.knownDefects}
-              onChange={update('knownDefects')} maxLength={1000} aria-describedby="listing-knownDefects-hint listing-knownDefects-error" />
-            <div id="listing-knownDefects-hint" className="form-text">
-              Required. Scratches, missing pages, weak battery… If you know of none, write “None known”.
-            </div>
-            {errorText('knownDefects')}
-          </div>
-
-          <div>
-            <label htmlFor="listing-includedParts" className="form-label">Included or missing parts (optional)</label>
-            <textarea id="listing-includedParts" className={fieldClass('includedParts')} rows={2} value={draft.includedParts}
-              onChange={update('includedParts')} maxLength={1000} placeholder="e.g. with cover; manual missing"
-              aria-describedby="listing-includedParts-error" />
-            {errorText('includedParts')}
-          </div>
-        </fieldset>
-
-        <fieldset className="cb-card cb-form-section">
-          <legend>Photo</legend>
-          <p className="cb-section-hint">One clear photo of the actual item. JPEG, PNG or WebP, up to 5 MB.</p>
-          <div className="row g-3 align-items-start">
-            <div className="col-sm-5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <FormSection title="Photo" hint="One clear photo of the actual item. JPEG, PNG or WebP, up to 5 MB.">
+          <div className="grid items-start gap-4 sm:grid-cols-[220px_minmax(0,1fr)]">
+            <div className="w-full max-w-[220px]">
               {previewUrl ? (
-                <img src={previewUrl} alt="Preview of the new photo" className="listing-photo cb-photo-preview" />
+                <img src={previewUrl} alt="Preview of the new photo" className="aspect-[4/5] w-full rounded-md border object-cover" />
               ) : existing ? (
-                <ListingPhoto url={loadState.currentPhotoUrl} title={existing.title} className="cb-photo-preview" />
+                <ListingPhoto url={loadState.currentPhotoUrl} title={existing.title} className="aspect-[4/5] w-full rounded-md border" />
               ) : (
-                <div className="listing-photo listing-photo-missing cb-photo-preview" aria-hidden="true">
-                  <span>No photo chosen yet</span>
+                <div
+                  className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed bg-muted/50 text-sm text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  <ImagePlusIcon className="size-8" />
+                  No photo chosen yet
                 </div>
               )}
-              <p className="small cb-muted mt-1 mb-0">
+              <p className="mt-1.5 text-sm text-muted-foreground">
                 {previewUrl ? 'New photo, saved when you submit.' : existing ? 'Current photo.' : 'The preview shows here.'}
               </p>
             </div>
-            <div className="col-sm-7">
-              <label htmlFor="listing-photo" className="form-label">{existing ? 'Replace photo (optional)' : 'Choose a photo'}</label>
-              <input id="listing-photo" type="file" className={fieldClass('photo')} accept={PHOTO_ACCEPT}
-                onChange={handlePhotoChange} aria-describedby="listing-photo-error" />
-              {errorText('photo')}
-            </div>
+            <Field label={existing ? 'Replace photo (optional)' : 'Choose a photo'} id={fieldId('photo')} error={errors.photo}>
+              {(props) => (
+                <Input
+                  {...props}
+                  type="file"
+                  accept={PHOTO_ACCEPT}
+                  onChange={handlePhotoChange}
+                  className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:bg-secondary file:px-3 file:py-1"
+                />
+              )}
+            </Field>
           </div>
-        </fieldset>
+        </FormSection>
+
+        <FormSection title="The item" hint="What it is and who it is useful for. Buyers search these words.">
+          <Field label="Title" id={fieldId('title')} error={errors.title}>
+            {(props) => (
+              <Input
+                {...props}
+                value={draft.title}
+                onChange={update('title')}
+                maxLength={120}
+                placeholder="e.g. Casio fx-991ES Plus scientific calculator"
+              />
+            )}
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Category" id={fieldId('categoryId')} error={errors.categoryId}>
+              {(props) => (
+                <NativeSelect {...props} value={draft.categoryId} onChange={update('categoryId')}>
+                  <option value="">Choose…</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </Field>
+            <Field label="Program it is for" id={fieldId('program')} error={errors.program}>
+              {(props) => (
+                <NativeSelect {...props} value={draft.program} onChange={update('program')}>
+                  <option value="">Choose…</option>
+                  {PROGRAMS.map((program) => (
+                    <option key={program} value={program}>
+                      {program}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </Field>
+          </div>
+          <Field label="Model or edition (optional)" id={fieldId('modelOrEdition')} error={errors.modelOrEdition}>
+            {(props) => (
+              <Input
+                {...props}
+                value={draft.modelOrEdition}
+                onChange={update('modelOrEdition')}
+                maxLength={200}
+                placeholder="e.g. fx-991ES Plus, or 10th edition"
+              />
+            )}
+          </Field>
+          <Field
+            label="Description"
+            id={fieldId('description')}
+            hint="How long you used it, why you are selling, anything a buyer should know."
+            error={errors.description}
+          >
+            {(props) => <Textarea {...props} rows={4} value={draft.description} onChange={update('description')} maxLength={2000} />}
+          </Field>
+        </FormSection>
+
+        <FormSection title="Price and condition" hint="Be honest here. Buyers check the item at the meetup before they pay.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Price" id={fieldId('price')} hint="Fixed price, up to two decimal places." error={errors.price}>
+              {(props) => (
+                <div className="relative">
+                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground" aria-hidden="true">
+                    ₱
+                  </span>
+                  <Input {...props} className="pl-7" inputMode="decimal" value={draft.price} onChange={update('price')} placeholder="450.00" />
+                </div>
+              )}
+            </Field>
+            <Field label="Condition" id={fieldId('condition')} error={errors.condition}>
+              {(props) => (
+                <NativeSelect {...props} value={draft.condition} onChange={update('condition')}>
+                  <option value="">Choose…</option>
+                  {Object.entries(CONDITION_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
+            </Field>
+          </div>
+          <Field
+            label="Known defects"
+            id={fieldId('knownDefects')}
+            hint="Required. Scratches, missing pages, weak battery… If you know of none, write “None known”."
+            error={errors.knownDefects}
+          >
+            {(props) => <Textarea {...props} rows={2} value={draft.knownDefects} onChange={update('knownDefects')} maxLength={1000} />}
+          </Field>
+          <Field label="Included or missing parts (optional)" id={fieldId('includedParts')} error={errors.includedParts}>
+            {(props) => (
+              <Textarea
+                {...props}
+                rows={2}
+                value={draft.includedParts}
+                onChange={update('includedParts')}
+                maxLength={1000}
+                placeholder="e.g. with cover; manual missing"
+              />
+            )}
+          </Field>
+        </FormSection>
 
         {errorMessage && <ErrorNotice>{errorMessage}</ErrorNotice>}
 
-        <div className="cb-form-actions">
-          <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button asChild variant="outline" size="lg">
+            <Link to={existing ? `/listings/${existing.id}` : '/'}>Cancel</Link>
+          </Button>
+          <Button type="submit" size="lg" disabled={saving}>
+            {saving && <Loader2Icon className="animate-spin" aria-hidden="true" />}
             {saving ? 'Saving…' : existing ? 'Save changes' : 'Publish listing'}
-          </button>
-          <Link to={existing ? `/listings/${existing.id}` : '/'} className="btn btn-outline-secondary">Cancel</Link>
+          </Button>
         </div>
       </form>
     </section>
+  )
+}
+
+function FormSection({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+  return (
+    <fieldset className="rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+      <legend className="sr-only">{title}</legend>
+      <h2 className="text-lg font-semibold" aria-hidden="true">
+        {title}
+      </h2>
+      <p className="mt-0.5 mb-5 text-sm text-muted-foreground">{hint}</p>
+      <div className="grid gap-4">{children}</div>
+    </fieldset>
   )
 }

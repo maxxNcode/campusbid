@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { CheckCircle2Icon, PencilIcon, PlusIcon } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso, type ListingStatus } from '../lib/listing-rules'
@@ -7,6 +8,9 @@ import { fetchMyListings, signedPhotoUrls, withdrawListing } from '../lib/listin
 import ListingPhoto from '../components/ListingPhoto'
 import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, PageHeader } from '../components/ui'
 import { useConfirm } from '../components/use-confirm'
+import { Alert, AlertDescription } from '../components/ui/alert'
+import { Button } from '../components/ui/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import type { Listing } from '../types/database'
 
 const STATUS_ORDER: ListingStatus[] = ['active', 'reserved', 'sold', 'withdrawn']
@@ -76,8 +80,15 @@ export default function MyListingsPage() {
     setBusyId(null)
   }
 
+  const sellButton = (
+    <Button asChild>
+      <Link to="/sell">
+        <PlusIcon /> Sell an item
+      </Link>
+    </Button>
+  )
   const header = (
-    <PageHeader title="My Listings" actions={<Link to="/sell" className="btn btn-primary">Sell an item</Link>}>
+    <PageHeader title="My Listings" actions={sellButton}>
       Everything you have put up for sale. Only available listings can be edited or withdrawn.
     </PageHeader>
   )
@@ -99,86 +110,106 @@ export default function MyListingsPage() {
     )
   }
 
-  const shown = statusFilter === 'all' ? state.listings : state.listings.filter((listing) => listing.status === statusFilter)
-  const countFor = (status: ListingStatus) => state.listings.filter((listing) => listing.status === status).length
+  const listings = state.listings
+  const shownFor = (status: ListingStatus | 'all') =>
+    status === 'all' ? listings : listings.filter((listing) => listing.status === status)
 
   return (
     <section>
       {dialog}
       {header}
 
-      {message && <p className="alert alert-success" role="status">{message}</p>}
-      {errorMessage && <ErrorNotice>{errorMessage}</ErrorNotice>}
+      {message && (
+        <Alert role="status" className="mb-4">
+          <CheckCircle2Icon />
+          <AlertDescription>{message}</AlertDescription>
+        </Alert>
+      )}
+      {errorMessage && (
+        <div className="mb-4">
+          <ErrorNotice>{errorMessage}</ErrorNotice>
+        </div>
+      )}
 
-      {state.listings.length === 0 ? (
-        <EmptyState title="You have not listed anything yet." action={<Link to="/sell" className="btn btn-primary">Sell an item</Link>}>
+      {listings.length === 0 ? (
+        <EmptyState title="You have not listed anything yet." action={sellButton}>
           Add a photo, a fixed price and the item's condition. It shows in Browse straight away.
         </EmptyState>
       ) : (
-        <>
-          <div className="cb-tabs" role="group" aria-label="Filter by listing status">
-            <button type="button" className="cb-tab" aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>
-              All <span className="cb-count">({state.listings.length})</span>
-            </button>
-            {STATUS_ORDER.map((status) => (
-              <button
-                key={status}
-                type="button"
-                className="cb-tab"
-                aria-pressed={statusFilter === status}
-                onClick={() => setStatusFilter(status)}
-              >
-                {LISTING_STATUS_LABELS[status]} <span className="cb-count">({countFor(status)})</span>
-              </button>
-            ))}
-          </div>
-
-          {shown.length === 0 ? (
-            <EmptyState title={`None of your listings are ${LISTING_STATUS_LABELS[statusFilter as ListingStatus].toLowerCase()}.`}>
-              Choose another status above to see the rest.
-            </EmptyState>
-          ) : (
-            <ul className="cb-card list-unstyled mb-0">
-              {shown.map((listing) => (
-                <li key={listing.id} className="cb-row">
-                  <ListingPhoto
-                    url={listing.photo_path ? state.photoUrls.get(listing.photo_path) : undefined}
-                    title={listing.title}
-                  />
-                  <div className="min-w-0">
-                    <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-                      <ListingStatusBadge status={listing.status} />
-                    </div>
-                    <h2 className="cb-row-title mb-1">
-                      <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
-                    </h2>
-                    <p className="mb-0">
-                      <span className="cb-price">{formatPeso(listing.price)}</span>
-                      <span className="cb-muted"> · {CONDITION_LABELS[listing.condition]}</span>
-                    </p>
-                    <p className="small cb-muted mb-0">Listed {formatManilaDateTime(listing.created_at)}</p>
-                  </div>
-                  {listing.status === 'active' && (
-                    <div className="cb-row-actions">
-                      <Link to={`/listings/${listing.id}/edit`} className="btn btn-outline-primary btn-sm">
-                        Edit<span className="visually-hidden"> {listing.title}</span>
-                      </Link>
-                      <button
-                        type="button"
-                        className="btn btn-outline-danger btn-sm"
-                        disabled={busyId === listing.id}
-                        onClick={() => handleWithdraw(listing)}
-                      >
-                        {busyId === listing.id ? 'Withdrawing…' : 'Withdraw'}
-                        <span className="visually-hidden"> {listing.title}</span>
-                      </button>
-                    </div>
-                  )}
-                </li>
+        <Tabs value={statusFilter} onValueChange={(value) => setStatusFilter(value as ListingStatus | 'all')}>
+          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <TabsList aria-label="Filter by listing status">
+              <TabsTrigger value="all">
+                All <span className="text-muted-foreground">({listings.length})</span>
+              </TabsTrigger>
+              {STATUS_ORDER.map((status) => (
+                <TabsTrigger key={status} value={status}>
+                  {LISTING_STATUS_LABELS[status]} <span className="text-muted-foreground">({shownFor(status).length})</span>
+                </TabsTrigger>
               ))}
-            </ul>
-          )}
-        </>
+            </TabsList>
+          </div>
+          {(['all', ...STATUS_ORDER] as const).map((status) => {
+            const shown = shownFor(status)
+            return (
+              <TabsContent key={status} value={status} className="mt-3">
+                {shown.length === 0 ? (
+                  <EmptyState title={`None of your listings are ${LISTING_STATUS_LABELS[status as ListingStatus]?.toLowerCase()}.`}>
+                    Choose another status above to see the rest.
+                  </EmptyState>
+                ) : (
+                  <ul className="divide-y rounded-xl border bg-card">
+                    {shown.map((listing) => (
+                      <li key={listing.id} className="relative flex flex-wrap items-center gap-4 p-4">
+                        <ListingPhoto
+                          url={listing.photo_path ? state.photoUrls.get(listing.photo_path) : undefined}
+                          title={listing.title}
+                          className="size-20 shrink-0 rounded-md"
+                        />
+                        <div className="min-w-0 flex-1 basis-48">
+                          <ListingStatusBadge status={listing.status} />
+                          <h2 className="mt-1 font-medium break-words">
+                            <Link
+                              to={`/listings/${listing.id}`}
+                              className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                            >
+                              {listing.title}
+                            </Link>
+                          </h2>
+                          <p className="text-sm">
+                            <span className="font-semibold">{formatPeso(listing.price)}</span>
+                            <span className="text-muted-foreground"> · {CONDITION_LABELS[listing.condition]}</span>
+                          </p>
+                          <p className="text-sm text-muted-foreground">Listed {formatManilaDateTime(listing.created_at)}</p>
+                        </div>
+                        {listing.status === 'active' && (
+                          <div className="flex w-full gap-2 sm:w-auto">
+                            <Button asChild variant="outline" size="sm" className="flex-1 sm:flex-none">
+                              <Link to={`/listings/${listing.id}/edit`}>
+                                <PencilIcon /> Edit<span className="sr-only"> {listing.title}</span>
+                              </Link>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="flex-1 text-destructive hover:text-destructive sm:flex-none"
+                              disabled={busyId === listing.id}
+                              onClick={() => handleWithdraw(listing)}
+                            >
+                              {busyId === listing.id ? 'Withdrawing…' : 'Withdraw'}
+                              <span className="sr-only"> {listing.title}</span>
+                            </Button>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </TabsContent>
+            )
+          })}
+        </Tabs>
       )}
     </section>
   )
