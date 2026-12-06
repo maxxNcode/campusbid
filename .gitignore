@@ -21,3 +21,7 @@ npm-debug.log*
 .DS_Store
 *.suo
 *.sw?
+
+
+# Vercel project link (local only)
+.vercel
