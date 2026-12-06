@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { demoAccounts, demoCurrentUserId, resetDemoData, switchDemoAccount } from '../lib/demo'
 import { useAuth } from '../lib/auth-context'
+import { Button } from './ui/button'
 import { useConfirm } from './use-confirm'
 
 // Shown on every page in offline demo mode (npm run demo), so it cannot be
@@ -34,18 +35,18 @@ export default function DemoBanner() {
   }
 
   return (
-    <div className="demo-banner" role="region" aria-label="Offline demo mode">
+    <div className="bg-foreground text-background" role="region" aria-label="Offline demo mode">
       {dialog}
-      <div className="container d-flex flex-wrap align-items-center gap-2 py-2 small">
-        <strong className="me-auto">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 text-sm sm:px-6">
+        <strong className="mr-auto font-medium">
           Offline demo mode: data is saved only in this browser, not in the CampusBid database.
         </strong>
-        <label htmlFor="demo-account" className="visually-hidden">
+        <label htmlFor="demo-account" className="sr-only">
           Switch demo account
         </label>
         <select
           id="demo-account"
-          className="form-select form-select-sm w-auto mw-100"
+          className="h-8 max-w-full rounded-md border border-background/30 bg-foreground px-2 text-sm text-background outline-none focus-visible:ring-2 focus-visible:ring-background"
           value={current}
           onChange={(event) => handleSwitch(event.target.value)}
         >
@@ -56,11 +57,11 @@ export default function DemoBanner() {
             </option>
           ))}
         </select>
-        <button type="button" className="btn btn-sm btn-dark" onClick={handleReset}>
+        <Button size="sm" variant="secondary" onClick={handleReset}>
           Reset demo data
-        </button>
+        </Button>
         {message && (
-          <span role="status" className="w-100">
+          <span role="status" className="w-full">
             {message}
           </span>
         )}

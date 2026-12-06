@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { ImageOffIcon } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 type ListingPhotoProps = {
   url: string | undefined
@@ -6,15 +8,20 @@ type ListingPhotoProps = {
   className?: string
 }
 
-// Shows a listing photo, or a plain text box when there is no photo or it
-// fails to load.
+// Shows a listing photo, or a plain box when there is no photo or it fails
+// to load. Size and aspect ratio come from className.
 export default function ListingPhoto({ url, title, className = '' }: ListingPhotoProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
 
   if (!url || failedUrl === url) {
     return (
-      <div className={`listing-photo listing-photo-missing ${className}`} role="img" aria-label={`No photo for ${title}`}>
-        <span>No photo available</span>
+      <div
+        className={cn('flex flex-col items-center justify-center gap-1 bg-muted text-sm text-muted-foreground', className)}
+        role="img"
+        aria-label={`No photo for ${title}`}
+      >
+        <ImageOffIcon className="size-5" aria-hidden="true" />
+        <span>No photo</span>
       </div>
     )
   }
@@ -22,7 +29,7 @@ export default function ListingPhoto({ url, title, className = '' }: ListingPhot
     <img
       src={url}
       alt={`Photo of ${title}`}
-      className={`listing-photo ${className}`}
+      className={cn('bg-muted object-cover', className)}
       loading="lazy"
       onError={() => setFailedUrl(url)}
     />

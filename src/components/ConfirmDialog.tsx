@@ -1,4 +1,15 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from './ui/alert-dialog'
+import { buttonVariants } from './ui/button'
 
 export type ConfirmOptions = {
   title: string
@@ -8,47 +19,28 @@ export type ConfirmOptions = {
   danger?: boolean
 }
 
-// The dialog itself; open it through useConfirm().
+// The dialog itself; open it through useConfirm(). shadcn's AlertDialog keeps
+// focus inside, closes on Escape and starts on the safe choice (Cancel).
 export default function ConfirmDialog({ options, onClose }: { options: ConfirmOptions; onClose: (ok: boolean) => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const cancelRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (!dialog.open) dialog.showModal()
-    // Start on the safe choice.
-    cancelRef.current?.focus()
-    return () => {
-      if (dialog.open) dialog.close()
-    }
-  }, [])
-
   return (
-    <dialog
-      ref={ref}
-      className="cb-dialog"
-      aria-labelledby="confirm-title"
-      aria-describedby="confirm-body"
-      onCancel={(event) => {
-        event.preventDefault()
-        onClose(false)
-      }}
-    >
-      <h2 id="confirm-title" className="cb-dialog-title">{options.title}</h2>
-      <div id="confirm-body" className="cb-dialog-body">{options.body}</div>
-      <div className="cb-dialog-actions">
-        <button ref={cancelRef} type="button" className="btn btn-outline-secondary" onClick={() => onClose(false)}>
-          {options.cancelLabel ?? 'Go back'}
-        </button>
-        <button
-          type="button"
-          className={`btn ${options.danger ? 'btn-danger' : 'btn-primary'}`}
-          onClick={() => onClose(true)}
-        >
-          {options.confirmLabel}
-        </button>
-      </div>
-    </dialog>
+    <AlertDialog open onOpenChange={(open) => !open && onClose(false)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{options.title}</AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div className="space-y-2">{options.body}</div>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={() => onClose(false)}>{options.cancelLabel ?? 'Go back'}</AlertDialogCancel>
+          <AlertDialogAction
+            className={options.danger ? buttonVariants({ variant: 'destructive' }) : undefined}
+            onClick={() => onClose(true)}
+          >
+            {options.confirmLabel}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

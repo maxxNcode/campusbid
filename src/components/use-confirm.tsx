@@ -3,8 +3,8 @@ import ConfirmDialog, { type ConfirmOptions } from './ConfirmDialog'
 
 type Pending = ConfirmOptions & { resolve: (ok: boolean) => void }
 
-// A modal "are you sure?" step for actions that cannot be undone. Built on the
-// native <dialog> element, so focus stays inside it and Escape closes it.
+// A modal "are you sure?" step for actions that cannot be undone. Built on
+// shadcn AlertDialog, so focus stays inside it and Escape closes it.
 // Usage: const [confirm, dialog] = useConfirm(); render {dialog}; then
 // `if (await confirm({...})) doIt()`.
 export function useConfirm(): [(options: ConfirmOptions) => Promise<boolean>, ReactNode] {
