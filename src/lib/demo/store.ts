@@ -19,7 +19,7 @@ import type {
   PurchaseRequest,
 } from '../../types/database.ts'
 
-export const DEMO_DATA_VERSION = 1
+export const DEMO_DATA_VERSION = 2
 
 export type DemoData = {
   version: number
@@ -123,7 +123,7 @@ export function seedDemoData(now: Date = new Date()): DemoData {
       model_or_edition: item.modelOrEdition,
       included_parts: item.includedParts,
       known_defects: item.knownDefects,
-      photo_path: `${SEED_PHOTO_PREFIX}${item.photo}.png`,
+      photo_path: `${SEED_PHOTO_PREFIX}${item.photo}.jpg`,
       status: item.status,
       created_at: created,
       updated_at: created,

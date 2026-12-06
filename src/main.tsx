@@ -1,8 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
-import 'bootstrap/dist/css/bootstrap.min.css'
-import './legacy.css' // Bootstrap-era styles, removed once every page is moved over
 import '@fontsource-variable/geist'
 import './index.css'
 import { Toaster } from './components/ui/sonner'

@@ -1,5 +1,5 @@
 // Seeds categories, the fictional example.test demo accounts and their demo
-// listings with placeholder photos.
+// listings with stock photos.
 // Run with: npm run seed   (reads .env; development project only)
 // Requires CAMPUSBID_ENVIRONMENT=development in .env, so demo accounts with a
 // shared password are never created on a production project by accident.
@@ -15,6 +15,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { CATEGORIES, DEMO_ACCOUNTS, DEMO_EMAIL_DOMAIN, type DemoAccount } from './demo-accounts.ts'
 import { DEMO_LISTINGS } from './demo-listings.ts'
 import { developmentGuardProblem } from './env-guard.ts'
+import { STOCK_PHOTO_PREFIX } from '../src/lib/stock-photos.ts'
 
 const PHOTO_BUCKET = 'listing-photos'
 const photoDir = new URL('./seed-photos/', import.meta.url)
@@ -152,10 +153,11 @@ async function seedListings(ids: Map<DemoAccount['key'], string>) {
     const categoryId = categoryIds.get(item.categorySlug)
     if (!sellerId || !categoryId) throw new Error(`${item.title}: unknown seller or category`)
 
-    const photoPath = `${sellerId}/${randomUUID()}.png`
+    // The demo-stock- prefix tells the app to caption it as a stock photo.
+    const photoPath = `${sellerId}/${STOCK_PHOTO_PREFIX}${randomUUID()}.jpg`
     const upload = await admin.storage
       .from(PHOTO_BUCKET)
-      .upload(photoPath, readFileSync(new URL(`${item.photo}.png`, photoDir)), { contentType: 'image/png' })
+      .upload(photoPath, readFileSync(new URL(`${item.photo}.jpg`, photoDir)), { contentType: 'image/jpeg' })
     if (upload.error) throw new Error(`${item.title} photo: ${upload.error.message}`)
 
     // Every listing starts active, as in the app; sold and withdrawn are set below.
@@ -198,7 +200,7 @@ async function seedListings(ids: Map<DemoAccount['key'], string>) {
       if (update.error) throw new Error(`${item.title} status: ${update.error.message}`)
     }
   }
-  console.log(`Demo listings ready (${DEMO_LISTINGS.length}, with placeholder photos).`)
+  console.log(`Demo listings ready (${DEMO_LISTINGS.length}, with stock photos).`)
 }
 
 try {

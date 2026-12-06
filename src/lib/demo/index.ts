@@ -19,8 +19,8 @@ export const demoMode = import.meta.env.VITE_DEMO_MODE === 'true'
 const DATA_KEY = 'campusbid-demo-data'
 const SESSION_KEY = 'campusbid-demo-session'
 
-// The same grey placeholder images the seed script uploads.
-const seedPhotos = import.meta.glob('../../../scripts/seed-photos/*.png', {
+// The same stock photos the seed script uploads (docs/photo-credits.md).
+const seedPhotos = import.meta.glob('../../../scripts/seed-photos/*.jpg', {
   eager: true,
   query: '?url',
   import: 'default',

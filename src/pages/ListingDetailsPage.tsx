@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { CheckCircle2Icon } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
@@ -7,6 +8,20 @@ import { fetchCategories, fetchListing, fetchMemberNames, signedPhotoUrls } from
 import { fetchMyRequestForListing } from '../lib/requests'
 import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, RequestStatusBadge } from '../components/ui'
 import ListingPhoto from '../components/ListingPhoto'
+import { SellerChip } from '../components/ListingCard'
+import StockNote from '../components/StockNote'
+import { Alert, AlertDescription } from '../components/ui/alert'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '../components/ui/breadcrumb'
+import { Button } from '../components/ui/button'
+import { Card, CardContent } from '../components/ui/card'
+import { Separator } from '../components/ui/separator'
 import RequestForm from '../components/RequestForm'
 import type { Listing, PurchaseRequest } from '../types/database'
 
@@ -70,7 +85,14 @@ export default function ListingDetailsPage() {
   if (state.kind === 'error') return <ErrorNotice>Could not load this listing. Check your connection and reload.</ErrorNotice>
   if (state.kind === 'missing') {
     return (
-      <EmptyState title="Listing not found" action={<Link to="/" className="btn btn-primary">Back to Browse</Link>}>
+      <EmptyState
+        title="Listing not found"
+        action={
+          <Button asChild>
+            <Link to="/">Back to Browse</Link>
+          </Button>
+        }
+      >
         This listing does not exist or is no longer open to browse.
       </EmptyState>
     )
@@ -79,107 +101,117 @@ export default function ListingDetailsPage() {
   const { listing, categoryName, sellerName, photoUrl, myRequest } = state.details
   const isOwner = listing.seller_id === session?.user.id
   const defects = listing.known_defects.trim()
+  const details: [string, ReactNode][] = [
+    ['Status', <ListingStatusBadge key="s" status={listing.status} />],
+    ['Condition', CONDITION_LABELS[listing.condition]],
+    ['Category', categoryName],
+    ['For program', listing.program],
+    ...(listing.model_or_edition ? [['Model or edition', listing.model_or_edition] as [string, ReactNode]] : []),
+    ...(listing.included_parts ? [['Included or missing parts', listing.included_parts] as [string, ReactNode]] : []),
+    ['Listed', formatManilaDateTime(listing.created_at)],
+  ]
 
   return (
     <article>
       {saved && (
-        <p className="alert alert-success" role="status">
-          {saved === 'created' ? 'Your listing is published.' : 'Your changes are saved.'}
-        </p>
+        <Alert role="status" className="mb-4">
+          <CheckCircle2Icon />
+          <AlertDescription>{saved === 'created' ? 'Your listing is published.' : 'Your changes are saved.'}</AlertDescription>
+        </Alert>
       )}
-      <Link to="/" className="cb-back">← Back to Browse</Link>
+      <Breadcrumb className="mb-4">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link to="/">Browse</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link to={`/?category=${listing.category_id}`}>{categoryName}</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem className="min-w-0">
+            <BreadcrumbPage className="truncate">{listing.title}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
-      <div className="row g-4">
-        <div className="col-lg-5">
-          <div className="cb-card overflow-hidden">
-            <ListingPhoto url={photoUrl} title={listing.title} />
-          </div>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0">
+          <ListingPhoto url={photoUrl} title={listing.title} className="aspect-[4/3] w-full rounded-lg lg:aspect-[5/4]" />
+          <StockNote photoPath={listing.photo_path} className="mt-2" />
         </div>
-        <div className="col-lg-7">
-          <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <ListingStatusBadge status={listing.status} />
-            <span className="cb-chip">{categoryName}</span>
-          </div>
-          <h1 className="h3 mb-1">{listing.title}</h1>
-          <p className="cb-price fs-3 mb-3">{formatPeso(listing.price)}</p>
 
-          <section className="cb-card cb-card-body mb-3" aria-labelledby="condition-heading">
-            <h2 id="condition-heading" className="cb-card-title mb-2">
-              Condition: {CONDITION_LABELS[listing.condition]}
-            </h2>
-            <div className="cb-defects">
-              <strong className="d-block small">Known defects</strong>
-              <span className="text-break-anywhere">{defects || 'None stated.'}</span>
-            </div>
-          </section>
+        <div className="min-w-0 space-y-5">
+          <Card className="gap-4 py-5">
+            <CardContent className="space-y-4 px-5">
+              <div>
+                <p className="text-2xl font-semibold">{formatPeso(listing.price)}</p>
+                <p className="text-sm text-muted-foreground">Fixed price. Paid in person at the meetup.</p>
+              </div>
+              <dl className="divide-y text-sm">
+                {details.map(([label, value]) => (
+                  <div key={label} className="flex items-start justify-between gap-4 py-2">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="text-right font-medium break-words">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Separator />
+              <div>
+                <h1 className="text-lg font-semibold break-words">{listing.title}</h1>
+                <p className="mt-2 text-sm break-words whitespace-pre-line">{listing.description}</p>
+                <p className="mt-3 text-sm break-words">
+                  <span className="font-medium">Known defects:</span> {defects || 'None stated.'}
+                </p>
+              </div>
 
-          <section className="cb-card cb-card-body mb-3" aria-labelledby="details-heading">
-            <h2 id="details-heading" className="cb-card-title">Details</h2>
-            <dl className="cb-specs">
-              <div>
-                <dt>Status</dt>
-                <dd>{LISTING_STATUS_LABELS[listing.status]}</dd>
-              </div>
-              <div>
-                <dt>Category</dt>
-                <dd>{categoryName}</dd>
-              </div>
-              <div>
-                <dt>Program</dt>
-                <dd>{listing.program}</dd>
-              </div>
-              {listing.model_or_edition && (
-                <div>
-                  <dt>Model or edition</dt>
-                  <dd>{listing.model_or_edition}</dd>
+              {isOwner ? (
+                <div className="space-y-3 border-t pt-4">
+                  <h2 className="font-semibold">This is your listing</h2>
+                  {listing.status === 'active' ? (
+                    <div className="flex flex-wrap gap-2">
+                      <Button asChild>
+                        <Link to={`/listings/${listing.id}/edit`}>Edit listing</Link>
+                      </Button>
+                      <Button asChild variant="outline">
+                        <Link to="/my-listings">Go to My Listings</Link>
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Only available listings can be edited.</p>
+                  )}
                 </div>
-              )}
-              {listing.included_parts && (
-                <div>
-                  <dt>Included or missing parts</dt>
-                  <dd>{listing.included_parts}</dd>
+              ) : myRequest ? (
+                <div className="space-y-3 border-t pt-4">
+                  <h2 className="font-semibold">You already requested this item</h2>
+                  <p className="flex items-center gap-2 text-sm">
+                    Request status: <RequestStatusBadge status={myRequest.status} />
+                  </p>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link to={`/requests/${myRequest.id}`}>View your request</Link>
+                  </Button>
                 </div>
-              )}
-              <div>
-                <dt>Seller</dt>
-                <dd>{isOwner ? 'You' : sellerName}</dd>
-              </div>
-              <div>
-                <dt>Listed</dt>
-                <dd>{formatManilaDateTime(listing.created_at)}</dd>
-              </div>
-            </dl>
-            <h3 className="h6 mt-3">Description</h3>
-            <p className="listing-description text-break-anywhere mb-0">{listing.description}</p>
-          </section>
-
-          {isOwner ? (
-            <div className="cb-card cb-card-body">
-              <h2 className="cb-card-title mb-2">This is your listing</h2>
-              {listing.status === 'active' ? (
-                <div className="d-flex flex-wrap gap-2">
-                  <Link to={`/listings/${listing.id}/edit`} className="btn btn-primary">Edit listing</Link>
-                  <Link to="/my-listings" className="btn btn-outline-secondary">Go to My Listings</Link>
+              ) : listing.status === 'active' ? (
+                <div className="border-t pt-4">
+                  <RequestForm listingId={listing.id} priceText={formatPeso(listing.price)} />
                 </div>
               ) : (
-                <p className="cb-muted mb-0">Only available listings can be edited.</p>
+                <p className="border-t pt-4 text-sm">
+                  This item is not open for new requests. Status: <strong>{LISTING_STATUS_LABELS[listing.status]}</strong>.
+                </p>
               )}
-            </div>
-          ) : myRequest ? (
-            <div className="cb-card cb-card-body">
-              <h2 className="cb-card-title mb-2">You already requested this item</h2>
-              <p className="mb-3">
-                Request status: <RequestStatusBadge status={myRequest.status} />
-              </p>
-              <Link to={`/requests/${myRequest.id}`} className="btn btn-outline-primary">View your request</Link>
-            </div>
-          ) : listing.status === 'active' ? (
-            <RequestForm listingId={listing.id} priceText={formatPeso(listing.price)} />
-          ) : (
-            <p className="cb-card cb-card-body mb-0">
-              This item is not open for new requests. Status: <strong>{LISTING_STATUS_LABELS[listing.status]}</strong>.
-            </p>
-          )}
+            </CardContent>
+          </Card>
+
+          <Card className="py-4">
+            <CardContent className="px-5">
+              <SellerChip name={isOwner ? `${sellerName} (you)` : sellerName} note={`Listed ${formatManilaDateTime(listing.created_at)}`} />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </article>

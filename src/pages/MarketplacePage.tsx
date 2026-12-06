@@ -1,13 +1,18 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { XIcon } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { demo, demoMode } from '../lib/demo'
 import { PROGRAMS } from '../lib/programs'
-import { CONDITION_LABELS, formatPeso } from '../lib/listing-rules'
+import { isStockPhotoPath } from '../lib/stock-photos'
 import { PAGE_SIZE, searchListings, type ListingFilters, type ListingPage } from '../lib/listing-search'
 import { fetchCategories, fetchMemberNames, signedPhotoUrls } from '../lib/listings'
-import ListingPhoto from '../components/ListingPhoto'
-import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, PageHeader } from '../components/ui'
+import ListingCard from '../components/ListingCard'
+import { EmptyState, ErrorNotice, Loading, NativeSelect } from '../components/ui'
+import { Button } from '../components/ui/button'
+import { Checkbox } from '../components/ui/checkbox'
+import { Label } from '../components/ui/label'
+import { cn } from '@/lib/utils'
 import type { Category } from '../types/database'
 
 type Results = ListingPage & {
@@ -93,14 +98,17 @@ export default function MarketplacePage() {
     filters.keyword.trim() !== '' || filters.categoryId !== null || filters.program !== null || filters.includeReserved
   const categoryName = (id: number) => categories.find((category) => category.id === id)?.name ?? ''
 
+  const activeCategory = filters.categoryId === null ? null : categoryName(filters.categoryId)
+
   return (
     <section>
-      <PageHeader title="Browse">
-        Items for sale from approved students. Prices are fixed and in pesos; you pay in person at the meetup.
-      </PageHeader>
+      <div className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-1">
+        <h1 className="mr-auto text-2xl font-semibold tracking-tight">{activeCategory || 'Latest listings'}</h1>
+        <p className="text-sm text-muted-foreground">Fixed prices in pesos. You pay in person at the meetup.</p>
+      </div>
 
       {/* Keyed on the address so Back and Forward show the search that matches the results. */}
-      <FilterForm
+      <FilterBar
         key={filterKey}
         filters={filters}
         categories={categories}
@@ -112,20 +120,13 @@ export default function MarketplacePage() {
       {state.kind === 'loading' && <Loading>Loading listings…</Loading>}
       {state.kind === 'error' && <ErrorNotice>Could not load listings. Check your connection and reload.</ErrorNotice>}
       {state.kind === 'ready' && (
-        <BrowseResults
-          results={state.results}
-          filtering={filtering}
-          page={filters.page}
-          categoryName={categoryName}
-          onPage={goToPage}
-          onClear={clearFilters}
-        />
+        <BrowseResults results={state.results} filtering={filtering} page={filters.page} onPage={goToPage} onClear={clearFilters} />
       )}
     </section>
   )
 }
 
-type FilterFormProps = {
+type FilterBarProps = {
   filters: ListingFilters
   categories: Category[]
   filtering: boolean
@@ -133,83 +134,78 @@ type FilterFormProps = {
   onClear: () => void
 }
 
-function FilterForm({ filters, categories, filtering, onSearch, onClear }: FilterFormProps) {
-  const [keyword, setKeyword] = useState(filters.keyword)
-  const [categoryId, setCategoryId] = useState(filters.categoryId === null ? '' : String(filters.categoryId))
-  const [program, setProgram] = useState(filters.program ?? '')
-  const [includeReserved, setIncludeReserved] = useState(filters.includeReserved)
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    onSearch({
-      keyword,
-      categoryId: categoryId ? Number(categoryId) : null,
-      program: program || null,
-      includeReserved,
-      page: 1,
-    })
-  }
+// Vinted-style: category chips, then a row of rounded filters that apply at once.
+// The keyword comes from the search box in the header.
+function FilterBar({ filters, categories, filtering, onSearch, onClear }: FilterBarProps) {
+  const apply = (change: Partial<ListingFilters>) => onSearch({ ...filters, ...change, page: 1 })
+  const chip = (active: boolean) =>
+    cn(
+      'shrink-0 rounded-full border px-3.5 py-1.5 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+      active ? 'border-foreground bg-foreground text-background' : 'bg-background hover:bg-muted',
+    )
 
   return (
-    <form className="cb-card cb-filters" onSubmit={submit} role="search" aria-label="Search listings">
-      <div className="row g-2 align-items-end">
-        <div className="col-12 col-lg-4">
-          <label htmlFor="browse-keyword" className="form-label">Keyword</label>
-          <input
-            id="browse-keyword"
-            type="search"
-            className="form-control"
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="e.g. fx-991ES, drafting"
-            maxLength={100}
-          />
-        </div>
-        <div className="col-12 col-sm-6 col-lg-3">
-          <label htmlFor="browse-category" className="form-label">Category</label>
-          <select
-            id="browse-category"
-            className="form-select"
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
+    <div className="mb-6 space-y-3" role="search" aria-label="Filter listings">
+      <nav aria-label="Categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <button type="button" className={chip(filters.categoryId === null)} aria-pressed={filters.categoryId === null} onClick={() => apply({ categoryId: null })}>
+          All categories
+        </button>
+        {categories.map((category) => (
+          <button
+            key={category.id}
+            type="button"
+            className={chip(filters.categoryId === category.id)}
+            aria-pressed={filters.categoryId === category.id}
+            onClick={() => apply({ categoryId: category.id })}
           >
-            <option value="">All categories</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>{category.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="col-12 col-sm-6 col-lg-3">
-          <label htmlFor="browse-program" className="form-label">Program</label>
-          <select id="browse-program" className="form-select" value={program} onChange={(event) => setProgram(event.target.value)}>
+            {category.name}
+          </button>
+        ))}
+      </nav>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex items-center gap-2">
+          <Label htmlFor="browse-program" className="sr-only">
+            Program
+          </Label>
+          <NativeSelect
+            id="browse-program"
+            className="h-9 w-auto max-w-full rounded-full"
+            value={filters.program ?? ''}
+            onChange={(event) => apply({ program: event.target.value || null })}
+          >
             <option value="">All programs</option>
             {PROGRAMS.map((name) => (
-              <option key={name} value={name}>{name}</option>
+              <option key={name} value={name}>
+                {name}
+              </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
-        <div className="col-12 col-lg-2 d-grid">
-          <button type="submit" className="btn btn-primary">Search</button>
-        </div>
-      </div>
-      <div className="d-flex flex-wrap align-items-center gap-3 mt-3">
-        <div className="form-check mb-0">
-          <input
+        <div className="flex items-center gap-2">
+          <Checkbox
             id="browse-reserved"
-            type="checkbox"
-            className="form-check-input"
-            checked={includeReserved}
-            onChange={(event) => setIncludeReserved(event.target.checked)}
+            checked={filters.includeReserved}
+            onCheckedChange={(checked) => apply({ includeReserved: checked === true })}
           />
-          <label htmlFor="browse-reserved" className="form-check-label">Also show reserved items</label>
+          <Label htmlFor="browse-reserved" className="font-normal">
+            Also show reserved items
+          </Label>
         </div>
+        {filters.keyword.trim() && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted py-1 pr-1 pl-3 text-sm">
+            Words: “{filters.keyword.trim()}”
+            <Button variant="ghost" size="icon" className="size-6 rounded-full" aria-label="Remove the search words" onClick={() => apply({ keyword: '' })}>
+              <XIcon />
+            </Button>
+          </span>
+        )}
         {filtering && (
-          <button type="button" className="btn btn-link p-0 ms-sm-auto" onClick={onClear}>
+          <Button variant="link" className="h-auto p-0 sm:ml-auto" onClick={onClear}>
             Clear search and filters
-          </button>
+          </Button>
         )}
       </div>
-    </form>
+    </div>
   )
 }
 
@@ -217,32 +213,32 @@ type BrowseResultsProps = {
   results: Results
   filtering: boolean
   page: number
-  categoryName: (id: number) => string
   onPage: (page: number) => void
   onClear: () => void
 }
 
-function BrowseResults({ results, filtering, page, categoryName, onPage, onClear }: BrowseResultsProps) {
+function BrowseResults({ results, filtering, page, onPage, onClear }: BrowseResultsProps) {
   if (results.pastEnd) {
     return (
-      <EmptyState
-        title={`There is nothing on page ${page}.`}
-        action={<button type="button" className="btn btn-outline-primary" onClick={() => onPage(1)}>Go to the first page</button>}
-      >
+      <EmptyState title={`There is nothing on page ${page}.`} action={<Button variant="outline" onClick={() => onPage(1)}>Go to the first page</Button>}>
         The listings may have changed since this link was made.
       </EmptyState>
     )
   }
   if (results.total === 0) {
     return filtering ? (
-      <EmptyState
-        title="No listings match your search."
-        action={<button type="button" className="btn btn-outline-primary" onClick={onClear}>Clear search and filters</button>}
-      >
+      <EmptyState title="No listings match your search." action={<Button variant="outline" onClick={onClear}>Clear search and filters</Button>}>
         Try a shorter keyword, another category, or include reserved items.
       </EmptyState>
     ) : (
-      <EmptyState title="No listings are available yet." action={<Link to="/sell" className="btn btn-primary">Sell an item</Link>}>
+      <EmptyState
+        title="No listings are available yet."
+        action={
+          <Button asChild>
+            <Link to="/sell">Sell an item</Link>
+          </Button>
+        }
+      >
         When approved students post items for sale, they show up here.
       </EmptyState>
     )
@@ -253,51 +249,34 @@ function BrowseResults({ results, filtering, page, categoryName, onPage, onClear
 
   return (
     <>
-      <p className="cb-muted mb-3" aria-live="polite">
+      <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">
         Showing {first}–{last} of {results.total} {results.total === 1 ? 'listing' : 'listings'}, newest first.
       </p>
-      <ul className="row g-3 list-unstyled mb-4">
+      <ul className="mb-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {results.listings.map((listing) => (
-          <li key={listing.id} className="col-12 col-sm-6 col-lg-4">
-            <article className="cb-card cb-item">
-              <ListingPhoto url={listing.photo_path ? results.photoUrls.get(listing.photo_path) : undefined} title={listing.title} />
-              <div className="cb-item-body">
-                <div className="d-flex flex-wrap align-items-center gap-2">
-                  <ListingStatusBadge status={listing.status} />
-                  <span className="cb-chip">{categoryName(listing.category_id)}</span>
-                </div>
-                <h2 className="cb-item-title">
-                  <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
-                </h2>
-                <p className="cb-price cb-item-price mb-0">{formatPeso(listing.price)}</p>
-                <p className="mb-0">
-                  <span className="cb-muted">Condition:</span> {CONDITION_LABELS[listing.condition]}
-                </p>
-                <p className="cb-item-meta mb-0">
-                  {listing.program}
-                  {results.sellerNames.has(listing.seller_id) && <> · Seller: {results.sellerNames.get(listing.seller_id)}</>}
-                </p>
-              </div>
-            </article>
+          <li key={listing.id} className="min-w-0">
+            <ListingCard
+              listing={listing}
+              sellerName={results.sellerNames.get(listing.seller_id)}
+              photoUrl={listing.photo_path ? results.photoUrls.get(listing.photo_path) : undefined}
+            />
           </li>
         ))}
       </ul>
+      {results.listings.some((listing) => isStockPhotoPath(listing.photo_path)) && (
+        <p className="-mt-4 mb-6 text-sm text-muted-foreground">Demo listings use stock photos, not the sellers' items.</p>
+      )}
       {results.pageCount > 1 && (
-        <nav className="d-flex flex-wrap align-items-center justify-content-center gap-3" aria-label="Pages">
-          <button type="button" className="btn btn-outline-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-            ← Previous
-          </button>
-          <span aria-current="page">
+        <nav className="flex flex-wrap items-center justify-center gap-3" aria-label="Pages">
+          <Button variant="outline" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+            Previous
+          </Button>
+          <span aria-current="page" className="text-sm">
             Page <strong>{page}</strong> of {results.pageCount}
           </span>
-          <button
-            type="button"
-            className="btn btn-outline-secondary"
-            disabled={page >= results.pageCount}
-            onClick={() => onPage(page + 1)}
-          >
-            Next →
-          </button>
+          <Button variant="outline" disabled={page >= results.pageCount} onClick={() => onPage(page + 1)}>
+            Next
+          </Button>
         </nav>
       )}
     </>

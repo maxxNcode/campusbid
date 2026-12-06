@@ -1,11 +1,11 @@
 // Fictional demo listings for local development and the panel demo.
-// Each photo in scripts/seed-photos/ is a plain grey placeholder that says
-// "PLACEHOLDER IMAGE" and "Not a photo of a real item"; none is a real photo.
+// Each photo in scripts/seed-photos/ is a licensed stock photo of that kind of
+// item (Unsplash or Pexels, credits in docs/photo-credits.md), not the seller's item.
 // Sold items get one completed request from the demo buyer, so their history
 // matches how an item becomes sold in the app.
 
 export type DemoListing = {
-  photo: string // file name in scripts/seed-photos/, without .png
+  photo: string // file name in scripts/seed-photos/, without .jpg
   seller: 'seller' | 'buyer'
   categorySlug: string
   program: string
