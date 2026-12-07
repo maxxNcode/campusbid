@@ -73,7 +73,7 @@ const REQUEST_TONES: Record<RequestStatus, keyof typeof TONES> = {
 
 export function StatusPill({ tone, children, className }: { tone: keyof typeof TONES; children: ReactNode; className?: string }) {
   return (
-    <span
+    <span data-slot="badge"
       className={cn(
         'inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
         TONES[tone],

@@ -137,6 +137,7 @@ export default function RequestDetailPage() {
             <span className="font-medium text-foreground">{otherName}</span>
           </p>
           <h1 className="mt-0.5 text-xl leading-tight font-bold break-words sm:text-2xl">
+            <span className="sr-only">Request for </span>
             {listing ? listing.title : 'An item'}
           </h1>
           <p className="mt-1 text-sm">
