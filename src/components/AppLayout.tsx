@@ -130,7 +130,7 @@ export default function AppLayout() {
               <HeaderSearch />
             </div>
             <div className="ml-auto flex items-center gap-2">
-              <Link to="/sell" className="btn hidden rounded-full btn-primary px-5 sm:inline-flex">
+              <Link to="/sell" className="btn hidden rounded-full btn-primary px-5 sm:inline-flex lg:hidden">
                 <PlusIcon className="size-4.5" weight="bold" /> Sell an item
               </Link>
               <div className="dropdown dropdown-end hidden md:block">

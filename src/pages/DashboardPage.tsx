@@ -87,7 +87,10 @@ export default function DashboardPage() {
     .filter(({ request }) => request.status === 'accepted' && new Date(request.meetup_at).getTime() > now - 2 * 3600_000)
     .sort((a, b) => a.request.meetup_at.localeCompare(b.request.meetup_at))
   const auctions = active.filter((listing) => listing.sale_mode === 'bid')
-  const bidsOnMine = auctions.reduce((sum, listing) => sum + listing.bid_count, 0)
+  const openAuctions = auctions.filter((listing) => !biddingEnded(listing, now))
+  const endedAuctions = auctions.length - openAuctions.length
+  const bidsOnMine = openAuctions.reduce((sum, listing) => sum + listing.bid_count, 0)
+  const liveDesc = [openAuctions.length ? `${bidsOnMine} ${bidsOnMine === 1 ? 'bid' : 'bids'} so far` : 'None running', endedAuctions ? `${endedAuctions} ended` : ''].filter(Boolean).join(', ')
   const liveBids = data.bids.filter(({ listing }) => listing.status === 'active')
   const leading = liveBids.filter((bid) => bid.leading)
   const outbid = liveBids.filter((bid) => !bid.leading)
@@ -113,7 +116,7 @@ export default function DashboardPage() {
 
       <section aria-label="Your numbers" className="stats grid w-full grid-flow-row grid-cols-[repeat(2,minmax(0,1fr))] [&>.stat]:min-w-0 [&>.stat]:px-4 sm:[&>.stat]:px-6 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-card lg:grid-cols-[repeat(3,minmax(0,1fr))] [&>.stat]:border-b [&>.stat]:border-base-300">
         <Stat icon={PackageIcon} title="Active listings" value={active.length} desc={reserved.length ? `${reserved.length} reserved for a buyer` : 'Open for requests'} to="/my-listings" />
-        <Stat icon={GavelIcon} title="Live auctions" value={auctions.length} desc={auctions.length ? `${bidsOnMine} ${bidsOnMine === 1 ? 'bid' : 'bids'} so far` : 'None running'} to="/my-listings" />
+        <Stat icon={GavelIcon} title="Live auctions" value={openAuctions.length} desc={liveDesc} to="/my-listings" />
         <Stat
           icon={TrendUpIcon}
           title="Bids you lead"
@@ -136,7 +139,7 @@ export default function DashboardPage() {
 
       {(auctions.length > 0 || liveBids.length > 0) && (
         <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-2">
-          <Panel title="Your live auctions">
+          <Panel title="Your auctions">
             {auctions.length === 0 ? (
               <Empty>
                 None of your items is up for bids.{' '}
@@ -155,7 +158,11 @@ export default function DashboardPage() {
                       <Link to={`/listings/${listing.id}`} className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{listing.title}</p>
                         <p className="text-sm text-base-content/60">
-                          {listing.bid_count ? `High bid ${formatPeso(listing.current_bid ?? 0)}, ${listing.bid_count} ${listing.bid_count === 1 ? 'bid' : 'bids'}` : `Starts at ${formatPeso(listing.starting_bid ?? listing.price)}, no bids yet`}
+                          {ended
+                            ? listing.bid_count
+                              ? `Ended, accept the winner: ${formatPeso(listing.current_bid ?? 0)}`
+                              : 'Ended with no bids'
+                            : listing.bid_count ? `High bid ${formatPeso(listing.current_bid ?? 0)}, ${listing.bid_count} ${listing.bid_count === 1 ? 'bid' : 'bids'}` : `Starts at ${formatPeso(listing.starting_bid ?? listing.price)}, no bids yet`}
                         </p>
                       </Link>
                       <span className={cn('badge badge-sm shrink-0 font-semibold whitespace-nowrap', ended ? 'badge-warning' : 'badge-soft badge-primary')}>
