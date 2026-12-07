@@ -1,4 +1,5 @@
-import { Navigate, Outlet } from 'react-router'
+import { lazy, Suspense } from 'react'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { Loading } from './ui'
 
@@ -10,10 +11,22 @@ function LoadingNotice() {
   )
 }
 
-// Pages that need a signed-in user.
+// The public front page, only fetched by signed-out visitors.
+const LandingPage = lazy(() => import('../pages/LandingPage'))
+
+// Pages that need a signed-in user. A signed-out visitor to / gets the public
+// landing page instead; every other page sends them to sign in.
 export function RequireSignedIn() {
   const { session, loading } = useAuth()
+  const { pathname } = useLocation()
   if (loading) return <LoadingNotice />
+  if (!session && pathname === '/') {
+    return (
+      <Suspense fallback={<LoadingNotice />}>
+        <LandingPage />
+      </Suspense>
+    )
+  }
   if (!session) return <Navigate to="/sign-in" replace />
   return <Outlet />
 }

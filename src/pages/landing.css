@@ -1,0 +1,69 @@
+/* Landing page only. Brand palette: campusbid/brand/palette.md */
+.landing .lp-btn-primary,
+.landing .lp-btn-outline,
+.landing .lp-btn-ghost,
+.landing .lp-btn-light,
+.landing .lp-btn-onteal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.landing .lp-btn-lg { height: 3rem; padding: 0 1.375rem; font-size: 1rem; }
+.landing .lp-btn-primary { background: #0f625d; color: #fff; }
+.landing .lp-btn-primary:hover { background: #0a4743; }
+.landing .lp-btn-outline { border: 1px solid #cfc7b8; background: #fff; color: #10201f; }
+.landing .lp-btn-outline:hover { border-color: #10201f; }
+.landing .lp-btn-ghost { color: #10201f; }
+.landing .lp-btn-ghost:hover { background: #f4efe6; }
+.landing .lp-btn-light { background: #fbf9f5; color: #0a4743; }
+.landing .lp-btn-light:hover { background: #fff; }
+.landing .lp-btn-onteal { border: 1px solid rgb(255 255 255 / 0.4); color: #fff; }
+.landing .lp-btn-onteal:hover { background: rgb(255 255 255 / 0.1); }
+.landing a:focus-visible { outline: 3px solid #f07a26; outline-offset: 2px; }
+
+.landing .font-display { word-spacing: 0.08em; }
+
+/* Faint drafting-paper grid behind the hero, fading out to the right and bottom. */
+.landing .lp-grid {
+  background-image:
+    linear-gradient(to right, rgb(16 32 31 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(16 32 31 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 70% 70% at 30% 20%, #000 30%, transparent 75%);
+}
+.landing .lp-window { box-shadow: 0 1px 2px rgb(16 32 31 / 0.06), 0 24px 48px -16px rgb(16 32 31 / 0.18); }
+.landing .lp-float { box-shadow: 0 16px 32px -12px rgb(16 32 31 / 0.25); animation: lp-bob 6s ease-in-out infinite; }
+.landing .lp-rail { background: repeating-linear-gradient(to right, #cfc7b8 0 6px, transparent 6px 12px); }
+.landing .lp-tile { transition: border-color 0.2s, box-shadow 0.2s; }
+.landing .lp-tile:hover { border-color: #cfc7b8; box-shadow: 0 12px 28px -16px rgb(16 32 31 / 0.25); }
+.landing .lp-cta::after {
+  content: '';
+  position: absolute;
+  right: -6rem;
+  bottom: -6rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 9999px;
+  border: 2.5rem solid rgb(240 122 38 / 0.9);
+  pointer-events: none;
+}
+.landing .lp-cta > * { position: relative; z-index: 1; }
+
+@keyframes lp-bob { 50% { transform: translateY(-6px); } }
+
+/* Scroll reveal: only once JS has marked the page, so content is never hidden without it. */
+.landing.reveal-on [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.landing.reveal-on [data-reveal].is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing .lp-float { animation: none; }
+  .landing.reveal-on [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
