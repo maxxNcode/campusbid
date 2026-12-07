@@ -57,7 +57,7 @@ export default function RequestForm({ listingId, priceText }: Props) {
   return (
     <form onSubmit={submit} noValidate aria-labelledby="request-heading" className="space-y-4">
       <div>
-        <h2 className="font-semibold" id="request-heading">
+        <h2 className="text-base font-semibold" id="request-heading">
           Request to buy
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -109,7 +109,7 @@ export default function RequestForm({ listingId, priceText }: Props) {
         )}
       </Field>
 
-      <Button type="submit" className="w-full" size="lg" disabled={sending}>
+      <Button type="submit" className="h-11 w-full rounded-full text-[15px]" size="lg" disabled={sending}>
         {sending ? 'Sending…' : 'Send request'}
       </Button>
     </form>

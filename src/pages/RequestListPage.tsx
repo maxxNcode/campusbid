@@ -4,11 +4,13 @@ import RequestActions from '../components/RequestActions'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
 import { formatPeso } from '../lib/listing-rules'
-import { fetchMemberNames } from '../lib/listings'
+import { fetchMemberNames, signedPhotoUrls } from '../lib/listings'
+import ListingPhoto from '../components/ListingPhoto'
+import { cn } from '@/lib/utils'
+import { CalendarClockIcon, CheckCircle2Icon, ChevronRightIcon, ClockIcon, HandshakeIcon, InboxIcon, MapPinIcon, SendIcon } from 'lucide-react'
 import { fetchMyRequests, fetchRequestsReceived } from '../lib/requests'
 import { REQUEST_STATUS_LABELS, type RequestStatus } from '../lib/request-rules'
-import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, RequestStatusBadge } from '../components/ui'
-import { SellerChip } from '../components/ListingCard'
+import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, RequestStatusBadge, StatTile, pillTabsList, pillTabsTrigger } from '../components/ui'
 import { Button } from '../components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import type { Listing, PurchaseRequest } from '../types/database'
@@ -17,7 +19,7 @@ type Props = { role: 'buyer' | 'seller' }
 type LoadState =
   | { kind: 'loading' }
   | { kind: 'error' }
-  | { kind: 'ready'; requests: PurchaseRequest[]; listings: Map<number, Listing>; names: Map<string, string> }
+  | { kind: 'ready'; requests: PurchaseRequest[]; listings: Map<number, Listing>; names: Map<string, string>; photoUrls: Map<string, string> }
 
 const FILTERS: (RequestStatus | 'all')[] = ['all', 'pending', 'accepted', 'declined', 'cancelled', 'completed']
 
@@ -27,8 +29,12 @@ async function loadRequests(role: Props['role'], userId: string): Promise<LoadSt
     const people = role === 'seller'
       ? requests.map((request) => request.buyer_id)
       : [...listings.values()].map((listing) => listing.seller_id)
-    const names = await fetchMemberNames(people)
-    return { kind: 'ready', requests, listings, names }
+    const paths = [...listings.values()].flatMap((listing) => (listing.photo_path ? [listing.photo_path] : []))
+    const [names, photoUrls] = await Promise.all([
+      fetchMemberNames(people),
+      signedPhotoUrls(paths).catch(() => new Map<string, string>()),
+    ])
+    return { kind: 'ready', requests, listings, names, photoUrls }
   } catch {
     return { kind: 'error' }
   }
@@ -68,84 +74,118 @@ export default function RequestListPage({ role }: Props) {
   if (state.kind === 'loading') {
     return (
       <section>
-        <PageHeader title={title}>{intro}</PageHeader>
-        <Loading>Loading requests…</Loading>
+        <PageHeader title={title} icon={role === 'seller' ? InboxIcon : SendIcon}>{intro}</PageHeader>
+        <Loading variant="list">Loading requests…</Loading>
       </section>
     )
   }
   if (state.kind === 'error') {
     return (
       <section>
-        <PageHeader title={title}>{intro}</PageHeader>
+        <PageHeader title={title} icon={role === 'seller' ? InboxIcon : SendIcon}>{intro}</PageHeader>
         <ErrorNotice>Could not load your requests. Check your connection and reload.</ErrorNotice>
       </section>
     )
   }
 
-  const { requests, listings, names } = state
+  const { requests, listings, names, photoUrls } = state
   const shownFor = (status: RequestStatus | 'all') =>
     status === 'all' ? requests : requests.filter((request) => request.status === status)
 
   const list = (shown: PurchaseRequest[]) => (
-    <ul className="grid gap-4">
+    <ul className="surface divide-y overflow-hidden rounded-2xl">
       {shown.map((request) => {
         const listing = listings.get(request.listing_id)
         const itemTitle = listing?.title ?? 'An item'
         const other = role === 'seller' ? names.get(request.buyer_id) : listing ? names.get(listing.seller_id) : undefined
+        const needsAnswer = role === 'seller' && request.status === 'pending'
         return (
-          <li key={request.id} className="rounded-xl border bg-card p-4 shadow-sm sm:p-5">
-            <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-              <SellerChip name={other ?? 'A CampusBid member'} note={role === 'seller' ? 'Buyer' : 'Seller'} className="mr-auto" />
-              <RequestStatusBadge status={request.status} />
-            </div>
-            <h2 className="mt-3 text-lg font-semibold break-words">
-              <Link
-                to={`/requests/${request.id}`}
-                className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              >
-                {itemTitle}
-              </Link>
-            </h2>
-            <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
-              <div className="contents">
-                <dt className="text-muted-foreground">Price seen</dt>
-                <dd className="font-semibold">{formatPeso(request.price_seen)}</dd>
-              </div>
-              <div className="contents">
-                <dt className="text-muted-foreground">Meetup</dt>
-                <dd className="break-words">
-                  {request.meetup_place}, {formatManilaDateTime(request.meetup_at)}
-                </dd>
-              </div>
-              {request.closed_reason && (
-                <div className="contents">
-                  <dt className="text-muted-foreground">Reason</dt>
-                  <dd className="break-words">{request.closed_reason}</dd>
+          <li key={request.id} className={cn('relative p-4 transition-colors hover:bg-background sm:p-5', needsAnswer && 'bg-spark-soft/40')}>
+            <div className="flex gap-4">
+              <ListingPhoto
+                url={listing?.photo_path ? photoUrls.get(listing.photo_path) : undefined}
+                title={itemTitle}
+                className="size-16 shrink-0 rounded-xl sm:size-20"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                  <h2 className="min-w-0 font-semibold break-words">
+                    <Link
+                      to={`/requests/${request.id}`}
+                      className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    >
+                      {itemTitle}
+                    </Link>
+                  </h2>
+                  <RequestStatusBadge status={request.status} />
                 </div>
-              )}
-            </dl>
-            <div className="mt-3">
-              <Button asChild variant="link" className="h-auto p-0">
-                <Link to={`/requests/${request.id}`}>
-                  View request and timeline<span className="sr-only"> for {itemTitle}</span>
-                </Link>
-              </Button>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {role === 'seller' ? 'From ' : 'Seller: '}
+                  <span className="font-medium text-foreground">{other ?? 'A CampusBid member'}</span>
+                  <span aria-hidden="true"> · </span>
+                  <span className="font-semibold text-foreground tabular-nums">{formatPeso(request.price_seen)}</span>
+                </p>
+                <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                  <span className="inline-flex min-w-0 items-center gap-1.5">
+                    <MapPinIcon className="size-4 shrink-0 text-brand" aria-hidden="true" />
+                    <span className="break-words">{request.meetup_place}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CalendarClockIcon className="size-4 shrink-0 text-brand" aria-hidden="true" />
+                    {formatManilaDateTime(request.meetup_at)}
+                  </span>
+                </p>
+                {request.closed_reason && (
+                  <p className="mt-2 rounded-lg bg-muted px-3 py-2 text-sm break-words">
+                    <span className="text-muted-foreground">Reason: </span>
+                    {request.closed_reason}
+                  </p>
+                )}
+                <Button asChild variant="link" className="mt-1 h-auto p-0">
+                  <Link to={`/requests/${request.id}`}>
+                    Open request and timeline<span className="sr-only"> for {itemTitle}</span>
+                    <ChevronRightIcon />
+                  </Link>
+                </Button>
+                <RequestActions request={request} role={role} itemTitle={itemTitle} onDone={handleDone} />
+              </div>
             </div>
-            <RequestActions request={request} role={role} itemTitle={itemTitle} onDone={handleDone} />
           </li>
         )
       })}
     </ul>
   )
 
+  const waiting = shownFor('pending').length
+  const accepted = shownFor('accepted').length
+  const completed = shownFor('completed').length
+
   return (
-    <section className="mx-auto max-w-4xl">
-      <PageHeader title={title}>{intro}</PageHeader>
+    <section className="mx-auto max-w-5xl">
+      <PageHeader title={title} icon={role === 'seller' ? InboxIcon : SendIcon}>
+        {intro}
+      </PageHeader>
       {outcome && <Outcome outcome={outcome} />}
+
+      {requests.length > 0 && (
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StatTile
+            label={role === 'seller' ? 'Waiting for your answer' : 'Waiting for the seller'}
+            value={waiting}
+            icon={ClockIcon}
+            tone="amber"
+            active={filter === 'pending'}
+            onClick={() => setFilter('pending')}
+          />
+          <StatTile label="Accepted, meetup set" value={accepted} icon={HandshakeIcon} active={filter === 'accepted'} onClick={() => setFilter('accepted')} />
+          <StatTile label="Completed" value={completed} icon={CheckCircle2Icon} tone="green" active={filter === 'completed'} onClick={() => setFilter('completed')} />
+        </div>
+      )}
 
       {requests.length === 0 ? (
         role === 'seller' ? (
           <EmptyState
+            icon={InboxIcon}
             title="No requests yet."
             action={
               <Button asChild variant="outline">
@@ -157,6 +197,7 @@ export default function RequestListPage({ role }: Props) {
           </EmptyState>
         ) : (
           <EmptyState
+            icon={SendIcon}
             title="You have not sent any requests yet."
             action={
               <Button asChild>
@@ -169,12 +210,12 @@ export default function RequestListPage({ role }: Props) {
         )
       ) : (
         <Tabs value={filter} onValueChange={(value) => setFilter(value as RequestStatus | 'all')}>
-          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <TabsList aria-label="Filter by request status">
+          <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            <TabsList aria-label="Filter by request status" className={pillTabsList}>
               {FILTERS.map((status) => (
-                <TabsTrigger key={status} value={status}>
-                  {status === 'all' ? 'All' : REQUEST_STATUS_LABELS[status]}{' '}
-                  <span className="text-muted-foreground">({shownFor(status).length})</span>
+                <TabsTrigger key={status} value={status} className={pillTabsTrigger}>
+                  {status === 'all' ? 'All' : REQUEST_STATUS_LABELS[status]}
+                  <span className="count">{shownFor(status).length}</span>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -182,7 +223,7 @@ export default function RequestListPage({ role }: Props) {
           {FILTERS.map((status) => {
             const shown = shownFor(status)
             return (
-              <TabsContent key={status} value={status} className="mt-3">
+              <TabsContent key={status} value={status} className="mt-4">
                 {shown.length === 0 ? (
                   <EmptyState title={`No ${status === 'all' ? '' : REQUEST_STATUS_LABELS[status].toLowerCase() + ' '}requests.`}>
                     Choose another status above to see the rest.

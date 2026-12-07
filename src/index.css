@@ -1,40 +1,55 @@
 /* CampusBid UI: shadcn/ui (Radix primitives) on Tailwind CSS v4.
-   Tokens are shadcn's neutral theme with one change, a teal primary.
-   See docs/design.md. */
+   Brand tokens live in :root below; the logo palette is set here and nowhere
+   else, so a palette change is one edit. See docs/design.md. */
 @import "tailwindcss";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.48 0.085 200);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.48 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.55 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.85 0 0);
-  --ring: oklch(0.48 0.085 200);
+  --radius: 0.75rem;
+
+  /* Brand palette (brand/palette.md). */
+  --brand: #0f625d; /* deep teal: primary actions, links, active nav */
+  --brand-strong: #0a4743; /* hover on brand */
+  --brand-soft: #e3efec; /* tinted surfaces behind brand content */
+  --brand-ink: #0b3b39; /* text on brand-soft */
+  --spark: #f07a26; /* orange accent: decorative only (dots, rules, the logo hole) */
+  --spark-ink: #a8430b; /* orange when it must carry text (AA on white) */
+  --spark-soft: #fdeee4;
+  --cream: #f4efe6;
+
+  --background: #fbf9f5;
+  --foreground: #10201f;
+  --card: #ffffff;
+  --card-foreground: #10201f;
+  --popover: #ffffff;
+  --popover-foreground: #10201f;
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: #f4efe6;
+  --secondary-foreground: #10201f;
+  --muted: #f4efe6;
+  --muted-foreground: #56625f;
+  --accent: #f4efe6;
+  --accent-foreground: #10201f;
+  --destructive: #c2261d;
+  --border: #e4ded2;
+  --input: #d3ccbe;
+  --ring: var(--brand);
+
+  --shadow-card: 0 1px 2px rgb(22 28 27 / 0.05), 0 1px 1px rgb(22 28 27 / 0.03);
+  --shadow-lift: 0 12px 28px -12px rgb(22 28 27 / 0.22), 0 2px 6px rgb(22 28 27 / 0.06);
 }
 
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 6px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -53,6 +68,16 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-spark: var(--spark);
+  --color-spark-ink: var(--spark-ink);
+  --color-spark-soft: var(--spark-soft);
+  --color-cream: var(--cream);
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
 }
 
 @layer base {
@@ -61,5 +86,51 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  h1 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Shimmer for skeleton blocks. Off when the visitor asks for less motion. */
+@keyframes cb-shimmer {
+  from {
+    background-position: -400px 0;
+  }
+  to {
+    background-position: 400px 0;
+  }
+}
+
+@layer components {
+  .skeleton {
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, var(--muted) 0%, #fbf9f5 50%, var(--muted) 100%);
+    background-size: 800px 100%;
+    animation: cb-shimmer 1.4s linear infinite;
+  }
+  .surface {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

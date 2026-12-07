@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { CheckCircle2Icon, PencilIcon, PlusIcon } from 'lucide-react'
+import { ArchiveIcon, CheckCircle2Icon, ClockIcon, PackageIcon, PencilIcon, PlusIcon, TagIcon } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso, type ListingStatus } from '../lib/listing-rules'
 import { fetchMyListings, signedPhotoUrls, withdrawListing } from '../lib/listings'
 import ListingPhoto from '../components/ListingPhoto'
-import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, PageHeader } from '../components/ui'
+import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, PageHeader, StatTile, SuccessNotice, pillTabsList, pillTabsTrigger } from '../components/ui'
 import { useConfirm } from '../components/use-confirm'
-import { Alert, AlertDescription } from '../components/ui/alert'
+
 import { Button } from '../components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import type { Listing } from '../types/database'
@@ -81,14 +81,14 @@ export default function MyListingsPage() {
   }
 
   const sellButton = (
-    <Button asChild>
+    <Button asChild className="h-10 rounded-full px-5">
       <Link to="/sell">
         <PlusIcon /> Sell an item
       </Link>
     </Button>
   )
   const header = (
-    <PageHeader title="My Listings" actions={sellButton}>
+    <PageHeader title="My Listings" actions={sellButton} icon={PackageIcon}>
       Everything you have put up for sale. Only available listings can be edited or withdrawn.
     </PageHeader>
   )
@@ -97,7 +97,7 @@ export default function MyListingsPage() {
     return (
       <section>
         {header}
-        <Loading>Loading your listings…</Loading>
+        <Loading variant="list">Loading your listings…</Loading>
       </section>
     )
   }
@@ -113,101 +113,138 @@ export default function MyListingsPage() {
   const listings = state.listings
   const shownFor = (status: ListingStatus | 'all') =>
     status === 'all' ? listings : listings.filter((listing) => listing.status === status)
+  const tiles: { status: ListingStatus; icon: typeof PackageIcon; tone: 'green' | 'amber' | 'brand' | 'grey' }[] = [
+    { status: 'active', icon: TagIcon, tone: 'green' },
+    { status: 'reserved', icon: ClockIcon, tone: 'amber' },
+    { status: 'sold', icon: CheckCircle2Icon, tone: 'brand' },
+    { status: 'withdrawn', icon: ArchiveIcon, tone: 'grey' },
+  ]
 
   return (
     <section>
       {dialog}
       {header}
 
-      {message && (
-        <Alert role="status" className="mb-4">
-          <CheckCircle2Icon />
-          <AlertDescription>{message}</AlertDescription>
-        </Alert>
-      )}
-      {errorMessage && (
-        <ErrorNotice>{errorMessage}</ErrorNotice>
-      )}
+      {message && <SuccessNotice>{message}</SuccessNotice>}
+      {errorMessage && <ErrorNotice>{errorMessage}</ErrorNotice>}
 
       {listings.length === 0 ? (
-        <EmptyState title="You have not listed anything yet." action={sellButton}>
+        <EmptyState icon={PackageIcon} title="You have not listed anything yet." action={sellButton}>
           Add a photo, a fixed price and the item's condition. It shows in Browse straight away.
         </EmptyState>
       ) : (
-        <Tabs value={statusFilter} onValueChange={(value) => setStatusFilter(value as ListingStatus | 'all')}>
-          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <TabsList aria-label="Filter by listing status">
-              <TabsTrigger value="all">
-                All <span className="text-muted-foreground">({listings.length})</span>
-              </TabsTrigger>
-              {STATUS_ORDER.map((status) => (
-                <TabsTrigger key={status} value={status}>
-                  {LISTING_STATUS_LABELS[status]} <span className="text-muted-foreground">({shownFor(status).length})</span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
+        <>
+          <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {tiles.map((tile) => (
+              <StatTile
+                key={tile.status}
+                label={LISTING_STATUS_LABELS[tile.status]}
+                value={shownFor(tile.status).length}
+                icon={tile.icon}
+                tone={tile.tone}
+                active={statusFilter === tile.status}
+                onClick={() => setStatusFilter(statusFilter === tile.status ? 'all' : tile.status)}
+              />
+            ))}
           </div>
-          {(['all', ...STATUS_ORDER] as const).map((status) => {
-            const shown = shownFor(status)
-            return (
-              <TabsContent key={status} value={status} className="mt-3">
-                {shown.length === 0 ? (
-                  <EmptyState title={`None of your listings are ${LISTING_STATUS_LABELS[status as ListingStatus]?.toLowerCase()}.`}>
-                    Choose another status above to see the rest.
-                  </EmptyState>
-                ) : (
-                  <ul className="divide-y rounded-xl border bg-card">
-                    {shown.map((listing) => (
-                      <li key={listing.id} className="relative flex flex-wrap items-center gap-4 p-4">
-                        <ListingPhoto
-                          url={listing.photo_path ? state.photoUrls.get(listing.photo_path) : undefined}
-                          title={listing.title}
-                          className="size-20 shrink-0 rounded-md"
-                        />
-                        <div className="min-w-0 flex-1 basis-48">
-                          <ListingStatusBadge status={listing.status} />
-                          <h2 className="mt-1 font-medium break-words">
-                            <Link
-                              to={`/listings/${listing.id}`}
-                              className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                            >
-                              {listing.title}
-                            </Link>
-                          </h2>
-                          <p className="text-sm">
-                            <span className="font-semibold">{formatPeso(listing.price)}</span>
-                            <span className="text-muted-foreground"> · {CONDITION_LABELS[listing.condition]}</span>
-                          </p>
-                          <p className="text-sm text-muted-foreground">Listed {formatManilaDateTime(listing.created_at)}</p>
-                        </div>
-                        {listing.status === 'active' && (
-                          <div className="flex w-full gap-2 sm:w-auto">
-                            <Button asChild variant="outline" size="sm" className="flex-1 sm:flex-none">
-                              <Link to={`/listings/${listing.id}/edit`}>
-                                <PencilIcon /> Edit<span className="sr-only"> {listing.title}</span>
-                              </Link>
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="flex-1 text-destructive hover:text-destructive sm:flex-none"
-                              disabled={busyId === listing.id}
-                              onClick={() => handleWithdraw(listing)}
-                            >
-                              {busyId === listing.id ? 'Withdrawing…' : 'Withdraw'}
-                              <span className="sr-only"> {listing.title}</span>
-                            </Button>
-                          </div>
-                        )}
+          <Tabs value={statusFilter} onValueChange={(value) => setStatusFilter(value as ListingStatus | 'all')}>
+            <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+              <TabsList aria-label="Filter by listing status" className={pillTabsList}>
+                <TabsTrigger value="all" className={pillTabsTrigger}>
+                  All <span className="count">{listings.length}</span>
+                </TabsTrigger>
+                {STATUS_ORDER.map((status) => (
+                  <TabsTrigger key={status} value={status} className={pillTabsTrigger}>
+                    {LISTING_STATUS_LABELS[status]} <span className="count">{shownFor(status).length}</span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
+            {(['all', ...STATUS_ORDER] as const).map((status) => {
+              const shown = shownFor(status)
+              return (
+                <TabsContent key={status} value={status} className="mt-4">
+                  {shown.length === 0 ? (
+                    <EmptyState title={`None of your listings are ${LISTING_STATUS_LABELS[status as ListingStatus]?.toLowerCase()}.`}>
+                      Choose another status above to see the rest.
+                    </EmptyState>
+                  ) : (
+                    <ul className="surface divide-y overflow-hidden rounded-2xl">
+                      <li className="hidden grid-cols-[minmax(0,1fr)_120px_130px_210px] gap-4 bg-background px-5 py-2.5 text-xs font-semibold text-muted-foreground md:grid" aria-hidden="true">
+                        <span>Item</span>
+                        <span>Price</span>
+                        <span>Status</span>
+                        <span className="text-right">Actions</span>
                       </li>
-                    ))}
-                  </ul>
-                )}
-              </TabsContent>
-            )
-          })}
-        </Tabs>
+                      {shown.map((listing) => (
+                        <li
+                          key={listing.id}
+                          className="grid gap-3 p-4 transition-colors hover:bg-background md:grid-cols-[minmax(0,1fr)_120px_130px_210px] md:items-center md:gap-4 md:px-5"
+                        >
+                          <div className="flex min-w-0 items-center gap-4">
+                            <ListingPhoto
+                              url={listing.photo_path ? state.photoUrls.get(listing.photo_path) : undefined}
+                              title={listing.title}
+                              className="size-16 shrink-0 rounded-xl"
+                            />
+                            <div className="min-w-0">
+                              <h2 className="font-semibold break-words">
+                                <Link
+                                  to={`/listings/${listing.id}`}
+                                  className="rounded-sm outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                >
+                                  {listing.title}
+                                </Link>
+                              </h2>
+                              <p className="text-sm text-muted-foreground">
+                                {CONDITION_LABELS[listing.condition]} · Listed {formatManilaDateTime(listing.created_at)}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 md:contents">
+                            <p className="font-bold tabular-nums">{formatPeso(listing.price)}</p>
+                            <div>
+                              <ListingStatusBadge status={listing.status} />
+                            </div>
+                          </div>
+                          <div className="flex gap-2 md:justify-end">
+                            {listing.status === 'active' ? (
+                              <>
+                                <Button asChild variant="outline" size="sm" className="flex-1 rounded-full md:flex-none">
+                                  <Link to={`/listings/${listing.id}/edit`}>
+                                    <PencilIcon /> Edit<span className="sr-only"> {listing.title}</span>
+                                  </Link>
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="flex-1 rounded-full text-destructive hover:bg-red-50 hover:text-destructive md:flex-none"
+                                  disabled={busyId === listing.id}
+                                  onClick={() => handleWithdraw(listing)}
+                                >
+                                  <ArchiveIcon />
+                                  {busyId === listing.id ? 'Withdrawing…' : 'Withdraw'}
+                                  <span className="sr-only"> {listing.title}</span>
+                                </Button>
+                              </>
+                            ) : (
+                              <Button asChild variant="ghost" size="sm" className="rounded-full">
+                                <Link to={`/listings/${listing.id}`}>
+                                  View<span className="sr-only"> {listing.title}</span>
+                                </Link>
+                              </Button>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </TabsContent>
+              )
+            })}
+          </Tabs>
+        </>
       )}
     </section>
   )

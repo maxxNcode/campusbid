@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { CheckCircle2Icon } from 'lucide-react'
+import { CheckCircle2Icon, HandCoinsIcon, MapPinIcon, PencilIcon, SearchXIcon, ShieldCheckIcon, TriangleAlertIcon } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
@@ -7,11 +7,10 @@ import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso } from '../lib/list
 import { fetchCategories, fetchListing, fetchMemberNames, signedPhotoUrls } from '../lib/listings'
 import { fetchMyRequestForListing } from '../lib/requests'
 import { REQUEST_STATUS_LABELS } from '../lib/request-rules'
-import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, RequestStatusBadge } from '../components/ui'
+import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, RequestStatusBadge, SuccessNotice } from '../components/ui'
 import ListingPhoto from '../components/ListingPhoto'
-import { SellerChip } from '../components/ListingCard'
+import { CategoryGlyph, ConditionChip, SellerChip } from '../components/ListingCard'
 import StockNote from '../components/StockNote'
-import { Alert, AlertDescription } from '../components/ui/alert'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -21,8 +20,6 @@ import {
   BreadcrumbSeparator,
 } from '../components/ui/breadcrumb'
 import { Button } from '../components/ui/button'
-import { Card, CardContent } from '../components/ui/card'
-import { Separator } from '../components/ui/separator'
 import RequestForm from '../components/RequestForm'
 import type { Listing, PurchaseRequest } from '../types/database'
 
@@ -87,6 +84,7 @@ export default function ListingDetailsPage() {
   if (state.kind === 'missing') {
     return (
       <EmptyState
+        icon={SearchXIcon}
         title="Listing not found"
         action={
           <Button asChild>
@@ -102,24 +100,19 @@ export default function ListingDetailsPage() {
   const { listing, categoryName, sellerName, photoUrl, myRequest } = state.details
   const isOwner = listing.seller_id === session?.user.id
   const defects = listing.known_defects.trim()
-  const details: [string, ReactNode][] = [
-    ['Status', <ListingStatusBadge key="s" status={listing.status} />],
+  const specs: [string, ReactNode][] = [
     ['Condition', CONDITION_LABELS[listing.condition]],
     ['Category', categoryName],
     ['For program', listing.program],
     ...(listing.model_or_edition ? [['Model or edition', listing.model_or_edition] as [string, ReactNode]] : []),
     ...(listing.included_parts ? [['Included or missing parts', listing.included_parts] as [string, ReactNode]] : []),
+    ['Status', <ListingStatusBadge key="s" status={listing.status} />],
     ['Listed', formatManilaDateTime(listing.created_at)],
   ]
 
   return (
     <article>
-      {saved && (
-        <Alert role="status" className="mb-4">
-          <CheckCircle2Icon />
-          <AlertDescription>{saved === 'created' ? 'Your listing is published.' : 'Your changes are saved.'}</AlertDescription>
-        </Alert>
-      )}
+      {saved && <SuccessNotice>{saved === 'created' ? 'Your listing is published.' : 'Your changes are saved.'}</SuccessNotice>}
       <Breadcrumb className="mb-4">
         <BreadcrumbList>
           <BreadcrumbItem>
@@ -140,46 +133,49 @@ export default function ListingDetailsPage() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0">
-          <ListingPhoto url={photoUrl} title={listing.title} className="aspect-[4/3] w-full rounded-lg lg:aspect-[5/4]" />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
+        {/* Photo */}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div className="relative overflow-hidden rounded-2xl border bg-cream shadow-card">
+            <ListingPhoto url={photoUrl} title={listing.title} className="aspect-[4/3] w-full" />
+            <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+              <ConditionChip condition={listing.condition} className="text-xs" />
+            </div>
+            {listing.status !== 'active' && (
+              <span className="absolute inset-x-0 bottom-0 bg-foreground/85 px-4 py-2 text-sm font-semibold text-background">
+                {LISTING_STATUS_LABELS[listing.status]}
+              </span>
+            )}
+          </div>
           <StockNote photoPath={listing.photo_path} className="mt-2" />
         </div>
 
-        <div className="min-w-0 space-y-5">
-          <Card className="gap-4 py-5">
-            <CardContent className="space-y-4 px-5">
-              <div>
-                <p className="text-2xl font-semibold">{formatPeso(listing.price)}</p>
-                <p className="text-sm text-muted-foreground">Fixed price. Paid in person at the meetup.</p>
-              </div>
-              <dl className="divide-y text-sm">
-                {details.map(([label, value]) => (
-                  <div key={label} className="flex items-start justify-between gap-4 py-2">
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="text-right font-medium break-words">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <Separator />
-              <div>
-                <h1 className="text-lg font-semibold break-words">{listing.title}</h1>
-                <p className="mt-2 text-sm break-words whitespace-pre-line">{listing.description}</p>
-                <p className="mt-3 text-sm break-words">
-                  <span className="font-medium">Known defects:</span> {defects || 'None stated.'}
-                </p>
-              </div>
+        {/* Buy box: second on phones, a sticky column on wide screens. */}
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-32 lg:col-start-2 lg:row-span-2 lg:row-start-1" aria-label="Price and request">
+          <div className="surface rounded-2xl p-5 sm:p-6">
+            <p className="flex items-center gap-2 text-sm font-medium text-brand">
+              <CategoryGlyph name={categoryName} className="size-4" /> {categoryName}
+            </p>
+            <h1 className="mt-2 text-2xl leading-tight font-bold break-words">{listing.title}</h1>
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+              <p className="text-[2rem] leading-none font-bold tracking-tight tabular-nums">{formatPeso(listing.price)}</p>
+              <ListingStatusBadge status={listing.status} />
+            </div>
+            <p className="mt-1.5 text-sm text-muted-foreground">Fixed price. Paid in person at the meetup.</p>
 
+            <div className="mt-5 border-t pt-5">
               {isOwner ? (
-                <div className="space-y-3 border-t pt-4">
+                <div className="space-y-3">
                   <h2 className="font-semibold">This is your listing</h2>
                   {listing.status === 'active' ? (
-                    <div className="flex flex-wrap gap-2">
-                      <Button asChild>
-                        <Link to={`/listings/${listing.id}/edit`}>Edit listing</Link>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Button asChild className="h-10 rounded-full">
+                        <Link to={`/listings/${listing.id}/edit`}>
+                          <PencilIcon /> Edit listing
+                        </Link>
                       </Button>
-                      <Button asChild variant="outline">
-                        <Link to="/my-listings">Go to My Listings</Link>
+                      <Button asChild variant="outline" className="h-10 rounded-full">
+                        <Link to="/my-listings">My Listings</Link>
                       </Button>
                     </div>
                   ) : (
@@ -187,21 +183,21 @@ export default function ListingDetailsPage() {
                   )}
                 </div>
               ) : myRequest && (myRequest.status === 'pending' || myRequest.status === 'accepted' || listing.status !== 'active') ? (
-                <div className="space-y-3 border-t pt-4">
+                <div className="space-y-3">
                   <h2 className="font-semibold">You already requested this item</h2>
                   <p className="flex items-center gap-2 text-sm">
                     Request status: <RequestStatusBadge status={myRequest.status} />
                   </p>
-                  <Button asChild variant="outline" className="w-full">
+                  <Button asChild className="h-10 w-full rounded-full">
                     <Link to={`/requests/${myRequest.id}`}>View your request</Link>
                   </Button>
                 </div>
               ) : listing.status === 'active' ? (
-                <div className="space-y-3 border-t pt-4">
+                <div className="space-y-3">
                   {myRequest && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
                       Your last request was {REQUEST_STATUS_LABELS[myRequest.status].toLowerCase()}.{' '}
-                      <Link className="underline underline-offset-4" to={`/requests/${myRequest.id}`}>
+                      <Link className="font-medium text-brand underline underline-offset-4" to={`/requests/${myRequest.id}`}>
                         View it
                       </Link>
                       . You can send a new one.
@@ -210,18 +206,76 @@ export default function ListingDetailsPage() {
                   <RequestForm listingId={listing.id} priceText={formatPeso(listing.price)} />
                 </div>
               ) : (
-                <p className="border-t pt-4 text-sm">
+                <p className="text-sm">
                   This item is not open for new requests. Status: <strong>{LISTING_STATUS_LABELS[listing.status]}</strong>.
                 </p>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
-          <Card className="py-4">
-            <CardContent className="px-5">
-              <SellerChip name={isOwner ? `${sellerName} (you)` : sellerName} note={`Listed ${formatManilaDateTime(listing.created_at)}`} />
-            </CardContent>
-          </Card>
+          <div className="surface flex items-center gap-3 rounded-2xl p-4">
+            <SellerChip name={isOwner ? `${sellerName} (you)` : sellerName} note="Seller, approved CampusBid member" className="min-w-0 flex-1" />
+          </div>
+
+          <ul className="grid gap-2.5 rounded-2xl bg-cream p-4 text-sm">
+            {[
+              [ShieldCheckIcon, 'Every member is checked in person by an admin before they can trade.'],
+              [MapPinIcon, 'Meet at a public spot on campus and look the item over.'],
+              [HandCoinsIcon, 'Pay the seller in person. CampusBid never handles money.'],
+            ].map(([Icon, line]) => {
+              const I = Icon as typeof ShieldCheckIcon
+              return (
+                <li key={line as string} className="flex gap-2.5">
+                  <I className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                  <span>{line as string}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </aside>
+
+        {/* Description, defects and the spec table. */}
+        <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-2">
+          <section className="surface rounded-2xl p-5 sm:p-6" aria-labelledby="about-heading">
+            <h2 id="about-heading" className="text-lg font-semibold">
+              About this item
+            </h2>
+            <p className="mt-2 break-words whitespace-pre-line text-foreground/90">{listing.description}</p>
+            <div
+              className={
+                defects
+                  ? 'mt-5 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950'
+                  : 'mt-5 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950'
+              }
+            >
+              {defects ? (
+                <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden="true" />
+              ) : (
+                <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-emerald-700" aria-hidden="true" />
+              )}
+              <div className="min-w-0">
+                <h3 className="font-semibold">Known defects</h3>
+                <p className="mt-0.5 text-sm break-words">{defects || 'None stated by the seller.'}</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="surface overflow-hidden rounded-2xl" aria-labelledby="specs-heading">
+            <h2 id="specs-heading" className="border-b px-5 py-4 text-lg font-semibold sm:px-6">
+              Item details
+            </h2>
+            <dl className="text-sm">
+              {specs.map(([label, value], index) => (
+                <div
+                  key={label}
+                  className={`grid gap-1 px-5 py-3 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-4 sm:px-6 ${index % 2 ? 'bg-background' : ''}`}
+                >
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="font-medium break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
       </div>
     </article>
