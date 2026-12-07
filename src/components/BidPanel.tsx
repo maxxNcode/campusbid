@@ -59,7 +59,7 @@ export default function BidPanel({ initial, userId, isOwner }: { initial: Listin
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 rounded-box border border-base-300 bg-base-200 p-4">
         <div>
           <p className="text-sm text-muted-foreground">{hasBids ? 'Current bid' : 'Starting bid'}</p>
           <p className="text-[2rem] leading-none font-bold tracking-tight tabular-nums" aria-live="polite">
@@ -71,7 +71,7 @@ export default function BidPanel({ initial, userId, isOwner }: { initial: Listin
         </div>
         <div className="text-right">
           <p className="flex items-center justify-end gap-1 text-sm text-muted-foreground">
-            <TimerIcon className="size-4" aria-hidden="true" /> {ended ? 'Bidding ended' : 'Ends in'}
+            <TimerIcon className="size-4" weight="duotone" aria-hidden="true" /> {ended ? 'Bidding ended' : 'Ends in'}
           </p>
           <p className="text-xl font-bold tabular-nums">{left ?? '—'}</p>
           {listing.bid_ends_at && <p className="mt-1 text-xs text-muted-foreground">{formatManilaDateTime(listing.bid_ends_at)}</p>}
@@ -79,7 +79,7 @@ export default function BidPanel({ initial, userId, isOwner }: { initial: Listin
       </div>
 
       {!isOwner && iBid && listing.status === 'active' && (
-        <p className={leading ? 'rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-900' : 'rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-950'}>
+        <p className={leading ? 'alert alert-soft alert-success text-sm font-medium text-emerald-900' : 'alert alert-soft alert-warning text-sm font-medium text-amber-950'}>
           {leading
             ? ended
               ? 'You have the winning bid. The seller will set up the meetup.'
@@ -106,13 +106,13 @@ export default function BidPanel({ initial, userId, isOwner }: { initial: Listin
         ) : bids.length === 0 ? (
           <p className="text-sm text-muted-foreground">No bids yet. The first bid must be at least {formatPeso(Number(listing.starting_bid))}.</p>
         ) : (
-          <ol className="divide-y rounded-lg border text-sm">
+          <ol className="divide-y divide-base-300 rounded-box border border-base-300 bg-base-100 text-sm">
             {bids.map((bid, index) => (
               <li key={bid.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <span className="min-w-0">
                   <span className="block truncate font-medium">
                     {bid.bidder_id === userId ? 'You' : shortName(names.get(bid.bidder_id))}
-                    {index === 0 && <span className="ml-2 text-xs font-semibold text-emerald-700">Highest</span>}
+                    {index === 0 && <span className="ml-2 badge badge-xs badge-soft badge-success font-semibold text-emerald-800">Highest</span>}
                   </span>
                   <span className="block text-xs text-muted-foreground">{formatManilaDateTime(bid.created_at)}</span>
                 </span>

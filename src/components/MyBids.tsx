@@ -26,11 +26,11 @@ export default function MyBids({ userId }: { userId: string }) {
   if (!rows || rows.length === 0) return null
 
   return (
-    <section className="surface mb-6 p-4 sm:p-5" aria-labelledby="my-bids-heading">
+    <section className="card mb-6 border border-base-300 bg-base-100 p-4 shadow-card sm:p-5" aria-labelledby="my-bids-heading">
       <h2 id="my-bids-heading" className="mb-3 flex items-center gap-2 text-lg font-semibold">
-        <GavelIcon className="size-5 text-brand" aria-hidden="true" /> My bids
+        <GavelIcon className="size-5 text-brand" weight="duotone" aria-hidden="true" /> My bids
       </h2>
-      <ul className="divide-y">
+      <ul className="divide-y divide-base-300">
         {rows.map(({ listing, myTopBid, leading }) => {
           const ended = biddingEnded(listing)
           const left = listing.bid_ends_at ? timeLeft(listing.bid_ends_at) : null

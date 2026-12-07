@@ -4,6 +4,8 @@ import {
   ArrowRightIcon,
   CalendarDotsIcon,
   CheckCircleIcon,
+  GavelIcon,
+  TrendUpIcon,
   MapPinIcon,
   PackageIcon,
   PlusIcon,
@@ -15,7 +17,8 @@ import {
 import { useAuth } from '../lib/auth-context'
 import { fetchMyListings, signedPhotoUrls } from '../lib/listings'
 import { fetchMyRequests, fetchRequestsReceived } from '../lib/requests'
-import { formatPeso } from '../lib/listing-rules'
+import { biddingEnded, formatPeso, timeLeft } from '../lib/listing-rules'
+import { fetchMyBids, type MyBid } from '../lib/bids'
 import { formatManilaDateTime } from '../lib/format'
 import type { Listing, PurchaseRequest } from '../types/database'
 import ListingPhoto from '../components/ListingPhoto'
@@ -28,6 +31,7 @@ type Data = {
   sent: PurchaseRequest[]
   listingById: Map<number, Listing>
   photos: Map<string, string>
+  bids: MyBid[]
   loadedAt: number
 }
 
@@ -48,13 +52,14 @@ export default function DashboardPage() {
   useEffect(() => {
     if (!userId) return
     let cancelled = false
-    Promise.all([fetchMyListings(userId), fetchRequestsReceived(userId), fetchMyRequests(userId)])
-      .then(async ([listings, received, sent]) => {
+    Promise.all([fetchMyListings(userId), fetchRequestsReceived(userId), fetchMyRequests(userId), fetchMyBids(userId)])
+      .then(async ([listings, received, sent, bids]) => {
         const listingById = new Map<number, Listing>([...received.listings, ...sent.listings])
         for (const listing of listings) listingById.set(listing.id, listing)
+        for (const bid of bids) listingById.set(bid.listing.id, bid.listing)
         const paths = [...listingById.values()].map((listing) => listing.photo_path).filter((path): path is string => !!path)
         const photos = paths.length ? await signedPhotoUrls(paths).catch(() => new Map<string, string>()) : new Map<string, string>()
-        if (!cancelled) setData({ listings, received: received.requests, sent: sent.requests, listingById, photos, loadedAt: Date.now() })
+        if (!cancelled) setData({ listings, received: received.requests, sent: sent.requests, listingById, photos, bids, loadedAt: Date.now() })
       })
       .catch(() => {
         if (!cancelled) setError('Your overview could not load. Check your connection and refresh the page.')
@@ -81,11 +86,16 @@ export default function DashboardPage() {
   ]
     .filter(({ request }) => request.status === 'accepted' && new Date(request.meetup_at).getTime() > now - 2 * 3600_000)
     .sort((a, b) => a.request.meetup_at.localeCompare(b.request.meetup_at))
+  const auctions = active.filter((listing) => listing.sale_mode === 'bid')
+  const bidsOnMine = auctions.reduce((sum, listing) => sum + listing.bid_count, 0)
+  const liveBids = data.bids.filter(({ listing }) => listing.status === 'active')
+  const leading = liveBids.filter((bid) => bid.leading)
+  const outbid = liveBids.filter((bid) => !bid.leading)
   const soldTotal = sold.reduce((sum, listing) => sum + Number(listing.price), 0)
   const photoFor = (listing?: Listing) => (listing?.photo_path ? data.photos.get(listing.photo_path) : undefined)
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0">
       <header className="flex flex-wrap items-end gap-4">
         <div className="mr-auto min-w-0">
           <p className="text-sm text-base-content/60">{greeting()}{firstName ? `, ${firstName}` : ''}</p>
@@ -101,8 +111,17 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <section aria-label="Your numbers" className="stats grid w-full grid-flow-row grid-cols-2 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-card lg:grid-cols-4">
+      <section aria-label="Your numbers" className="stats grid w-full grid-flow-row grid-cols-[repeat(2,minmax(0,1fr))] [&>.stat]:min-w-0 [&>.stat]:px-4 sm:[&>.stat]:px-6 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-card lg:grid-cols-[repeat(3,minmax(0,1fr))] [&>.stat]:border-b [&>.stat]:border-base-300">
         <Stat icon={PackageIcon} title="Active listings" value={active.length} desc={reserved.length ? `${reserved.length} reserved for a buyer` : 'Open for requests'} to="/my-listings" />
+        <Stat icon={GavelIcon} title="Live auctions" value={auctions.length} desc={auctions.length ? `${bidsOnMine} ${bidsOnMine === 1 ? 'bid' : 'bids'} so far` : 'None running'} to="/my-listings" />
+        <Stat
+          icon={TrendUpIcon}
+          title="Bids you lead"
+          value={leading.length}
+          desc={outbid.length ? `Outbid on ${outbid.length}` : liveBids.length ? 'Not outbid anywhere' : 'No open bids'}
+          to="/my-requests"
+          highlight={outbid.length > 0}
+        />
         <Stat
           icon={TrayIcon}
           title="Requests to answer"
@@ -115,7 +134,70 @@ export default function DashboardPage() {
         <Stat icon={CheckCircleIcon} title="Items sold" value={sold.length} desc={sold.length ? `${formatPeso(soldTotal)} in total` : 'No sales yet'} />
       </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      {(auctions.length > 0 || liveBids.length > 0) && (
+        <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-2">
+          <Panel title="Your live auctions">
+            {auctions.length === 0 ? (
+              <Empty>
+                None of your items is up for bids.{' '}
+                <Link to="/sell" className="link link-primary">
+                  Start an auction
+                </Link>
+              </Empty>
+            ) : (
+              <ul className="list">
+                {auctions.map((listing) => {
+                  const ended = biddingEnded(listing, now)
+                  const left = listing.bid_ends_at ? timeLeft(listing.bid_ends_at, now) : null
+                  return (
+                    <li key={listing.id} className="list-row items-center">
+                      <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 rounded-lg" />
+                      <Link to={`/listings/${listing.id}`} className="min-w-0">
+                        <p className="truncate font-semibold">{listing.title}</p>
+                        <p className="text-sm text-base-content/60">
+                          {listing.bid_count ? `High bid ${formatPeso(listing.current_bid ?? 0)}, ${listing.bid_count} ${listing.bid_count === 1 ? 'bid' : 'bids'}` : `Starts at ${formatPeso(listing.starting_bid ?? listing.price)}, no bids yet`}
+                        </p>
+                      </Link>
+                      <span className={cn('badge badge-sm font-semibold whitespace-nowrap', ended ? 'badge-warning' : 'badge-soft badge-primary')}>
+                        {ended ? 'Ended' : left ?? 'Open'}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </Panel>
+          <Panel title="Items you bid on">
+            {liveBids.length === 0 ? (
+              <Empty>
+                You have no open bids.{' '}
+                <Link to="/" className="link link-primary">
+                  Find an auction
+                </Link>
+              </Empty>
+            ) : (
+              <ul className="list">
+                {liveBids.slice(0, 6).map(({ listing, myTopBid, leading: ahead }) => (
+                  <li key={listing.id} className="list-row items-center">
+                    <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 rounded-lg" />
+                    <Link to={`/listings/${listing.id}`} className="min-w-0">
+                      <p className="truncate font-semibold">{listing.title}</p>
+                      <p className="text-sm text-base-content/60 tabular-nums">
+                        Your bid {formatPeso(myTopBid)}, high {formatPeso(listing.current_bid ?? myTopBid)}
+                      </p>
+                    </Link>
+                    <span className={cn('badge badge-sm font-semibold', ahead ? 'badge-soft badge-success' : 'badge-soft badge-error')}>
+                      {ahead ? 'Leading' : 'Outbid'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel
           title="Needs your answer"
           action={
@@ -180,7 +262,7 @@ export default function DashboardPage() {
         </Panel>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel
           title="Your listings"
           action={
