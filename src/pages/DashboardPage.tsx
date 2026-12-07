@@ -152,7 +152,7 @@ export default function DashboardPage() {
                   return (
                     <li key={listing.id} className="list-row items-center">
                       <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 rounded-lg" />
-                      <Link to={`/listings/${listing.id}`} className="min-w-0">
+                      <Link to={`/listings/${listing.id}`} className="list-col-grow min-w-0">
                         <p className="truncate font-semibold">{listing.title}</p>
                         <p className="text-sm text-base-content/60">
                           {listing.bid_count ? `High bid ${formatPeso(listing.current_bid ?? 0)}, ${listing.bid_count} ${listing.bid_count === 1 ? 'bid' : 'bids'}` : `Starts at ${formatPeso(listing.starting_bid ?? listing.price)}, no bids yet`}
@@ -180,7 +180,7 @@ export default function DashboardPage() {
                 {liveBids.slice(0, 6).map(({ listing, myTopBid, leading: ahead }) => (
                   <li key={listing.id} className="list-row items-center">
                     <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 rounded-lg" />
-                    <Link to={`/listings/${listing.id}`} className="min-w-0">
+                    <Link to={`/listings/${listing.id}`} className="list-col-grow min-w-0">
                       <p className="truncate font-semibold">{listing.title}</p>
                       <p className="text-sm text-base-content/60 tabular-nums">
                         Your bid {formatPeso(myTopBid)}, high {formatPeso(listing.current_bid ?? myTopBid)}
@@ -215,7 +215,7 @@ export default function DashboardPage() {
                 return (
                   <li key={request.id} className="list-row items-center">
                     <ListingPhoto url={photoFor(listing)} title={listing?.title ?? 'Listing'} className="size-12 rounded-lg" />
-                    <div className="min-w-0">
+                    <div className="list-col-grow min-w-0">
                       <p className="truncate font-semibold">{listing?.title ?? 'Listing'}</p>
                       <p className="truncate text-sm text-base-content/60">
                         {formatPeso(request.price_seen)} · meet {formatManilaDateTime(request.meetup_at)}
@@ -334,7 +334,7 @@ export default function DashboardPage() {
                 return (
                   <li key={request.id} className="list-row items-center">
                     <ListingPhoto url={photoFor(listing)} title={listing?.title ?? 'Listing'} className="size-10 rounded-lg" />
-                    <Link to={`/requests/${request.id}`} className="min-w-0">
+                    <Link to={`/requests/${request.id}`} className="list-col-grow min-w-0">
                       <p className="truncate font-medium">{listing?.title ?? 'Listing'}</p>
                       <p className="text-sm text-base-content/60 tabular-nums">{formatPeso(request.price_seen)}</p>
                     </Link>
