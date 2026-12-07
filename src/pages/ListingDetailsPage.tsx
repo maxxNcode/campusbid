@@ -100,6 +100,8 @@ export default function ListingDetailsPage() {
   const { listing, categoryName, sellerName, photoUrl, myRequest } = state.details
   const isOwner = listing.seller_id === session?.user.id
   const defects = listing.known_defects.trim()
+  // "None" or "None known" is the seller saying there are no defects, so it is shown in green.
+  const hasDefects = defects !== "" && !/^(none|none known|no known defects|no defects|n\/?a)\.?$/i.test(defects)
   const specs: [string, ReactNode][] = [
     ['Condition', CONDITION_LABELS[listing.condition]],
     ['Category', categoryName],
@@ -243,12 +245,12 @@ export default function ListingDetailsPage() {
             <p className="mt-2 break-words whitespace-pre-line text-foreground/90">{listing.description}</p>
             <div
               className={
-                defects
+                hasDefects
                   ? 'mt-5 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950'
                   : 'mt-5 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950'
               }
             >
-              {defects ? (
+              {hasDefects ? (
                 <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden="true" />
               ) : (
                 <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-emerald-700" aria-hidden="true" />
