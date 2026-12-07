@@ -11,7 +11,7 @@ export const DEFAULT_MIN_INCREMENT = '10'
 
 // datetime-local text (Manila wall time) to an ISO timestamp, and back.
 export function manilaLocalToIso(local: string): string | null {
-  if (!/^d{4}-d{2}-d{2}Td{2}:d{2}$/.test(local)) return null
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return null
   const date = new Date(local + ':00+08:00')
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }
@@ -47,7 +47,7 @@ export function biddingEnded(listing: { sale_mode: SaleMode; bid_ends_at: string
 // Bidder names are shortened in bid history: "Maria Santos" -> "Maria S."
 export function shortName(full: string | undefined): string {
   if (!full) return 'Member'
-  const parts = full.trim().split(/s+/)
+  const parts = full.trim().split(/\s+/)
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0]
 }
 

@@ -190,3 +190,20 @@ describe('demo store: requests', () => {
     expect(() => demoSendRequest(data, other, listing.id, '', PLACE, TOMORROW_10AM, NOW)).toThrow('no longer available')
   })
 })
+
+import { manilaLocalToIso as bidEndIso, minimumNextBid, shortName, timeLeft } from '../src/lib/listing-rules.ts'
+
+describe('bidding helpers', () => {
+  it('reads the end time as Manila time and shortens bidder names', () => {
+    expect(bidEndIso('2026-12-08T18:00')).toBe('2026-12-08T10:00:00.000Z')
+    expect(bidEndIso('tomorrow')).toBeNull()
+    expect(shortName('Rosa Villanueva')).toBe('Rosa V.')
+    expect(shortName(undefined)).toBe('Member')
+  })
+  it('works out the next minimum bid and the time left', () => {
+    expect(minimumNextBid({ bid_count: 0, starting_bid: 100, current_bid: null, min_increment: 10 })).toBe(100)
+    expect(minimumNextBid({ bid_count: 2, starting_bid: 100, current_bid: 130, min_increment: 10 })).toBe(140)
+    expect(timeLeft('2026-12-08T10:00:00Z', Date.parse('2026-12-07T08:30:00Z'))).toBe('1d 1h')
+    expect(timeLeft('2026-12-07T08:00:00Z', Date.parse('2026-12-07T08:30:00Z'))).toBeNull()
+  })
+})

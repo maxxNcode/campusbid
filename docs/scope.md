@@ -18,9 +18,12 @@ Updated 2026-12-07. Every promised feature ran on the team's Supabase project: t
 | One-step setup check and development-only demo reset | Done | `npm run setup:check`, `npm run reset:demo` on the real project, `tests/setup-scripts.test.ts` | |
 | Admin approval page | Done | `src/pages/AdminApprovalsPage.tsx`; live run | |
 | My account page | Done | `src/pages/AccountPage.tsx` | Read-only by design: name and program are checked at approval |
+| Bidding: list an item for bids, place bids, accept the winning bid | Done | `tests/bids.test.ts` (8 tests, two-bidder race included); live run 2026-12-07 (one demo user bid, another outbid, the first saw "You have been outbid" without a reload) | Added 2026-12-07, see the decision below |
 
-Outside this release (unchanged): auctions, payments and fees, chat and notifications, ratings, multiple campuses, native apps, AI recommendations, maps.
+Outside this release: payments and fees, chat and notifications, ratings, multiple campuses, native apps, AI recommendations, maps.
 
 Decision (Day 3, student choice): a withdrawn listing cannot be reopened. The seller lists the item again. Each request also records the price the buyer saw when sending it (`price_seen`), and the request pages show it.
+
+Scope change (2026-12-07, student decision): CampusBid is a campus bidding marketplace, so bidding is in this release. This replaces the handoff lines that said fixed price only and deferred auctions. A seller picks fixed price or bidding when listing. A bid listing has a starting bid, a minimum raise and an end time (10 minutes to 30 days ahead). Members bid through `place_bid()`, which locks the listing row so two bids at once cannot both win. The settings lock once the first bid is in. After the end time the seller accepts the highest bid with `accept_winning_bid()`, which creates an accepted request at the bid amount; the usual meetup, handover and Sold steps follow. With no bids the seller relists with a new end time or switches to a fixed price. Migrations `20261207060000_add_bidding` and `20261207062000_let_service_role_arrange_auctions`. The offline demo mode (no Supabase) still shows fixed-price listings only.
 
 Decision (2026-12-07): after a decline or cancel, a buyer may send a new request for the same item, with only one open (pending or accepted) request at a time. Migration `20261207050000`.

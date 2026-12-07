@@ -15,7 +15,7 @@ Status (2026-12-07): the whole script below ran on the live app in two separate 
 | 2:45–3:30 | Seller: Requests Received, open the request, Accept. The item shows Reserved. Buyer: refresh My Requests; the request shows Accepted with the same meetup place and time the seller sees | Lance and Nicholas |
 | 3:30–3:50 | Seller: Mark as handed over. The request shows Completed, the item Sold, and it is gone from Browse | Lance |
 | 3:50–4:30 | Real feedback and the fix it led to, and one known limitation. If no session ran, say validation is pending (see `docs/feedback-template.md`) | Rene |
-| 4:30–5:00 | Next test, deferred auctions and payments, and what the team needs from the mentor | Mark |
+| 4:30–5:00 | Next test, deferred payments, and what the team needs from the mentor | Mark |
 
 If there is time for a question: a buyer can cancel an accepted request with a reason (the item goes back to Available), and can send a new request afterwards; only one open request per item is allowed.
 

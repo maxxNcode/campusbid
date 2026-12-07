@@ -6,7 +6,7 @@ import { Wordmark } from './ui'
 
 const FACTS = [
   { icon: SealCheckIcon, text: 'Every account is checked in person by a CampusBid admin before it can trade.' },
-  { icon: TagIcon, text: 'Fixed prices in pesos, with the condition and known defects written out.' },
+  { icon: TagIcon, text: 'Live bidding or fixed prices in pesos, with the condition and known defects written out.' },
   { icon: HandshakeIcon, text: 'You agree on a campus meetup; payment and handover happen in person.' },
 ]
 

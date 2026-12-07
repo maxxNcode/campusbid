@@ -137,7 +137,7 @@ export default function MarketplacePage() {
           <h1 className="text-2xl font-bold sm:text-[2rem]">
             {filters.keyword.trim() ? <>Results for “{filters.keyword.trim()}”</> : activeCategory || 'Browse campus gear'}
           </h1>
-          <p className="mt-1 text-[15px] text-muted-foreground">Fixed prices in pesos from approved students.</p>
+          <p className="mt-1 text-[15px] text-muted-foreground">Bid on items or buy them at a fixed price, from approved students.</p>
         </div>
       ) : (
         <div className="relative mb-6 overflow-hidden rounded-2xl bg-brand-strong px-5 py-6 text-white sm:px-8 sm:py-8">
@@ -150,7 +150,7 @@ export default function MarketplacePage() {
           <div className="relative max-w-xl">
             <h1 className="text-[1.65rem] leading-tight font-extrabold sm:text-[2.25rem]">Campus gear, passed on by students who used it.</h1>
             <p className="mt-2 text-[15px] text-white/85">
-              Fixed prices in pesos from approved members. You meet on campus, check the item, then pay in person.
+              Bid or buy at a fixed price, from approved members. You meet on campus, check the item, then pay in person.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Button asChild className="h-10 rounded-full bg-white px-5 text-brand-ink hover:bg-cream">

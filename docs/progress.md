@@ -157,3 +157,12 @@ The two-session main flow (sell, search, request, accept, hand over) ran on the 
 - Routes are lazy-loaded, so the first download is about half the size (c0d149c). Favicon, page description and theme colour added (85f83aa).
 - The full flow ran on the live URL in separate browser sessions at 1440 and 360 px: register, approve, reject, list with a photo, search and filter, request, refresh, accept, same meetup on both sides, decline, cancel, a new request after the cancel, handover to Sold, withdraw, sign out. No browser errors. The screenshots in `docs/screenshots/` come from these runs, and a backup video of the 1440 run was recorded (kept outside the repository).
 - Afterwards the run's applicant accounts were deleted and `reset:demo` restored 4 users, 10 listings, 2 requests, 10 photos. `npm test` 76 of 76, `test:offline` 170 of 170, typecheck, lint and build passed.
+
+## 2026-12-07, bidding added (scope change)
+
+- Student decision: CampusBid is a bidding marketplace, so bidding moves into this release (it was deferred in the handoff). Recorded in `docs/scope.md`.
+- Migrations `20261207060000_add_bidding` (sale mode, bid settings, `bids` table with row-level security, `place_bid()` and `accept_winning_bid()`) and `20261207062000_let_service_role_arrange_auctions` (lets the seed and tests create ended auctions).
+- Screens: fixed price or bidding on Sell and Edit, current bid and time left on Browse cards, a sale-type filter, the bid panel on the item page (countdown, history, bid box, refreshes every 8 seconds), bid status in My Listings, and "My bids" on My Requests.
+- `reset:demo` seeds four bid listings, one of them already ended so the seller can show accepting the winner.
+- The app shows CampusBid branding only; the team credit stays in the docs.
+- `tests/bids.test.ts` (8 tests) runs on the real project. Live check at 1440 and 360 px: one demo user bid, a second was refused below the minimum, then outbid, and the first saw the outbid notice without reloading.
