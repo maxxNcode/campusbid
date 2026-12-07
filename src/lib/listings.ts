@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import { demo, demoMode } from './demo'
-import { generatedPhotoPath, type ItemCondition, type ListingDraft } from './listing-rules'
+import { generatedPhotoPath, manilaLocalToIso, type ItemCondition, type ListingDraft } from './listing-rules'
 import type { Category, Listing } from '../types/database'
 
 export const PHOTO_BUCKET = 'listing-photos'
@@ -21,9 +21,25 @@ export async function fetchListing(id: number): Promise<Listing | null> {
   return data
 }
 
-function draftToColumns(draft: ListingDraft) {
+// Bid settings are sent only when they may change: never once a listing has
+// bids, and the end time only when the seller picked a new one.
+export type BidSettingsToSend = { locked: boolean; sendEndTime: boolean }
+
+function bidColumns(draft: ListingDraft, send: BidSettingsToSend) {
+  if (send.locked) return {}
+  if (draft.saleMode !== 'bid') return { sale_mode: 'fixed' as const }
+  return {
+    sale_mode: 'bid' as const,
+    starting_bid: Number(draft.price.trim()),
+    min_increment: Number(draft.minIncrement.trim()),
+    ...(send.sendEndTime ? { bid_ends_at: manilaLocalToIso(draft.bidEndsAt) } : {}),
+  }
+}
+
+function draftToColumns(draft: ListingDraft, send: BidSettingsToSend = { locked: false, sendEndTime: true }) {
   const optional = (value: string) => (value.trim() === '' ? null : value.trim())
   return {
+    ...bidColumns(draft, send),
     title: draft.title.trim(),
     description: draft.description.trim(),
     category_id: Number(draft.categoryId),
@@ -102,12 +118,17 @@ export async function createListing(draft: ListingDraft, photoPath: string): Pro
 
 export class ListingNotEditableError extends Error {}
 
-export async function updateListing(id: number, draft: ListingDraft, photoPath: string | null): Promise<Listing> {
+export async function updateListing(
+  id: number,
+  draft: ListingDraft,
+  photoPath: string | null,
+  send: BidSettingsToSend = { locked: false, sendEndTime: true },
+): Promise<Listing> {
   const { data, error } = demoMode
     ? { data: demo.updateListing(id, { ...draftToColumns(draft), photo_path: photoPath }), error: null }
     : await supabase
         .from('listings')
-        .update({ ...draftToColumns(draft), photo_path: photoPath })
+        .update({ ...draftToColumns(draft, send), photo_path: photoPath })
         .eq('id', id)
         .select()
         .maybeSingle()

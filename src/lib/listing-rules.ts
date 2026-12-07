@@ -5,6 +5,51 @@ import type { Database } from '../types/database.ts'
 
 export type ItemCondition = Database['public']['Enums']['item_condition']
 export type ListingStatus = Database['public']['Enums']['listing_status']
+export type SaleMode = Database['public']['Enums']['sale_mode']
+
+export const DEFAULT_MIN_INCREMENT = '10'
+
+// datetime-local text (Manila wall time) to an ISO timestamp, and back.
+export function manilaLocalToIso(local: string): string | null {
+  if (!/^d{4}-d{2}-d{2}Td{2}:d{2}$/.test(local)) return null
+  const date = new Date(local + ':00+08:00')
+  return Number.isNaN(date.getTime()) ? null : date.toISOString()
+}
+
+export function isoToManilaLocal(iso: string): string {
+  const shifted = new Date(new Date(iso).getTime() + 8 * 3600 * 1000)
+  return shifted.toISOString().slice(0, 16)
+}
+
+// "2h 15m", "3d 4h", "12m", "40s" until the given time; null once it has passed.
+export function timeLeft(iso: string, now: number = Date.now()): string | null {
+  const ms = new Date(iso).getTime() - now
+  if (ms <= 0) return null
+  const minutes = Math.floor(ms / 60000)
+  if (minutes < 1) return `${Math.ceil(ms / 1000)}s`
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  if (days > 0) return `${days}d ${hours}h`
+  if (hours > 0) return `${hours}h ${minutes % 60}m`
+  return `${minutes}m`
+}
+
+// The lowest bid the database will take next.
+export function minimumNextBid(listing: { bid_count: number; starting_bid: number | null; current_bid: number | null; min_increment: number }): number {
+  if (listing.bid_count === 0 || listing.current_bid === null) return Number(listing.starting_bid ?? 0)
+  return Math.round((Number(listing.current_bid) + Number(listing.min_increment)) * 100) / 100
+}
+
+export function biddingEnded(listing: { sale_mode: SaleMode; bid_ends_at: string | null }, now: number = Date.now()): boolean {
+  return listing.sale_mode === 'bid' && listing.bid_ends_at !== null && new Date(listing.bid_ends_at).getTime() <= now
+}
+
+// Bidder names are shortened in bid history: "Maria Santos" -> "Maria S."
+export function shortName(full: string | undefined): string {
+  if (!full) return 'Member'
+  const parts = full.trim().split(/s+/)
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0]
+}
 
 export const CONDITION_LABELS: Record<ItemCondition, string> = {
   new: 'New',
@@ -71,6 +116,11 @@ export type ListingDraft = {
   modelOrEdition: string
   includedParts: string
   knownDefects: string
+  // 'fixed' or 'bid'. In bid mode the price field holds the starting bid.
+  saleMode: SaleMode
+  minIncrement: string
+  // datetime-local text in Manila time, e.g. 2026-12-08T18:00
+  bidEndsAt: string
 }
 
 export type ListingDraftErrors = Partial<Record<keyof ListingDraft | 'photo', string>>
@@ -94,5 +144,12 @@ export function listingDraftProblems(draft: ListingDraft): ListingDraftErrors {
   }
   if (draft.modelOrEdition.trim().length > 200) errors.modelOrEdition = 'Keep this under 200 characters.'
   if (draft.includedParts.trim().length > 1000) errors.includedParts = 'Keep this under 1000 characters.'
+  if (draft.saleMode === 'bid') {
+    if (errors.price) errors.price = errors.price.replace('a price', 'a starting bid').replace('The price', 'The starting bid')
+    const incrementError = priceProblem(draft.minIncrement)
+    if (incrementError) errors.minIncrement = 'Enter the minimum raise in pesos, for example 10.'
+    const endIso = manilaLocalToIso(draft.bidEndsAt)
+    if (!endIso) errors.bidEndsAt = 'Choose when bidding ends.'
+  }
   return errors
 }

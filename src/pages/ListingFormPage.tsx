@@ -38,6 +38,7 @@ import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Textarea } from '../components/ui/textarea'
 import type { Category, Listing } from '../types/database'
+import { DEFAULT_MIN_INCREMENT, isoToManilaLocal } from '../lib/listing-rules'
 
 const EMPTY_DRAFT: ListingDraft = {
   title: '',
@@ -49,6 +50,9 @@ const EMPTY_DRAFT: ListingDraft = {
   modelOrEdition: '',
   includedParts: '',
   knownDefects: '',
+  saleMode: 'fixed',
+  minIncrement: DEFAULT_MIN_INCREMENT,
+  bidEndsAt: '',
 }
 
 function draftFromListing(listing: Listing): ListingDraft {
@@ -62,6 +66,9 @@ function draftFromListing(listing: Listing): ListingDraft {
     modelOrEdition: listing.model_or_edition ?? '',
     includedParts: listing.included_parts ?? '',
     knownDefects: listing.known_defects,
+    saleMode: listing.sale_mode,
+    minIncrement: String(Number(listing.min_increment)),
+    bidEndsAt: listing.bid_ends_at ? isoToManilaLocal(listing.bid_ends_at) : '',
   }
 }
 
@@ -191,7 +198,10 @@ export default function ListingFormPage() {
     try {
       if (photo) newPhotoPath = await uploadListingPhoto(userId, photo)
       const saved = existing
-        ? await updateListing(existing.id, draft, newPhotoPath ?? existing.photo_path)
+        ? await updateListing(existing.id, draft, newPhotoPath ?? existing.photo_path, {
+            locked: existing.bid_count > 0,
+            sendEndTime: draft.bidEndsAt !== (existing.bid_ends_at ? isoToManilaLocal(existing.bid_ends_at) : ''),
+          })
         : await createListing(draft, newPhotoPath as string)
       // The old photo is no longer used once a replacement is saved.
       if (existing?.photo_path && newPhotoPath) await removeListingPhoto(existing.photo_path)
@@ -201,6 +211,8 @@ export default function ListingFormPage() {
       setSaving(false)
       if (error instanceof ListingNotEditableError) {
         setErrorMessage('This listing is no longer available, so it can no longer be edited.')
+      } else if (error && typeof error === 'object' && 'code' in error && error.code === 'P0001' && 'message' in error) {
+        setErrorMessage(String(error.message))
       } else if (error instanceof Error && /mime|size|exceeded|too large/i.test(error.message)) {
         setErrorMessage('The photo was refused. Use a JPEG, PNG or WebP image of 5 MB or less.')
       } else {
@@ -210,6 +222,7 @@ export default function ListingFormPage() {
   }
 
   const fieldId = (field: keyof ListingDraftErrors) => `listing-${field}`
+  const bidLocked = (existing?.bid_count ?? 0) > 0
   const categoryName = categories.find((category) => String(category.id) === draft.categoryId)?.name
   const shownPhoto = previewUrl ?? (existing ? loadState.currentPhotoUrl : undefined)
   const checklist: { label: string; done: boolean }[] = [
@@ -249,7 +262,7 @@ export default function ListingFormPage() {
         </Breadcrumb>
       )}
       <PageHeader title={existing ? 'Edit listing' : 'Sell an item'} icon={existing ? PencilIcon : TagIcon}>
-        Fixed price in Philippine pesos. Buyers pay you in person at the handover; CampusBid does not handle payment.
+        Sell at a fixed price or let members bid, in Philippine pesos. Buyers pay you in person at the handover; CampusBid does not handle payment.
       </PageHeader>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -363,14 +376,69 @@ export default function ListingFormPage() {
           </FormSection>
 
           <FormSection icon={ShieldCheckIcon} title="Price and condition" hint="Be honest here. Buyers check the item at the meetup before they pay.">
+            <fieldset disabled={bidLocked} className="space-y-3">
+              <legend className="mb-2 text-sm font-medium">How do you want to sell?</legend>
+              <div className="grid gap-2 sm:grid-cols-2" role="radiogroup">
+                {([
+                  ['fixed', 'Fixed price', 'The first buyer you accept gets it at your price.'],
+                  ['bid', 'Bidding', 'Members bid until the end time. You accept the highest bid.'],
+                ] as const).map(([mode, label, help]) => (
+                  <label
+                    key={mode}
+                    className={cn(
+                      'flex cursor-pointer gap-3 rounded-lg border p-3 text-sm transition-colors',
+                      draft.saleMode === mode ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="sale-mode"
+                      value={mode}
+                      checked={draft.saleMode === mode}
+                      onChange={() => setDraft((current) => ({ ...current, saleMode: mode }))}
+                      className="mt-0.5 accent-primary"
+                    />
+                    <span>
+                      <span className="block font-medium">{label}</span>
+                      <span className="text-muted-foreground">{help}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {bidLocked && (
+                <p className="text-sm text-muted-foreground">This listing already has bids, so the bidding settings are locked.</p>
+              )}
+            </fieldset>
+            {draft.saleMode === 'bid' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Minimum raise" id={fieldId('minIncrement')} hint="Each new bid must beat the high bid by at least this much." error={errors.minIncrement}>
+                  {(props) => (
+                    <div className="relative">
+                      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
+                        ₱
+                      </span>
+                      <Input {...props} disabled={bidLocked} className="pl-7 tabular-nums" inputMode="decimal" value={draft.minIncrement} onChange={update('minIncrement')} placeholder="10" />
+                    </div>
+                  )}
+                </Field>
+                <Field label="Bidding ends" id={fieldId('bidEndsAt')} hint="Manila time. At least 10 minutes and at most 30 days from now." error={errors.bidEndsAt}>
+                  {(props) => <Input {...props} disabled={bidLocked} type="datetime-local" value={draft.bidEndsAt} onChange={update('bidEndsAt')} />}
+                </Field>
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Price" id={fieldId('price')} hint="Fixed price, up to two decimal places." error={errors.price}>
+              <Field
+                label={draft.saleMode === 'bid' ? 'Starting bid' : 'Price'}
+                id={fieldId('price')}
+                hint={draft.saleMode === 'bid' ? 'The lowest first bid you will take.' : 'Fixed price, up to two decimal places.'}
+                error={errors.price}
+              >
                 {(props) => (
                   <div className="relative">
                     <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
                       ₱
                     </span>
-                    <Input {...props} className="pl-7 font-semibold tabular-nums" inputMode="decimal" value={draft.price} onChange={update('price')} placeholder="450.00" />
+                    <Input {...props} disabled={bidLocked && draft.saleMode === 'bid'} className="pl-7 font-semibold tabular-nums" inputMode="decimal" value={draft.price} onChange={update('price')} placeholder="450.00" />
                   </div>
                 )}
               </Field>

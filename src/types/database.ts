@@ -17,6 +17,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      bids: {
+        Row: {
+          amount: number
+          bidder_id: string
+          created_at: string
+          id: number
+          listing_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          bidder_id: string
+          created_at?: string
+          id?: never
+          listing_id: number
+        }
+        Update: {
+          amount?: number
+          bidder_id?: string
+          created_at?: string
+          id?: never
+          listing_id?: number
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -56,6 +81,13 @@ export type Database = {
           status: Database["public"]["Enums"]["listing_status"]
           title: string
           updated_at: string
+          sale_mode: Database["public"]["Enums"]["sale_mode"]
+          starting_bid: number | null
+          min_increment: number
+          bid_ends_at: string | null
+          current_bid: number | null
+          bid_count: number
+          high_bidder_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -74,6 +106,10 @@ export type Database = {
           status?: Database["public"]["Enums"]["listing_status"]
           title: string
           updated_at?: string
+          sale_mode?: Database["public"]["Enums"]["sale_mode"]
+          starting_bid?: number | null
+          min_increment?: number
+          bid_ends_at?: string | null
         }
         Update: {
           category_id?: number
@@ -91,6 +127,10 @@ export type Database = {
           status?: Database["public"]["Enums"]["listing_status"]
           title?: string
           updated_at?: string
+          sale_mode?: Database["public"]["Enums"]["sale_mode"]
+          starting_bid?: number | null
+          min_increment?: number
+          bid_ends_at?: string | null
         }
         Relationships: [
           {
@@ -251,6 +291,47 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      place_bid: {
+        Args: { target_listing_id: number; bid_amount: number }
+        Returns: {
+          amount: number
+          bidder_id: string
+          created_at: string
+          id: number
+          listing_id: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bids"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      accept_winning_bid: {
+        Args: { target_listing_id: number; place: string; meetup_time: string }
+        Returns: {
+          accepted_at: string | null
+          buyer_id: string
+          closed_at: string | null
+          closed_reason: string | null
+          completed_at: string | null
+          created_at: string
+          id: number
+          listing_id: number
+          meetup_at: string
+          meetup_place: string
+          note: string | null
+          price_seen: number
+          status: Database["public"]["Enums"]["request_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "purchase_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       accept_purchase_request: {
         Args: { target_request_id: number }
         Returns: {
@@ -455,6 +536,13 @@ export type Database = {
           status: Database["public"]["Enums"]["listing_status"]
           title: string
           updated_at: string
+          sale_mode: Database["public"]["Enums"]["sale_mode"]
+          starting_bid: number | null
+          min_increment: number
+          bid_ends_at: string | null
+          current_bid: number | null
+          bid_count: number
+          high_bidder_id: string | null
         }
         SetofOptions: {
           from: "*"
@@ -468,6 +556,7 @@ export type Database = {
       approval_status: "pending" | "approved" | "rejected"
       item_condition: "new" | "like_new" | "good" | "fair" | "poor"
       listing_status: "active" | "reserved" | "sold" | "withdrawn"
+      sale_mode: "fixed" | "bid"
       request_status:
         | "pending"
         | "accepted"
@@ -604,6 +693,7 @@ export const Constants = {
       approval_status: ["pending", "approved", "rejected"],
       item_condition: ["new", "like_new", "good", "fair", "poor"],
       listing_status: ["active", "reserved", "sold", "withdrawn"],
+      sale_mode: ["fixed", "bid"],
       request_status: [
         "pending",
         "accepted",
@@ -626,3 +716,5 @@ export type RequestStatus = PublicSchema['Enums']['request_status']
 export type PurchaseRequest = PublicSchema['Tables']['purchase_requests']['Row']
 export type ApprovalStatus = PublicSchema['Enums']['approval_status']
 export type PendingAccount = PublicSchema['Functions']['pending_accounts']['Returns'][number]
+export type Bid = PublicSchema['Tables']['bids']['Row']
+export type SaleMode = PublicSchema['Enums']['sale_mode']

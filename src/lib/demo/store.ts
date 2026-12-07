@@ -46,7 +46,19 @@ export type ListingColumns = Pick<
   | 'included_parts'
   | 'known_defects'
   | 'photo_path'
->
+> &
+  Partial<Pick<Listing, 'sale_mode' | 'starting_bid' | 'min_increment' | 'bid_ends_at'>>
+
+// The offline demo sells at fixed prices only; bidding needs the live database.
+export const FIXED_SALE = {
+  sale_mode: 'fixed',
+  starting_bid: null,
+  min_increment: 10,
+  bid_ends_at: null,
+  current_bid: null,
+  bid_count: 0,
+  high_bidder_id: null,
+} as const satisfies Partial<Listing>
 
 // Shaped like a database error, so requestErrorMessage shows the message.
 export class DemoError extends Error {
@@ -127,6 +139,7 @@ export function seedDemoData(now: Date = new Date()): DemoData {
       status: item.status,
       created_at: created,
       updated_at: created,
+      ...FIXED_SALE,
     }
     data.listings.push(listing)
     if (item.status === 'sold') {
@@ -317,6 +330,7 @@ export function demoCreateListing(
   if (!columns.photo_path) throw new DemoError('A listing needs a photo.', '23502')
   const listing: Listing = {
     ...columns,
+    ...FIXED_SALE,
     id: nextId(data),
     seller_id: me!,
     status: 'active',
@@ -338,7 +352,7 @@ export function demoUpdateListing(
 ): Listing | null {
   const listing = data.listings.find((candidate) => candidate.id === id)
   if (!listing || !isApproved(data, me) || listing.seller_id !== me || listing.status !== 'active') return null
-  Object.assign(listing, columns, { updated_at: now.toISOString() })
+  Object.assign(listing, columns, FIXED_SALE, { updated_at: now.toISOString() })
   return { ...listing }
 }
 
