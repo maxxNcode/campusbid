@@ -18,7 +18,7 @@ const HERO_LISTINGS = [
 
 const CATEGORIES = [
   { name: 'Books and modules', icon: BookOpenIcon, photo: 'dsa-java-6th', examples: 'Textbooks, modules, reviewers and reference books.' },
-  { name: 'Calculators and gadgets', icon: CalculatorIcon, photo: 'casio-fx-991es-plus', examples: 'Scientific calculators and other small gadgets.' },
+  { name: 'Calculators and gadgets', icon: CalculatorIcon, photo: 'casio-fx-570ms', examples: 'Scientific calculators and other small gadgets.' },
   { name: 'Lab and drafting tools', icon: RulerIcon, photo: 't-square-24in', examples: 'T-squares, scales, lab gowns, goggles and kits for lab work.' },
   { name: 'Project kits', icon: CpuIcon, photo: 'breadboard-multimeter', examples: 'Electronics kits, breadboards and meters.' },
   { name: 'Uniforms, art and other supplies', icon: PackageIcon, photo: 'mechanical-pencil-set', examples: 'Uniforms, PE wear, art supplies, nursing kits and anything else a class asks for.' },
