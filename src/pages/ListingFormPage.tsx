@@ -415,7 +415,7 @@ export default function ListingFormPage() {
                 <Field label="Minimum raise" id={fieldId('minIncrement')} hint="Each new bid must beat the high bid by at least this much." error={errors.minIncrement}>
                   {(props) => (
                     <div className="relative">
-                      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
+                      <span className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
                         ₱
                       </span>
                       <Input {...props} disabled={bidLocked} className="pl-7 tabular-nums" inputMode="decimal" value={draft.minIncrement} onChange={update('minIncrement')} placeholder="10" />
@@ -436,7 +436,7 @@ export default function ListingFormPage() {
               >
                 {(props) => (
                   <div className="relative">
-                    <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
+                    <span className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
                       ₱
                     </span>
                     <Input {...props} disabled={bidLocked && draft.saleMode === 'bid'} className="pl-7 font-semibold tabular-nums" inputMode="decimal" value={draft.price} onChange={update('price')} placeholder="450.00" />
