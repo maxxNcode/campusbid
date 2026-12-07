@@ -1,13 +1,15 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
-import { ImagePlusIcon, Loader2Icon } from 'lucide-react'
+import { CameraIcon, CheckCircle2Icon, CircleIcon, EyeIcon, FileTextIcon, ImagePlusIcon, Loader2Icon, PencilIcon, ShieldCheckIcon, TagIcon, UploadIcon, type LucideIcon } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { PROGRAMS } from '../lib/programs'
 import {
   CONDITION_LABELS,
+  formatPeso,
   PHOTO_ACCEPT,
   listingDraftProblems,
   photoProblem,
+  type ItemCondition,
   type ListingDraft,
   type ListingDraftErrors,
 } from '../lib/listing-rules'
@@ -21,7 +23,8 @@ import {
   updateListing,
   uploadListingPhoto,
 } from '../lib/listings'
-import ListingPhoto from '../components/ListingPhoto'
+import { CategoryGlyph, ConditionChip, SellerChip } from '../components/ListingCard'
+import { cn } from '@/lib/utils'
 import { ErrorNotice, Field, Loading, NativeSelect, PageHeader } from '../components/ui'
 import {
   Breadcrumb,
@@ -71,7 +74,7 @@ type LoadState =
 export default function ListingFormPage() {
   const { id } = useParams()
   const editingId = id ? Number(id) : null
-  const { session } = useAuth()
+  const { session, profile } = useAuth()
   const userId = session?.user.id ?? ''
   const navigate = useNavigate()
 
@@ -83,6 +86,7 @@ export default function ListingFormPage() {
   const [errors, setErrors] = useState<ListingDraftErrors>({})
   const [errorMessage, setErrorMessage] = useState('')
   const [saving, setSaving] = useState(false)
+  const [dragging, setDragging] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -134,7 +138,11 @@ export default function ListingFormPage() {
   }
 
   function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0] ?? null
+    applyPhoto(event.target.files?.[0] ?? null)
+  }
+
+  // Used by the file picker and by drag and drop.
+  function applyPhoto(file: File | null) {
     const problem = file ? photoProblem(file) : null
     setPhoto(file)
     setErrors((current) => ({ ...current, photo: problem ?? undefined }))
@@ -202,9 +210,21 @@ export default function ListingFormPage() {
   }
 
   const fieldId = (field: keyof ListingDraftErrors) => `listing-${field}`
+  const categoryName = categories.find((category) => String(category.id) === draft.categoryId)?.name
+  const shownPhoto = previewUrl ?? (existing ? loadState.currentPhotoUrl : undefined)
+  const checklist: { label: string; done: boolean }[] = [
+    { label: 'Photo', done: Boolean(previewUrl || existing) },
+    { label: 'Title', done: draft.title.trim().length > 0 },
+    { label: 'Category and program', done: Boolean(draft.categoryId && draft.program) },
+    { label: 'Price', done: draft.price.trim().length > 0 },
+    { label: 'Condition', done: Boolean(draft.condition) },
+    { label: 'Known defects', done: draft.knownDefects.trim().length > 0 },
+    { label: 'Description', done: draft.description.trim().length > 0 },
+  ]
+  const doneCount = checklist.filter((item) => item.done).length
 
   return (
-    <section className="mx-auto max-w-3xl">
+    <section className="mx-auto max-w-6xl">
       {existing && (
         <Breadcrumb className="mb-4">
           <BreadcrumbList>
@@ -228,175 +248,264 @@ export default function ListingFormPage() {
           </BreadcrumbList>
         </Breadcrumb>
       )}
-      <PageHeader title={existing ? 'Edit listing' : 'Sell an item'}>
+      <PageHeader title={existing ? 'Edit listing' : 'Sell an item'} icon={existing ? PencilIcon : TagIcon}>
         Fixed price in Philippine pesos. Buyers pay you in person at the handover; CampusBid does not handle payment.
       </PageHeader>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6">
-        <FormSection title="Photo" hint="One clear photo of the actual item. JPEG, PNG or WebP, up to 5 MB.">
-          <div className="grid items-start gap-4 sm:grid-cols-[220px_minmax(0,1fr)]">
-            <div className="w-full max-w-[220px]">
-              {previewUrl ? (
-                <img src={previewUrl} alt="Preview of the new photo" className="aspect-[4/5] w-full rounded-md border object-cover" />
-              ) : existing ? (
-                <ListingPhoto url={loadState.currentPhotoUrl} title={existing.title} className="aspect-[4/5] w-full rounded-md border" />
-              ) : (
-                <div
-                  className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed bg-muted/50 text-sm text-muted-foreground"
-                  aria-hidden="true"
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <form onSubmit={handleSubmit} noValidate className="min-w-0 space-y-5">
+          <FormSection icon={CameraIcon} title="Photo" hint="One clear photo of the actual item. JPEG, PNG or WebP, up to 5 MB.">
+            <Field label={existing ? 'Replace photo (optional)' : 'Item photo'} id={fieldId('photo')} error={errors.photo}>
+              {(props) => (
+                <label
+                  onDragOver={(event) => {
+                    event.preventDefault()
+                    setDragging(true)
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(event) => {
+                    event.preventDefault()
+                    setDragging(false)
+                    applyPhoto(event.dataTransfer.files?.[0] ?? null)
+                  }}
+                  className={cn(
+                    'group flex cursor-pointer flex-col items-center gap-4 rounded-xl border-2 border-dashed bg-background p-4 text-center transition-colors hover:border-brand hover:bg-brand-soft/40 focus-within:border-brand focus-within:ring-[3px] focus-within:ring-ring/40 sm:flex-row sm:text-left',
+                    dragging && 'border-brand bg-brand-soft/60',
+                    errors.photo && 'border-destructive/60',
+                  )}
                 >
-                  <ImagePlusIcon className="size-8" />
-                  No photo chosen yet
-                </div>
+                  <input {...props} type="file" accept={PHOTO_ACCEPT} onChange={handlePhotoChange} className="sr-only" />
+                  {shownPhoto ? (
+                    <img src={shownPhoto} alt="" className="size-24 shrink-0 rounded-lg border object-cover" />
+                  ) : (
+                    <span className="flex size-24 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                      <ImagePlusIcon className="size-8" aria-hidden="true" />
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block font-semibold">
+                      {photo ? photo.name : existing ? 'Drop a new photo here, or click to choose' : 'Drop a photo here, or click to choose'}
+                    </span>
+                    <span className="mt-1 block text-sm text-muted-foreground">
+                      {previewUrl
+                        ? 'New photo, saved when you submit.'
+                        : existing
+                          ? 'The current photo stays unless you choose another.'
+                          : 'Shoot it in good light, on a plain surface.'}
+                    </span>
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm font-medium group-hover:border-brand">
+                      <UploadIcon className="size-4" aria-hidden="true" />
+                      {shownPhoto ? 'Choose a different photo' : 'Choose a photo'}
+                    </span>
+                  </span>
+                </label>
               )}
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                {previewUrl ? 'New photo, saved when you submit.' : existing ? 'Current photo.' : 'The preview shows here.'}
-              </p>
-            </div>
-            <Field label={existing ? 'Replace photo (optional)' : 'Choose a photo'} id={fieldId('photo')} error={errors.photo}>
+            </Field>
+          </FormSection>
+
+          <FormSection icon={FileTextIcon} title="The item" hint="What it is and who it is useful for. Buyers search these words.">
+            <Field label="Title" id={fieldId('title')} error={errors.title}>
               {(props) => (
                 <Input
                   {...props}
-                  type="file"
-                  accept={PHOTO_ACCEPT}
-                  onChange={handlePhotoChange}
-                  className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:bg-secondary file:px-3 file:py-1"
+                  value={draft.title}
+                  onChange={update('title')}
+                  maxLength={120}
+                  placeholder="e.g. Casio fx-991ES Plus scientific calculator"
                 />
               )}
             </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Category" id={fieldId('categoryId')} error={errors.categoryId}>
+                {(props) => (
+                  <NativeSelect {...props} value={draft.categoryId} onChange={update('categoryId')}>
+                    <option value="">Choose…</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                )}
+              </Field>
+              <Field label="Program it is for" id={fieldId('program')} error={errors.program}>
+                {(props) => (
+                  <NativeSelect {...props} value={draft.program} onChange={update('program')}>
+                    <option value="">Choose…</option>
+                    {PROGRAMS.map((program) => (
+                      <option key={program} value={program}>
+                        {program}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                )}
+              </Field>
+            </div>
+            <Field label="Model or edition (optional)" id={fieldId('modelOrEdition')} error={errors.modelOrEdition}>
+              {(props) => (
+                <Input
+                  {...props}
+                  value={draft.modelOrEdition}
+                  onChange={update('modelOrEdition')}
+                  maxLength={200}
+                  placeholder="e.g. fx-991ES Plus, or 10th edition"
+                />
+              )}
+            </Field>
+            <Field
+              label="Description"
+              id={fieldId('description')}
+              hint="How long you used it, why you are selling, anything a buyer should know."
+              error={errors.description}
+            >
+              {(props) => <Textarea {...props} rows={4} value={draft.description} onChange={update('description')} maxLength={2000} />}
+            </Field>
+          </FormSection>
+
+          <FormSection icon={ShieldCheckIcon} title="Price and condition" hint="Be honest here. Buyers check the item at the meetup before they pay.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Price" id={fieldId('price')} hint="Fixed price, up to two decimal places." error={errors.price}>
+                {(props) => (
+                  <div className="relative">
+                    <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
+                      ₱
+                    </span>
+                    <Input {...props} className="pl-7 font-semibold tabular-nums" inputMode="decimal" value={draft.price} onChange={update('price')} placeholder="450.00" />
+                  </div>
+                )}
+              </Field>
+              <Field label="Condition" id={fieldId('condition')} error={errors.condition}>
+                {(props) => (
+                  <NativeSelect {...props} value={draft.condition} onChange={update('condition')}>
+                    <option value="">Choose…</option>
+                    {Object.entries(CONDITION_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                )}
+              </Field>
+            </div>
+            <Field
+              label="Known defects"
+              id={fieldId('knownDefects')}
+              hint="Required. Scratches, missing pages, weak battery… If you know of none, write “None known”."
+              error={errors.knownDefects}
+            >
+              {(props) => <Textarea {...props} rows={2} value={draft.knownDefects} onChange={update('knownDefects')} maxLength={1000} />}
+            </Field>
+            <Field label="Included or missing parts (optional)" id={fieldId('includedParts')} error={errors.includedParts}>
+              {(props) => (
+                <Textarea
+                  {...props}
+                  rows={2}
+                  value={draft.includedParts}
+                  onChange={update('includedParts')}
+                  maxLength={1000}
+                  placeholder="e.g. with cover; manual missing"
+                />
+              )}
+            </Field>
+          </FormSection>
+
+          {errorMessage && <ErrorNotice>{errorMessage}</ErrorNotice>}
+
+          <div className="surface flex flex-col-reverse gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="hidden text-sm text-muted-foreground sm:block">
+              {existing ? 'Changes show to buyers as soon as you save.' : 'Your listing shows in Browse as soon as you publish.'}
+            </p>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button asChild variant="outline" size="lg" className="rounded-full">
+                <Link to={existing ? `/listings/${existing.id}` : '/'}>Cancel</Link>
+              </Button>
+              <Button type="submit" size="lg" disabled={saving} className="rounded-full px-6">
+                {saving && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+                {saving ? 'Saving…' : existing ? 'Save changes' : 'Publish listing'}
+              </Button>
+            </div>
           </div>
-        </FormSection>
+        </form>
 
-        <FormSection title="The item" hint="What it is and who it is useful for. Buyers search these words.">
-          <Field label="Title" id={fieldId('title')} error={errors.title}>
-            {(props) => (
-              <Input
-                {...props}
-                value={draft.title}
-                onChange={update('title')}
-                maxLength={120}
-                placeholder="e.g. Casio fx-991ES Plus scientific calculator"
-              />
-            )}
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Category" id={fieldId('categoryId')} error={errors.categoryId}>
-              {(props) => (
-                <NativeSelect {...props} value={draft.categoryId} onChange={update('categoryId')}>
-                  <option value="">Choose…</option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </Field>
-            <Field label="Program it is for" id={fieldId('program')} error={errors.program}>
-              {(props) => (
-                <NativeSelect {...props} value={draft.program} onChange={update('program')}>
-                  <option value="">Choose…</option>
-                  {PROGRAMS.map((program) => (
-                    <option key={program} value={program}>
-                      {program}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </Field>
+        <aside className="space-y-4 lg:sticky lg:top-32" aria-label="Listing preview">
+          <div>
+            <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+              <EyeIcon className="size-4" aria-hidden="true" />
+              How buyers see it in Browse
+            </p>
+            <div className="surface mx-auto max-w-[300px] overflow-hidden rounded-2xl lg:max-w-none">
+              <div className="relative aspect-[4/3] bg-muted">
+                {shownPhoto ? (
+                  <img src={shownPhoto} alt="" className="size-full object-cover" />
+                ) : (
+                  <div className="flex size-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <ImagePlusIcon className="size-8" aria-hidden="true" />
+                    Your photo shows here
+                  </div>
+                )}
+                {draft.condition && (
+                  <ConditionChip condition={draft.condition as ItemCondition} className="absolute top-3 left-3" />
+                )}
+              </div>
+              <div className="p-4">
+                <p className="text-xl font-bold tabular-nums">
+                  {draft.price.trim() && Number.isFinite(Number(draft.price)) ? formatPeso(draft.price) : '₱—'}
+                </p>
+                <p className={cn('mt-1 line-clamp-2 font-medium break-words', !draft.title.trim() && 'text-muted-foreground')}>
+                  {draft.title.trim() || 'Your item title'}
+                </p>
+                <p className="mt-1 flex items-center gap-1.5 truncate text-sm text-muted-foreground">
+                  {categoryName && <CategoryGlyph name={categoryName} className="size-3.5 shrink-0" />}
+                  {draft.program || 'Program'}
+                </p>
+                {profile?.full_name && <SellerChip name={profile.full_name} className="mt-3 border-t pt-3" />}
+              </div>
+            </div>
           </div>
-          <Field label="Model or edition (optional)" id={fieldId('modelOrEdition')} error={errors.modelOrEdition}>
-            {(props) => (
-              <Input
-                {...props}
-                value={draft.modelOrEdition}
-                onChange={update('modelOrEdition')}
-                maxLength={200}
-                placeholder="e.g. fx-991ES Plus, or 10th edition"
-              />
-            )}
-          </Field>
-          <Field
-            label="Description"
-            id={fieldId('description')}
-            hint="How long you used it, why you are selling, anything a buyer should know."
-            error={errors.description}
-          >
-            {(props) => <Textarea {...props} rows={4} value={draft.description} onChange={update('description')} maxLength={2000} />}
-          </Field>
-        </FormSection>
 
-        <FormSection title="Price and condition" hint="Be honest here. Buyers check the item at the meetup before they pay.">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Price" id={fieldId('price')} hint="Fixed price, up to two decimal places." error={errors.price}>
-              {(props) => (
-                <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground" aria-hidden="true">
-                    ₱
-                  </span>
-                  <Input {...props} className="pl-7" inputMode="decimal" value={draft.price} onChange={update('price')} placeholder="450.00" />
-                </div>
-              )}
-            </Field>
-            <Field label="Condition" id={fieldId('condition')} error={errors.condition}>
-              {(props) => (
-                <NativeSelect {...props} value={draft.condition} onChange={update('condition')}>
-                  <option value="">Choose…</option>
-                  {Object.entries(CONDITION_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </NativeSelect>
-              )}
-            </Field>
+          <div className="surface p-4">
+            <div className="flex items-center justify-between text-sm">
+              <span className="font-semibold">Ready to {existing ? 'save' : 'publish'}</span>
+              <span className="text-muted-foreground tabular-nums">
+                {doneCount} of {checklist.length}
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${(doneCount / checklist.length) * 100}%` }} />
+            </div>
+            <ul className="mt-3 grid gap-1.5 text-sm">
+              {checklist.map((item) => (
+                <li key={item.label} className={cn('flex items-center gap-2', item.done ? 'text-foreground' : 'text-muted-foreground')}>
+                  {item.done ? (
+                    <CheckCircle2Icon className="size-4 text-brand" aria-hidden="true" />
+                  ) : (
+                    <CircleIcon className="size-4" aria-hidden="true" />
+                  )}
+                  {item.label}
+                  <span className="sr-only">{item.done ? ', filled in' : ', not filled in yet'}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <Field
-            label="Known defects"
-            id={fieldId('knownDefects')}
-            hint="Required. Scratches, missing pages, weak battery… If you know of none, write “None known”."
-            error={errors.knownDefects}
-          >
-            {(props) => <Textarea {...props} rows={2} value={draft.knownDefects} onChange={update('knownDefects')} maxLength={1000} />}
-          </Field>
-          <Field label="Included or missing parts (optional)" id={fieldId('includedParts')} error={errors.includedParts}>
-            {(props) => (
-              <Textarea
-                {...props}
-                rows={2}
-                value={draft.includedParts}
-                onChange={update('includedParts')}
-                maxLength={1000}
-                placeholder="e.g. with cover; manual missing"
-              />
-            )}
-          </Field>
-        </FormSection>
-
-        {errorMessage && <ErrorNotice>{errorMessage}</ErrorNotice>}
-
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button asChild variant="outline" size="lg">
-            <Link to={existing ? `/listings/${existing.id}` : '/'}>Cancel</Link>
-          </Button>
-          <Button type="submit" size="lg" disabled={saving}>
-            {saving && <Loader2Icon className="animate-spin" aria-hidden="true" />}
-            {saving ? 'Saving…' : existing ? 'Save changes' : 'Publish listing'}
-          </Button>
-        </div>
-      </form>
+        </aside>
+      </div>
     </section>
   )
 }
 
-function FormSection({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+function FormSection({ icon: Icon, title, hint, children }: { icon: LucideIcon; title: string; hint: string; children: ReactNode }) {
   return (
-    <fieldset className="rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+    <fieldset className="surface rounded-2xl p-5 sm:p-6">
       <legend className="sr-only">{title}</legend>
-      <h2 className="text-lg font-semibold" aria-hidden="true">
-        {title}
-      </h2>
-      <p className="mt-0.5 mb-5 text-sm text-muted-foreground">{hint}</p>
+      <div className="mb-5 flex items-start gap-3" aria-hidden="true">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+          <Icon className="size-[18px]" />
+        </span>
+        <div>
+          <h2 className="font-display text-lg font-bold">{title}</h2>
+          <p className="text-sm text-muted-foreground">{hint}</p>
+        </div>
+      </div>
       <div className="grid gap-4">{children}</div>
     </fieldset>
   )
