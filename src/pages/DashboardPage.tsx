@@ -145,20 +145,20 @@ export default function DashboardPage() {
                 </Link>
               </Empty>
             ) : (
-              <ul className="list">
+              <ul className="divide-y divide-base-300">
                 {auctions.map((listing) => {
                   const ended = biddingEnded(listing, now)
                   const left = listing.bid_ends_at ? timeLeft(listing.bid_ends_at, now) : null
                   return (
-                    <li key={listing.id} className="list-row items-center">
-                      <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 rounded-lg" />
-                      <Link to={`/listings/${listing.id}`} className="list-col-grow min-w-0">
+                    <li key={listing.id} className="flex items-center gap-3 py-3">
+                      <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 shrink-0 rounded-lg" />
+                      <Link to={`/listings/${listing.id}`} className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{listing.title}</p>
                         <p className="text-sm text-base-content/60">
                           {listing.bid_count ? `High bid ${formatPeso(listing.current_bid ?? 0)}, ${listing.bid_count} ${listing.bid_count === 1 ? 'bid' : 'bids'}` : `Starts at ${formatPeso(listing.starting_bid ?? listing.price)}, no bids yet`}
                         </p>
                       </Link>
-                      <span className={cn('badge badge-sm font-semibold whitespace-nowrap', ended ? 'badge-warning' : 'badge-soft badge-primary')}>
+                      <span className={cn('badge badge-sm shrink-0 font-semibold whitespace-nowrap', ended ? 'badge-warning' : 'badge-soft badge-primary')}>
                         {ended ? 'Ended' : left ?? 'Open'}
                       </span>
                     </li>
@@ -176,17 +176,17 @@ export default function DashboardPage() {
                 </Link>
               </Empty>
             ) : (
-              <ul className="list">
+              <ul className="divide-y divide-base-300">
                 {liveBids.slice(0, 6).map(({ listing, myTopBid, leading: ahead }) => (
-                  <li key={listing.id} className="list-row items-center">
-                    <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 rounded-lg" />
-                    <Link to={`/listings/${listing.id}`} className="list-col-grow min-w-0">
+                  <li key={listing.id} className="flex items-center gap-3 py-3">
+                    <ListingPhoto url={photoFor(listing)} title={listing.title} className="size-12 shrink-0 rounded-lg" />
+                    <Link to={`/listings/${listing.id}`} className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{listing.title}</p>
                       <p className="text-sm text-base-content/60 tabular-nums">
                         Your bid {formatPeso(myTopBid)}, high {formatPeso(listing.current_bid ?? myTopBid)}
                       </p>
                     </Link>
-                    <span className={cn('badge badge-sm font-semibold', ahead ? 'badge-soft badge-success' : 'badge-soft badge-error')}>
+                    <span className={cn('badge badge-sm shrink-0 font-semibold', ahead ? 'badge-soft badge-success' : 'badge-soft badge-error')}>
                       {ahead ? 'Leading' : 'Outbid'}
                     </span>
                   </li>
@@ -209,19 +209,19 @@ export default function DashboardPage() {
           {toAnswer.length === 0 ? (
             <Empty>No buyer is waiting on you right now.</Empty>
           ) : (
-            <ul className="list">
+            <ul className="divide-y divide-base-300">
               {toAnswer.slice(0, 5).map((request) => {
                 const listing = data.listingById.get(request.listing_id)
                 return (
-                  <li key={request.id} className="list-row items-center">
-                    <ListingPhoto url={photoFor(listing)} title={listing?.title ?? 'Listing'} className="size-12 rounded-lg" />
-                    <div className="list-col-grow min-w-0">
+                  <li key={request.id} className="flex items-center gap-3 py-3">
+                    <ListingPhoto url={photoFor(listing)} title={listing?.title ?? 'Listing'} className="size-12 shrink-0 rounded-lg" />
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{listing?.title ?? 'Listing'}</p>
                       <p className="truncate text-sm text-base-content/60">
                         {formatPeso(request.price_seen)} · meet {formatManilaDateTime(request.meetup_at)}
                       </p>
                     </div>
-                    <Link to={`/requests/${request.id}`} className="btn btn-sm rounded-full btn-primary">
+                    <Link to={`/requests/${request.id}`} className="btn shrink-0 btn-sm rounded-full btn-primary">
                       Answer
                     </Link>
                   </li>
@@ -328,17 +328,17 @@ export default function DashboardPage() {
               </Link>
             </Empty>
           ) : (
-            <ul className="list">
+            <ul className="divide-y divide-base-300">
               {data.sent.slice(0, 5).map((request) => {
                 const listing = data.listingById.get(request.listing_id)
                 return (
-                  <li key={request.id} className="list-row items-center">
-                    <ListingPhoto url={photoFor(listing)} title={listing?.title ?? 'Listing'} className="size-10 rounded-lg" />
-                    <Link to={`/requests/${request.id}`} className="list-col-grow min-w-0">
+                  <li key={request.id} className="flex items-center gap-3 py-3">
+                    <ListingPhoto url={photoFor(listing)} title={listing?.title ?? 'Listing'} className="size-10 shrink-0 rounded-lg" />
+                    <Link to={`/requests/${request.id}`} className="min-w-0 flex-1">
                       <p className="truncate font-medium">{listing?.title ?? 'Listing'}</p>
                       <p className="text-sm text-base-content/60 tabular-nums">{formatPeso(request.price_seen)}</p>
                     </Link>
-                    <RequestStatusBadge status={request.status} />
+                    <RequestStatusBadge status={request.status} className="shrink-0" />
                   </li>
                 )
               })}
