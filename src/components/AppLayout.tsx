@@ -107,7 +107,7 @@ export default function AppLayout() {
     .join(', ')
 
   return (
-    <div className="drawer min-h-svh lg:drawer-open">
+    <div className="drawer min-h-svh lg:drawer-open lg:bg-[linear-gradient(to_right,var(--color-base-100)_calc(17rem-1px),var(--color-base-300)_calc(17rem-1px),var(--color-base-300)_17rem,transparent_17rem)]">
       <input
         id="cb-drawer"
         type="checkbox"

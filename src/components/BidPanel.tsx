@@ -166,7 +166,7 @@ function BidForm({ listing, leading, onPlaced }: { listing: Listing; leading: bo
       <Field id="bid-amount" label={`Your bid (at least ${formatPeso(minimum)})`} hint="Bids are binding: if you win, you meet the seller and pay this amount in person.">
         {(props) => (
           <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
+            <span className="pointer-events-none absolute inset-y-0 left-3 z-10 flex items-center text-sm font-semibold text-muted-foreground" aria-hidden="true">
               ₱
             </span>
             <Input
