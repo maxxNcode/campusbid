@@ -44,17 +44,6 @@
 .landing .lp-rail { background: repeating-linear-gradient(to right, #cfc7b8 0 6px, transparent 6px 12px); }
 .landing .lp-tile { transition: border-color 0.2s, box-shadow 0.2s; }
 .landing .lp-tile:hover { border-color: #cfc7b8; box-shadow: 0 12px 28px -16px rgb(16 32 31 / 0.25); }
-.landing .lp-cta::after {
-  content: '';
-  position: absolute;
-  right: -6rem;
-  bottom: -6rem;
-  width: 18rem;
-  height: 18rem;
-  border-radius: 9999px;
-  border: 2.5rem solid rgb(240 122 38 / 0.9);
-  pointer-events: none;
-}
 .landing .lp-cta > * { position: relative; z-index: 1; }
 
 @keyframes lp-bob { 50% { transform: translateY(-6px); } }

@@ -2,7 +2,7 @@
 
 # CampusBid
 
-CampusBid by Ctrl+Alt Build is a responsive web application where University of Cebu Main Campus students bid on, buy and sell secondhand academic materials (calculators, reference books, drafting tools, project kits). A seller lists an item for bidding (starting bid, minimum raise, end time) or at a fixed price. When bidding ends, the seller accepts the highest bid and the two meet on campus. Payment and handover happen in person, outside the app. Bidding was added on 2026-12-07 at the student's request; see `docs/scope.md`.
+CampusBid by Ctrl+Alt Build is a responsive web application where University of Cebu Main Campus students from every program bid on, buy and sell secondhand school items (books and modules, calculators, lab and drafting tools, uniforms, art supplies, nursing kits, project kits). A seller lists an item for bidding (starting bid, minimum raise, end time) or at a fixed price. When bidding ends, the seller accepts the highest bid and the two meet on campus. Payment and handover happen in person, outside the app. Bidding was added on 2026-12-07 at the student's request; see `docs/scope.md`.
 
 **Live app: https://campusbid-liart.vercel.app** (the team's Supabase project; sign in with a demo account below, or register and wait for an admin to approve you).
 

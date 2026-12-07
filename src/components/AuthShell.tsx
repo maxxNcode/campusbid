@@ -19,23 +19,15 @@ export default function AuthShell({ children }: { children: ReactNode }) {
         aria-label="About CampusBid"
         className="relative hidden overflow-hidden bg-brand text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16"
       >
-        <img
-          src="/brand/logo-mark.svg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -bottom-24 w-[28rem] opacity-[0.08] brightness-0 invert"
-        />
         <Link to="/" className="relative w-fit rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-white/60">
           <Wordmark light />
         </Link>
-        <div className="relative max-w-md">
-          <span className="mb-5 block h-1 w-12 rounded-full bg-spark" aria-hidden="true" />
+        <div className="relative my-auto max-w-md pt-10">
           <h2 className="font-display text-4xl leading-[1.1] font-extrabold tracking-tight xl:text-5xl">
             Campus gear, from student to student.
           </h2>
           <p className="mt-4 text-lg text-white/80">
-            Buy and sell calculators, reference books, drafting tools and project kits with other approved engineering and IT
-            students.
+            Buy, sell and bid on secondhand school items with other approved UC Main students.
           </p>
           <ul className="mt-8 grid gap-4">
             {FACTS.map(({ icon: Icon, text }) => (
@@ -48,9 +40,6 @@ export default function AuthShell({ children }: { children: ReactNode }) {
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/60">
-          A student project, not an official university service.
-        </p>
       </aside>
 
       <div className="flex min-h-svh flex-col">
@@ -71,9 +60,6 @@ export default function AuthShell({ children }: { children: ReactNode }) {
             </li>
           ))}
         </ul>
-        <p className="px-4 py-4 text-center text-xs text-muted-foreground lg:hidden">
-          A student project, not an official university service.
-        </p>
       </div>
     </div>
   )

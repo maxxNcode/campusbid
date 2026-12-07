@@ -55,9 +55,12 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
 ]
 
 export const CATEGORIES = [
-  { name: 'Calculators', slug: 'calculators' },
-  { name: 'Reference books', slug: 'reference-books' },
-  { name: 'Drafting tools', slug: 'drafting-tools' },
+  { name: 'Books and modules', slug: 'reference-books' },
+  { name: 'Calculators and gadgets', slug: 'calculators' },
+  { name: 'Lab and drafting tools', slug: 'drafting-tools' },
   { name: 'Project kits', slug: 'project-kits' },
+  { name: 'Uniforms and PE wear', slug: 'uniforms-pe-wear' },
+  { name: 'Art and studio supplies', slug: 'art-supplies' },
+  { name: 'Nursing and medical kits', slug: 'nursing-medical-kits' },
   { name: 'Other supplies', slug: 'other-supplies' },
 ]

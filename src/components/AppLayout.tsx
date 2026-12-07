@@ -338,8 +338,8 @@ export function SiteFooter({ className }: { className?: string }) {
         <p className="flex items-center gap-2">
           <img src="/brand/logo-mark.svg" alt="" aria-hidden="true" className="size-5" />
           <span>
-            <strong className="font-semibold text-base-content">CampusBid</strong>. A student project, not an official university
-            service.
+            <strong className="font-semibold text-base-content">CampusBid</strong>
+            <span className="ml-1.5 rounded border border-current px-1 py-px align-middle text-[0.65rem] font-semibold tracking-wide opacity-70">BETA</span>
           </span>
         </p>
         <p>Payment and handover happen in person, outside CampusBid. Inspect the item before you pay.</p>

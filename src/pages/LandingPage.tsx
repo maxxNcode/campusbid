@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ArrowRightIcon, BookOpenIcon, CalculatorIcon, CpuIcon, EyeIcon, HandCoinsIcon, LockKeyIcon, MagnifyingGlassIcon, MapPinIcon, PackageIcon, RulerIcon, SealCheckIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, BookOpenIcon, CalculatorIcon, CpuIcon, EyeIcon, HandCoinsIcon, LockKeyIcon, MagnifyingGlassIcon, PackageIcon, RulerIcon, SealCheckIcon } from '@phosphor-icons/react'
 
 import { LogoLockup, LogoMark } from '../components/Logo'
 import './landing.css'
@@ -10,18 +10,18 @@ import './landing.css'
 // captioned as such). No stats, users, ratings or partner logos.
 
 const HERO_LISTINGS = [
-  { photo: 'casio-fx-570ms', title: 'Casio fx-570MS calculator', price: 380, condition: 'Fair', category: 'Calculators' },
-  { photo: 'technical-drawing-15th', title: 'Technical Drawing with Engineering Graphics, 15th ed.', price: 900, condition: 'Fair', category: 'Reference books' },
+  { photo: 'casio-fx-570ms', title: 'Casio fx-570MS calculator', price: 380, condition: 'Fair', category: 'Calculators and gadgets' },
+  { photo: 'mechanical-pencil-set', title: 'Mechanical pencil set (0.3, 0.5, 0.7 mm)', price: 150, condition: 'Good', category: 'Other supplies' },
   { photo: 'arduino-uno-kit', title: 'Arduino Uno starter kit', price: 1200, condition: 'Like new', category: 'Project kits' },
-  { photo: 't-square-24in', title: 'T-square, 24 inch', price: 180, condition: 'Good', category: 'Drafting tools' },
+  { photo: 't-square-24in', title: 'T-square, 24 inch', price: 180, condition: 'Good', category: 'Lab and drafting tools' },
 ]
 
 const CATEGORIES = [
-  { name: 'Calculators', icon: CalculatorIcon, photo: 'casio-fx-991es-plus', examples: 'Scientific calculators such as the Casio fx-570MS and fx-991ES Plus.' },
-  { name: 'Reference books', icon: BookOpenIcon, photo: 'strength-of-materials', examples: 'Strength of Materials, Technical Drawing, Data Structures in Java.' },
-  { name: 'Drafting tools', icon: RulerIcon, photo: 'triangular-scale', examples: 'T-squares, triangular scales, triangles and dividers.' },
-  { name: 'Project kits', icon: CpuIcon, photo: 'breadboard-multimeter', examples: 'Arduino kits, breadboards, multimeters.' },
-  { name: 'Other supplies', icon: PackageIcon, photo: 'mechanical-pencil-set', examples: 'Mechanical pencils and anything else a course asks for.' },
+  { name: 'Books and modules', icon: BookOpenIcon, photo: 'dsa-java-6th', examples: 'Textbooks, modules, reviewers and reference books.' },
+  { name: 'Calculators and gadgets', icon: CalculatorIcon, photo: 'casio-fx-991es-plus', examples: 'Scientific calculators and other small gadgets.' },
+  { name: 'Lab and drafting tools', icon: RulerIcon, photo: 't-square-24in', examples: 'T-squares, scales, lab gowns, goggles and kits for lab work.' },
+  { name: 'Project kits', icon: CpuIcon, photo: 'breadboard-multimeter', examples: 'Electronics kits, breadboards and meters.' },
+  { name: 'Uniforms, art and other supplies', icon: PackageIcon, photo: 'mechanical-pencil-set', examples: 'Uniforms, PE wear, art supplies, nursing kits and anything else a class asks for.' },
 ]
 
 const STEPS = [
@@ -133,7 +133,7 @@ function HeroBrowse() {
         </div>
         <div className="flex gap-2 overflow-hidden px-4 pt-4 text-xs font-medium whitespace-nowrap">
           <span className="rounded-full bg-[#0F625D] px-3 py-1.5 text-white">All</span>
-          {['Calculators', 'Reference books', 'Drafting tools', 'Project kits'].map((c) => (
+          {['Books and modules', 'Calculators and gadgets', 'Uniforms and PE wear', 'Project kits'].map((c) => (
             <span key={c} className="rounded-full border border-[#E4DED2] px-3 py-1.5 text-[#10201F]">
               {c}
             </span>
@@ -154,19 +154,7 @@ function HeroBrowse() {
           ))}
         </ul>
       </div>
-      <div
-        className="lp-float absolute -bottom-6 -left-3 hidden w-64 rounded-xl border border-[#E4DED2] bg-white p-4 sm:block lg:-left-10"
-        aria-hidden="true"
-      >
-        <p className="flex items-center gap-2 text-xs font-medium text-[#56625F]">
-          <span className="size-2 rounded-full bg-amber-500" /> Request pending
-        </p>
-        <p className="mt-1.5 text-sm font-semibold text-[#10201F]">Casio fx-570MS calculator</p>
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-[#56625F]">
-          <MapPinIcon className="size-3.5" /> Meetup place and time set by the buyer
-        </p>
-      </div>
-      <figcaption className="mt-4 text-xs text-[#56625F] sm:mt-10 sm:pl-64 sm:text-right lg:pl-56">
+      <figcaption className="mt-4 text-xs text-[#56625F] sm:text-right">
         The Browse screen with the demo listings. Photos are stock, not sellers' items.
       </figcaption>
     </figure>
@@ -209,16 +197,12 @@ export default function LandingPage() {
           <div className="lp-grid pointer-events-none absolute inset-0" aria-hidden="true" />
           <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 pt-12 pb-20 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-20 lg:pb-28">
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-2 rounded-full border border-[#E4DED2] bg-white px-3 py-1 text-sm text-[#56625F]">
-                <ShieldCheckIcon className="size-4 text-[#0F625D]" aria-hidden="true" />
-                For UC Main engineering and IT students
-              </p>
-              <h1 className="font-display mt-6 text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[4.25rem]">
+              <h1 className="font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[4.25rem]">
                 Campus gear, passed on to the next student.
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3E4A48]">
-                CampusBid is a closed marketplace for the calculators, reference books and drafting tools your courses ask
-                for. List what you no longer need, let approved students bid on it or buy it outright, and hand it over on
+                CampusBid is a closed marketplace for the books, calculators, uniforms and tools your classes ask for,
+                open to students across UC Main. List what you no longer need, let approved students bid on it or buy it outright, and hand it over on
                 campus.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -271,7 +255,7 @@ export default function LandingPage() {
               <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-[2.75rem] sm:leading-[1.08]">
                 What students sell here
               </h2>
-              <p className="mt-4 text-lg text-[#3E4A48]">Five categories, built around what engineering and IT courses actually require.</p>
+              <p className="mt-4 text-lg text-[#3E4A48]">Eight categories, covering what students across the campus buy and sell.</p>
             </div>
           </div>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
@@ -311,14 +295,11 @@ export default function LandingPage() {
                 CampusBid keeps the marketplace small on purpose: verified students, real meetups, and no payments in the
                 middle.
               </p>
-              <div className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-[#D5E6E2]">
-                CampusBid is a student project. It is not an official University of Cebu service.
-              </div>
             </div>
             <ul className="grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-2">
               {SAFETY.map((s, i) => (
                 <li key={s.title} data-reveal style={{ transitionDelay: `${i * 70}ms` }} className="bg-[#0A4743] p-6 sm:p-7">
-                  <span className="grid size-10 place-items-center rounded-lg bg-[#F07A26] text-[#10201F]">
+                  <span className="grid size-10 place-items-center rounded-lg bg-white/10 text-[#FBF9F5]">
                     <s.icon className="size-5" aria-hidden="true" />
                   </span>
                   <h3 className="font-display mt-5 text-lg font-bold">{s.title}</h3>
@@ -376,8 +357,10 @@ export default function LandingPage() {
 
       <footer className="border-t border-[#E4DED2]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#56625F] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <LogoLockup size={24} />
-          <p>CampusBid. A student project, not an official university service.</p>
+          <p className="flex items-center text-[#0F625D]">
+            <LogoLockup size={24} />
+            <span className="ml-1.5 rounded border border-current px-1 py-px align-middle text-[0.65rem] font-semibold tracking-wide opacity-70">BETA</span>
+          </p>
         </div>
       </footer>
     </div>

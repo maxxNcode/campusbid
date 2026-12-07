@@ -166,3 +166,10 @@ The two-session main flow (sell, search, request, accept, hand over) ran on the 
 - `reset:demo` seeds four bid listings, one of them already ended so the seller can show accepting the winner.
 - The app shows CampusBid branding only; the team credit stays in the docs.
 - `tests/bids.test.ts` (8 tests) runs on the real project. Live check at 1440 and 360 px: one demo user bid, a second was refused below the minimum, then outbid, and the first saw the outbid notice without reloading.
+
+## 2026-12-07, whole campus instead of engineering and IT (scope change)
+
+- Student decision: CampusBid is for the whole UC Main campus. The "For UC Main engineering and IT students" pill and all engineering/IT wording are gone from the landing page, the sign-in and register panel, and the share description. The public pages name no department.
+- `src/lib/programs.ts` now lists the university's undergraduate programs; sources are in `docs/uc-main-programs.md`. Existing demo accounts keep valid programs.
+- There are eight categories now, all added through the seed's slug upsert, with no migration.
+- "A student project, not an official university service." was removed from the app. The footers show a BETA badge instead; the sign-in and register screens show neither. The orange accent bar, the faded logo watermark, the floating "Request pending" card and the orange arc on the landing page were removed.
