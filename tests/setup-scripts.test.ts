@@ -93,7 +93,7 @@ describe('setup check', () => {
     const tables = [...sql.matchAll(/create table public\.(\w+)/g)].map((m) => m[1])
     const functions = [...sql.matchAll(/create (?:or replace )?function public\.(\w+)/g)].map((m) => m[1])
     // Trigger functions cannot be called through the API, so they are not probed.
-    const triggerOnly = ['set_updated_at', 'handle_new_user', 'protect_profile_review_fields', 'test_at']
+    const triggerOnly = ['set_updated_at', 'handle_new_user', 'protect_profile_review_fields', 'test_at', 'check_listing_bid_settings']
     expect([...new Set(tables)].sort()).toEqual([...EXPECTED_TABLES].sort())
     expect([...new Set(functions)].filter((name) => !triggerOnly.includes(name)).sort()).toEqual(Object.keys(EXPECTED_FUNCTIONS).sort())
   })

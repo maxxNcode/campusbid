@@ -17,6 +17,14 @@ export type DemoListing = {
   includedParts: string | null
   knownDefects: string
   status: 'active' | 'sold' | 'withdrawn'
+  // Sold by bidding (live database only; the offline demo sells at fixed prices).
+  // The end time is counted from the moment the seed runs, and each bid is
+  // placed that many hours before it, lowest first.
+  auction?: {
+    minIncrement: string
+    endsInHours: number
+    bids: { by: 'buyer' | 'seller' | 'admin'; amount: string; hoursAgo: number }[]
+  }
 }
 
 // Listed in this order, so the last one is the newest.
@@ -103,6 +111,16 @@ export const DEMO_LISTINGS: DemoListing[] = [
     modelOrEdition: null,
     includedParts: null,
     knownDefects: 'Small nick on the head; the edge is still straight.',
+    // Bidding ended an hour before the seed ran, so the seller can show
+    // accepting the winning bid.
+    auction: {
+      minIncrement: '10.00',
+      endsInHours: -1,
+      bids: [
+        { by: 'admin', amount: '180.00', hoursAgo: 8 },
+        { by: 'buyer', amount: '200.00', hoursAgo: 4 },
+      ],
+    },
     status: 'active',
   },
   {
@@ -117,6 +135,11 @@ export const DEMO_LISTINGS: DemoListing[] = [
     modelOrEdition: null,
     includedParts: 'Breadboard, multimeter, two test leads.',
     knownDefects: 'One probe tip is worn.',
+    auction: {
+      minIncrement: '25.00',
+      endsInHours: 50,
+      bids: [{ by: 'seller', amount: '550.00', hoursAgo: 1 }],
+    },
     status: 'active',
   },
   {
@@ -145,6 +168,14 @@ export const DEMO_LISTINGS: DemoListing[] = [
     modelOrEdition: 'Uno R3',
     includedParts: 'Board, USB cable, breadboard and about 40 jumper wires. The LCD module is missing.',
     knownDefects: 'None known.',
+    auction: {
+      minIncrement: '50.00',
+      endsInHours: 26,
+      bids: [
+        { by: 'admin', amount: '1200.00', hoursAgo: 6 },
+        { by: 'buyer', amount: '1300.00', hoursAgo: 2 },
+      ],
+    },
     status: 'active',
   },
   {
@@ -159,6 +190,15 @@ export const DEMO_LISTINGS: DemoListing[] = [
     modelOrEdition: 'fx-991ES Plus',
     includedParts: 'Hard cover included; no manual.',
     knownDefects: 'Light scratches on the cover.',
+    auction: {
+      minIncrement: '20.00',
+      endsInHours: 5,
+      bids: [
+        { by: 'buyer', amount: '650.00', hoursAgo: 20 },
+        { by: 'admin', amount: '700.00', hoursAgo: 9 },
+        { by: 'buyer', amount: '740.00', hoursAgo: 3 },
+      ],
+    },
     status: 'active',
   },
 ]

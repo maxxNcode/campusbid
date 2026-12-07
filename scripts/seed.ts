@@ -124,6 +124,8 @@ async function removeDemoListings(demoIds: string[]) {
   if (error) throw new Error(`Finding demo listings: ${error.message}`)
   const listingIds = listings.map((listing) => listing.id)
   if (listingIds.length > 0) {
+    const bids = await admin.from('bids').delete().in('listing_id', listingIds)
+    if (bids.error) throw new Error(`Removing demo bids: ${bids.error.message}`)
     const requests = await admin.from('purchase_requests').delete().in('listing_id', listingIds)
     if (requests.error) throw new Error(`Removing demo requests: ${requests.error.message}`)
     const removed = await admin.from('listings').delete().in('id', listingIds)
@@ -180,10 +182,41 @@ async function seedListings(ids: Map<DemoAccount['key'], string>) {
         known_defects: item.knownDefects,
         photo_path: photoPath,
         ...(item.status === 'sold' ? { created_at: daysAgo(5) } : {}),
+        ...(item.auction
+          ? {
+              sale_mode: 'bid' as const,
+              starting_bid: Number(item.price),
+              min_increment: Number(item.auction.minIncrement),
+              bid_ends_at: new Date(Date.now() + item.auction.endsInHours * 3600 * 1000).toISOString(),
+              created_at: daysAgo(1),
+            }
+          : {}),
       })
       .select('id')
       .single()
     if (insertError) throw new Error(`${item.title}: ${insertError.message}`)
+
+    if (item.auction) {
+      for (const bid of item.auction.bids) {
+        const bidderId = ids.get(bid.by)
+        if (!bidderId || bidderId === sellerId) throw new Error(`${item.title}: bad demo bidder`)
+        const placed = await admin.from('bids').insert({
+          listing_id: listing.id,
+          bidder_id: bidderId,
+          amount: Number(bid.amount),
+          created_at: new Date(Date.now() - bid.hoursAgo * 3600 * 1000).toISOString(),
+        })
+        if (placed.error) throw new Error(`${item.title} bid: ${placed.error.message}`)
+      }
+      const top = item.auction.bids[item.auction.bids.length - 1]
+      if (top) {
+        const summary = await admin
+          .from('listings')
+          .update({ current_bid: Number(top.amount), bid_count: item.auction.bids.length, high_bidder_id: ids.get(top.by)! })
+          .eq('id', listing.id)
+        if (summary.error) throw new Error(`${item.title} bid summary: ${summary.error.message}`)
+      }
+    }
 
     if (item.status === 'sold') {
       const handover = daysAgo(1)
