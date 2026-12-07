@@ -9,7 +9,7 @@ export default function SetupNotice() {
   return (
     <main className="min-h-svh bg-muted px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-2xl">
-        <Wordmark by className="mb-6" />
+        <Wordmark className="mb-6" />
         <Card>
           <CardHeader>
             <CardTitle>

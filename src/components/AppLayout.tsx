@@ -121,10 +121,10 @@ export default function AppLayout() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-5 sm:px-6">
           <Link
             to="/"
-            aria-label="CampusBid by Ctrl+Alt Build, go to Browse"
+            aria-label="CampusBid, go to Browse"
             className="shrink-0 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
-            <Wordmark by className="hidden sm:inline-flex" />
+            <Wordmark className="hidden sm:inline-flex" />
             <Wordmark className="sm:hidden" />
           </Link>
           <div className="hidden max-w-xl flex-1 md:block">
@@ -376,7 +376,7 @@ export function SiteFooter({ className }: { className?: string }) {
         <p className="flex items-center gap-2">
           <img src="/brand/logo-mark.svg" alt="" aria-hidden="true" className="size-5" />
           <span>
-            <strong className="font-semibold text-foreground">CampusBid</strong> by Ctrl+Alt Build. A student project, not an
+            <strong className="font-semibold text-foreground">CampusBid</strong>. A student project, not an
             official university service.
           </span>
         </p>

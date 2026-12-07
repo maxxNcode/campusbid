@@ -23,7 +23,7 @@ export function BrandMark({ size = 38, className }: { size?: number; className?:
   )
 }
 
-export function Wordmark({ by = false, className, light = false }: { by?: boolean; className?: string; light?: boolean }) {
+export function Wordmark({ className, light = false }: { className?: string; light?: boolean }) {
   return (
     <span className={cn('inline-flex items-center gap-2.5', className)}>
       {light ? (
@@ -37,11 +37,6 @@ export function Wordmark({ by = false, className, light = false }: { by?: boolea
         <span className={cn('block font-display text-[1.4rem] font-extrabold tracking-[-0.03em]', light ? 'text-white' : 'text-foreground')}>
           campusbid
         </span>
-        {by && (
-          <span className={cn('mt-0.5 block text-[11px] font-normal', light ? 'text-white/75' : 'text-muted-foreground')}>
-            by Ctrl+Alt Build
-          </span>
-        )}
       </span>
     </span>
   )

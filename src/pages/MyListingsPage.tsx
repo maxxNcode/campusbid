@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { ArchiveIcon, CheckCircle2Icon, ClockIcon, PackageIcon, PencilIcon, PlusIcon, TagIcon } from 'lucide-react'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
-import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso, type ListingStatus } from '../lib/listing-rules'
+import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso, timeLeft, type ListingStatus } from '../lib/listing-rules'
 import { fetchMyListings, signedPhotoUrls, withdrawListing } from '../lib/listings'
 import ListingPhoto from '../components/ListingPhoto'
 import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, PageHeader, StatTile, SuccessNotice, pillTabsList, pillTabsTrigger } from '../components/ui'
@@ -130,7 +130,7 @@ export default function MyListingsPage() {
 
       {listings.length === 0 ? (
         <EmptyState icon={PackageIcon} title="You have not listed anything yet." action={sellButton}>
-          Add a photo, a fixed price and the item's condition. It shows in Browse straight away.
+          Add a photo, a fixed price or a starting bid, and the item's condition. It shows in Browse straight away.
         </EmptyState>
       ) : (
         <>
@@ -202,7 +202,25 @@ export default function MyListingsPage() {
                             </div>
                           </div>
                           <div className="flex items-center gap-3 md:contents">
-                            <p className="font-bold tabular-nums">{formatPeso(listing.price)}</p>
+                            {listing.sale_mode === 'bid' ? (
+                              <div className="text-sm">
+                                <p className="font-bold tabular-nums">
+                                  {listing.bid_count > 0 ? formatPeso(Number(listing.current_bid)) : formatPeso(Number(listing.starting_bid))}
+                                </p>
+                                <p className="text-muted-foreground">
+                                  {listing.bid_count} {listing.bid_count === 1 ? 'bid' : 'bids'} ·{' '}
+                                  {listing.bid_ends_at && timeLeft(listing.bid_ends_at)
+                                    ? `ends in ${timeLeft(listing.bid_ends_at)}`
+                                    : listing.status === 'active'
+                                      ? listing.bid_count > 0
+                                        ? 'ended, accept the winner'
+                                        : 'ended, no bids'
+                                      : 'closed'}
+                                </p>
+                              </div>
+                            ) : (
+                              <p className="font-bold tabular-nums">{formatPeso(listing.price)}</p>
+                            )}
                             <div>
                               <ListingStatusBadge status={listing.status} />
                             </div>

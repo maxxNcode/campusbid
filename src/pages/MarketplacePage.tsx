@@ -38,6 +38,7 @@ function filtersFromParams(params: URLSearchParams): ListingFilters {
     categoryId: Number.isInteger(category) && category > 0 ? category : null,
     program: params.get('program') || null,
     includeReserved: params.get('reserved') === '1',
+    saleMode: params.get('mode') === 'bid' || params.get('mode') === 'fixed' ? (params.get('mode') as 'bid' | 'fixed') : null,
     page: Number.isInteger(page) && page > 0 ? page : 1,
   }
 }
@@ -57,6 +58,7 @@ function paramsFromFilters(filters: ListingFilters, sort: Sort): Record<string, 
   if (filters.categoryId !== null) params.category = String(filters.categoryId)
   if (filters.program) params.program = filters.program
   if (filters.includeReserved) params.reserved = '1'
+  if (filters.saleMode) params.mode = filters.saleMode
   if (filters.page > 1) params.page = String(filters.page)
   if (sort !== 'newest') params.sort = sort
   return params
@@ -122,7 +124,7 @@ export default function MarketplacePage() {
   }
 
   const filtering =
-    filters.keyword.trim() !== '' || filters.categoryId !== null || filters.program !== null || filters.includeReserved
+    filters.keyword.trim() !== '' || filters.categoryId !== null || filters.program !== null || filters.includeReserved || !!filters.saleMode
   const categoryName = (id: number) => categories.find((category) => category.id === id)?.name ?? ''
   const activeCategory = filters.categoryId === null ? null : categoryName(filters.categoryId)
   const total = state.kind === 'ready' ? state.results.total : null
@@ -275,6 +277,21 @@ function FilterBar({ filters, sort, total, filtering, onSearch, onClear }: Filte
                 {name}
               </option>
             ))}
+          </NativeSelect>
+        </div>
+        <div className="min-w-0 basis-40 sm:flex-none">
+          <Label htmlFor="browse-mode" className="sr-only">
+            Sale type
+          </Label>
+          <NativeSelect
+            id="browse-mode"
+            className="w-full rounded-full sm:w-44"
+            value={filters.saleMode ?? ''}
+            onChange={(event) => apply({ saleMode: (event.target.value || null) as ListingFilters['saleMode'] })}
+          >
+            <option value="">Bidding and fixed</option>
+            <option value="bid">Bidding only</option>
+            <option value="fixed">Fixed price only</option>
           </NativeSelect>
         </div>
         <label

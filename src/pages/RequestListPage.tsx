@@ -14,6 +14,7 @@ import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, RequestStatusBad
 import { Button } from '../components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import type { Listing, PurchaseRequest } from '../types/database'
+import MyBids from '../components/MyBids'
 
 type Props = { role: 'buyer' | 'seller' }
 type LoadState =
@@ -69,7 +70,7 @@ export default function RequestListPage({ role }: Props) {
   const intro =
     role === 'seller'
       ? 'Requests from buyers on your listings. Accepting one reserves the item for that buyer.'
-      : 'Requests you sent to sellers. You can have one open request per item.'
+      : 'Your bids, and the requests you sent to sellers. Items you win by bidding show up here as accepted requests.'
 
   if (state.kind === 'loading') {
     return (
@@ -181,6 +182,8 @@ export default function RequestListPage({ role }: Props) {
           <StatTile label="Completed" value={completed} icon={CheckCircle2Icon} tone="green" active={filter === 'completed'} onClick={() => setFilter('completed')} />
         </div>
       )}
+
+      {role === 'buyer' && <MyBids userId={userId} />}
 
       {requests.length === 0 ? (
         role === 'seller' ? (

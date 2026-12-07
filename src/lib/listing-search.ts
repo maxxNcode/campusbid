@@ -12,6 +12,8 @@ export type ListingFilters = {
   categoryId: number | null
   program: string | null
   includeReserved: boolean
+  // null or missing: both fixed-price and bidding listings.
+  saleMode?: 'fixed' | 'bid' | null
   page: number // 1-based
 }
 
@@ -55,6 +57,7 @@ export async function searchListings(
   }
   if (filters.categoryId !== null) query = query.eq('category_id', filters.categoryId)
   if (filters.program) query = query.eq('program', filters.program)
+  if (filters.saleMode) query = query.eq('sale_mode', filters.saleMode)
 
   const { data, error, count } = await query
     .order('created_at', { ascending: false })

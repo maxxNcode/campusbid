@@ -25,7 +25,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           className="pointer-events-none absolute -right-24 -bottom-24 w-[28rem] opacity-[0.08] brightness-0 invert"
         />
         <Link to="/" className="relative w-fit rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-white/60">
-          <Wordmark by light />
+          <Wordmark light />
         </Link>
         <div className="relative max-w-md">
           <span className="mb-5 block h-1 w-12 rounded-full bg-spark" aria-hidden="true" />
@@ -48,7 +48,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           </ul>
         </div>
         <p className="relative text-sm text-white/60">
-          A student project by Ctrl+Alt Build, not an official university service.
+          A student project, not an official university service.
         </p>
       </aside>
 
@@ -71,7 +71,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           ))}
         </ul>
         <p className="px-4 py-4 text-center text-xs text-muted-foreground lg:hidden">
-          A student project by Ctrl+Alt Build, not an official university service.
+          A student project, not an official university service.
         </p>
       </div>
     </div>

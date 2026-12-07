@@ -21,6 +21,7 @@ import {
 } from '../components/ui/breadcrumb'
 import { Button } from '../components/ui/button'
 import RequestForm from '../components/RequestForm'
+import BidPanel from '../components/BidPanel'
 import type { Listing, PurchaseRequest } from '../types/database'
 
 type Details = {
@@ -159,6 +160,33 @@ export default function ListingDetailsPage() {
               <CategoryGlyph name={categoryName} className="size-4" /> {categoryName}
             </p>
             <h1 className="mt-2 text-2xl leading-tight font-bold break-words">{listing.title}</h1>
+            {listing.sale_mode === 'bid' ? (
+              <div className="mt-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-brand">Sold by bidding. The winner pays in person at the meetup.</p>
+                  <ListingStatusBadge status={listing.status} />
+                </div>
+                {myRequest && (
+                  <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
+                    <p className="font-semibold">You won this item.</p>
+                    <Link className="font-medium underline underline-offset-4" to={`/requests/${myRequest.id}`}>
+                      View the meetup and handover
+                    </Link>
+                  </div>
+                )}
+                {isOwner && listing.status === 'active' && listing.bid_count === 0 && (
+                  <Button asChild variant="outline" className="h-10 rounded-full">
+                    <Link to={`/listings/${listing.id}/edit`}>
+                      <PencilIcon /> Edit listing
+                    </Link>
+                  </Button>
+                )}
+                <div className="border-t pt-5">
+                  <BidPanel initial={listing} userId={session?.user.id} isOwner={isOwner} />
+                </div>
+              </div>
+            ) : (
+            <>
             <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
               <p className="text-[2rem] leading-none font-bold tracking-tight tabular-nums">{formatPeso(listing.price)}</p>
               <ListingStatusBadge status={listing.status} />
@@ -213,6 +241,8 @@ export default function ListingDetailsPage() {
                 </p>
               )}
             </div>
+            </>
+            )}
           </div>
 
           <div className="surface flex items-center gap-3 rounded-2xl p-4">

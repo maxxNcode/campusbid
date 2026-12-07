@@ -40,7 +40,7 @@ const CATEGORIES = [
 const STEPS = [
   {
     title: 'List it',
-    body: 'Add a photo, a fixed price in pesos, the condition and any defects. Your listing goes live for approved students.',
+    body: 'Add a photo, a fixed price or a starting bid, the condition and any defects. Your listing goes live for approved students.',
     status: 'Active',
     dot: 'bg-emerald-600',
   },
@@ -87,7 +87,11 @@ const SAFETY = [
   },
 ]
 
-const TEAM = ['Mark Froilan Lendio', 'John Nicholas De La Calzada', 'Rene James Aleonar', 'Lance Busico']
+const BIDDING = [
+  ['Set a starting bid', 'Pick a starting bid, a minimum raise and when bidding ends. Fixed price is still there if you prefer it.'],
+  ['Watch it climb', 'Approved students bid against each other. Every bid shows in the history with a countdown to the close.'],
+  ['Accept the winner', 'When time is up, the seller accepts the highest bid and sets the meetup. The item is reserved for the winner.'],
+]
 
 const peso = (n: number) => `₱${n.toLocaleString('en-PH')}`
 
@@ -200,7 +204,7 @@ export default function LandingPage() {
             <a href="#how" className="hover:text-[#10201F]">How it works</a>
             <a href="#categories" className="hover:text-[#10201F]">What sells</a>
             <a href="#safety" className="hover:text-[#10201F]">Safety</a>
-            <a href="#team" className="hover:text-[#10201F]">Team</a>
+            <a href="#bidding" className="hover:text-[#10201F]">Bidding</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <Link to="/sign-in" className="lp-btn-ghost">Sign in</Link>
@@ -227,7 +231,7 @@ export default function LandingPage() {
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#3E4A48]">
                 CampusBid is a closed marketplace for the calculators, reference books and drafting tools your courses ask
-                for. List what you no longer need, take a request from another approved student, and hand it over on
+                for. List what you no longer need, let approved students bid on it or buy it outright, and hand it over on
                 campus.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -251,7 +255,7 @@ export default function LandingPage() {
               From your drawer to a classmate, in four steps.
             </h2>
             <p className="mt-4 text-lg text-[#3E4A48]">
-              Fixed prices, one request per buyer, and a listing that locks as soon as a seller accepts. Nobody gets
+              Bid or buy at a fixed price, and a listing that locks as soon as a seller accepts. Nobody gets
               double-booked.
             </p>
           </div>
@@ -321,7 +325,7 @@ export default function LandingPage() {
                 middle.
               </p>
               <div className="mt-8 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-[#D5E6E2]">
-                CampusBid is a student project by Ctrl+Alt Build. It is not an official University of Cebu service.
+                CampusBid is a student project. It is not an official University of Cebu service.
               </div>
             </div>
             <ul className="grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-2">
@@ -338,33 +342,25 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Team */}
-        <Section id="team" className="py-20 sm:py-28">
+        {/* Bidding */}
+        <Section id="bidding" className="py-20 sm:py-28">
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-20">
             <div data-reveal>
               <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-[2.75rem] sm:leading-[1.08]">
-                Made by students, for students.
+                Let your classmates bid.
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-[#3E4A48]">
-                Ctrl+Alt Build is a BSIT 4C team at UC Main. We built CampusBid for our Lean Startup Methodology course
-                (IT-FRELEAN). It runs on React and Supabase, with access rules enforced in the database itself, not just in the screens.
+                A calculator everyone needs before the midterm goes to whoever wants it most. Each bid is checked by the
+                database, so two students bidding at the same second never both win.
               </p>
             </div>
-            <ul data-reveal className="grid content-start gap-3 sm:grid-cols-2">
-              {TEAM.map((name) => (
-                <li key={name} className="flex items-center gap-3 rounded-xl border border-[#E4DED2] bg-white p-4">
-                  <span className="font-display grid size-10 shrink-0 place-items-center rounded-full bg-[#E3EFEC] text-sm font-bold text-[#0A4743]">
-                    {name
-                      .split(' ')
-                      .filter((w) => /^[A-Z]/.test(w))
-                      .map((w) => w[0])
-                      .filter((_, idx, arr) => idx === 0 || idx === arr.length - 1)
-                      .join('')}
-                  </span>
-                  <span className="font-medium">{name}</span>
+            <ul data-reveal className="grid content-start gap-3">
+              {BIDDING.map(([title, body]) => (
+                <li key={title} className="rounded-xl border border-[#E4DED2] bg-white p-4">
+                  <p className="font-display font-bold">{title}</p>
+                  <p className="mt-1 text-[#56625F]">{body}</p>
                 </li>
               ))}
-              <li className="text-sm text-[#56625F] sm:col-span-2">Faculty mentor: Christian Barral</li>
             </ul>
           </div>
         </Section>
@@ -394,7 +390,7 @@ export default function LandingPage() {
       <footer className="border-t border-[#E4DED2]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-[#56625F] sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <LogoLockup size={24} />
-          <p>CampusBid by Ctrl+Alt Build. A student project, not an official university service.</p>
+          <p>CampusBid. A student project, not an official university service.</p>
         </div>
       </footer>
     </div>

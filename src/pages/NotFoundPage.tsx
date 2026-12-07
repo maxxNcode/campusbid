@@ -9,7 +9,7 @@ export default function NotFoundPage() {
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="surface w-full max-w-md rounded-2xl p-8 text-center">
           <Link to="/" className="mx-auto mb-6 inline-flex rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-            <Wordmark by />
+            <Wordmark />
           </Link>
           <p className="font-display text-6xl font-extrabold tracking-tight text-brand">404</p>
           <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Page not found</h1>

@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { categoryIcon } from '../lib/category-icons'
 import { Link } from 'react-router'
-import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso, type ItemCondition } from '../lib/listing-rules'
+import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso, timeLeft, type ItemCondition } from '../lib/listing-rules'
 import type { Listing } from '../types/database'
 import ListingPhoto from './ListingPhoto'
 import { initials } from '../lib/initials'
@@ -57,7 +57,9 @@ export default function ListingCard({
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-3.5">
-        <p className="text-base font-bold tracking-tight tabular-nums sm:text-[17px]">{formatPeso(listing.price)}</p>
+        {listing.sale_mode === 'bid' ? <BidLine listing={listing} /> : (
+          <p className="text-base font-bold tracking-tight tabular-nums sm:text-[17px]">{formatPeso(listing.price)}</p>
+        )}
         <h2 className="text-sm leading-snug font-medium">
           <Link
             to={`/listings/${listing.id}`}
@@ -70,6 +72,23 @@ export default function ListingCard({
         {sellerName && <SellerChip name={sellerName} className="mt-auto border-t pt-2.5" />}
       </div>
     </article>
+  )
+}
+
+// "Current bid ₱X · N bids · ends in 3h 10m" for bid listings.
+export function BidLine({ listing }: { listing: Listing }) {
+  const left = listing.bid_ends_at ? timeLeft(listing.bid_ends_at) : null
+  const hasBids = listing.bid_count > 0
+  return (
+    <div>
+      <p className="text-[11px] font-semibold text-primary">{hasBids ? 'Current bid' : 'Starting bid'}</p>
+      <p className="text-base font-bold tracking-tight tabular-nums sm:text-[17px]">
+        {formatPeso(hasBids ? Number(listing.current_bid) : Number(listing.starting_bid))}
+      </p>
+      <p className="text-xs text-muted-foreground tabular-nums">
+        {listing.bid_count} {listing.bid_count === 1 ? 'bid' : 'bids'} · {left ? `ends in ${left}` : 'bidding ended'}
+      </p>
+    </div>
   )
 }
 
