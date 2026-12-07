@@ -33,7 +33,7 @@ export default function SignInPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">Use the email you registered with.</p>
       <form onSubmit={handleSubmit} className="grid gap-4">
         <Field label="Email" id="sign-in-email">

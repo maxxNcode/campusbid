@@ -56,7 +56,7 @@ export default function PendingApprovalPage() {
           Account status: {pending ? 'Pending' : 'Not approved'}
         </Badge>
       )}
-      <h1 className="text-2xl font-semibold tracking-tight">{heading}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">{heading}</h1>
       <p className="mt-2 text-sm">{explanation}</p>
       {profile && (
         <p className="mt-3 text-sm text-muted-foreground">

@@ -72,7 +72,7 @@ export default function RegisterPage() {
   if (confirmationSent) {
     return (
       <AuthShell>
-        <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Check your email</h1>
         <p className="mt-2 mb-4 text-sm">Open the confirmation link we sent to {email.trim()}, then sign in.</p>
         <Link to="/sign-in" className={linkClass}>
           Go to sign in
@@ -83,7 +83,7 @@ export default function RegisterPage() {
 
   return (
     <AuthShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Create an account</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight">Create an account</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">
         New accounts start as pending. An admin confirms your student status in person before you can browse or trade.
       </p>
