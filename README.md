@@ -1,3 +1,5 @@
+<p><img src="docs/brand/logo-wordmark.png" alt="CampusBid" width="360"></p>
+
 # CampusBid
 
 CampusBid by Ctrl+Alt Build is a responsive web application where University of Cebu Main Campus students buy and sell secondhand academic materials (calculators, reference books, drafting tools, project kits) at fixed prices. Payment and handover happen in person, outside the app. Auctions are not part of this release.
