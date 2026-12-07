@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { CalendarClockIcon, CheckIcon, HandCoinsIcon, MapPinIcon, SearchXIcon, XIcon } from 'lucide-react'
+import { BinocularsIcon, CalendarDotsIcon, CheckIcon, HandCoinsIcon, MapPinIcon, XIcon } from '@phosphor-icons/react'
+
 import { cn } from '@/lib/utils'
 import { Link, useLocation, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
@@ -86,7 +87,7 @@ export default function RequestDetailPage() {
   if (state.kind === 'missing') {
     return (
       <EmptyState
-        icon={SearchXIcon}
+        icon={BinocularsIcon}
         title="Request not found"
         action={
           <Button asChild>
@@ -170,7 +171,7 @@ export default function RequestDetailPage() {
             </h2>
             <p className="mt-2 text-2xl font-bold break-words">{request.meetup_place}</p>
             <p className="mt-1 flex items-center gap-2 text-white/90">
-              <CalendarClockIcon className="size-4" aria-hidden="true" />
+              <CalendarDotsIcon className="size-4" aria-hidden="true" />
               {formatManilaDateTime(request.meetup_at)} (Manila time)
             </p>
             <p className="mt-4 flex items-start gap-2 border-t border-white/15 pt-4 text-sm text-white/85">

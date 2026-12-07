@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react'
-import { CameraIcon, CheckCircle2Icon, CircleIcon, EyeIcon, FileTextIcon, ImagePlusIcon, Loader2Icon, PencilIcon, ShieldCheckIcon, TagIcon, UploadIcon, type LucideIcon } from 'lucide-react'
+import { CameraIcon, CameraPlusIcon, CheckCircleIcon, CircleIcon, CircleNotchIcon, EyeIcon, FileTextIcon, PencilSimpleIcon, ShieldCheckIcon, TagIcon, UploadSimpleIcon, type Icon } from '@phosphor-icons/react'
+
 import { Link, useNavigate, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { PROGRAMS } from '../lib/programs'
@@ -261,7 +262,7 @@ export default function ListingFormPage() {
           </BreadcrumbList>
         </Breadcrumb>
       )}
-      <PageHeader title={existing ? 'Edit listing' : 'Sell an item'} icon={existing ? PencilIcon : TagIcon}>
+      <PageHeader title={existing ? 'Edit listing' : 'Sell an item'} icon={existing ? PencilSimpleIcon : TagIcon}>
         Sell at a fixed price or let members bid, in Philippine pesos. Buyers pay you in person at the handover; CampusBid does not handle payment.
       </PageHeader>
 
@@ -292,7 +293,7 @@ export default function ListingFormPage() {
                     <img src={shownPhoto} alt="" className="size-24 shrink-0 rounded-lg border object-cover" />
                   ) : (
                     <span className="flex size-24 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
-                      <ImagePlusIcon className="size-8" aria-hidden="true" />
+                      <CameraPlusIcon className="size-8" aria-hidden="true" />
                     </span>
                   )}
                   <span className="min-w-0">
@@ -307,7 +308,7 @@ export default function ListingFormPage() {
                           : 'Shoot it in good light, on a plain surface.'}
                     </span>
                     <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm font-medium group-hover:border-brand">
-                      <UploadIcon className="size-4" aria-hidden="true" />
+                      <UploadSimpleIcon className="size-4" aria-hidden="true" />
                       {shownPhoto ? 'Choose a different photo' : 'Choose a photo'}
                     </span>
                   </span>
@@ -488,7 +489,7 @@ export default function ListingFormPage() {
                 <Link to={existing ? `/listings/${existing.id}` : '/'}>Cancel</Link>
               </Button>
               <Button type="submit" size="lg" disabled={saving} className="rounded-full px-6">
-                {saving && <Loader2Icon className="animate-spin" aria-hidden="true" />}
+                {saving && <CircleNotchIcon className="animate-spin" aria-hidden="true" />}
                 {saving ? 'Saving…' : existing ? 'Save changes' : 'Publish listing'}
               </Button>
             </div>
@@ -507,7 +508,7 @@ export default function ListingFormPage() {
                   <img src={shownPhoto} alt="" className="size-full object-cover" />
                 ) : (
                   <div className="flex size-full flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-                    <ImagePlusIcon className="size-8" aria-hidden="true" />
+                    <CameraPlusIcon className="size-8" aria-hidden="true" />
                     Your photo shows here
                   </div>
                 )}
@@ -545,7 +546,7 @@ export default function ListingFormPage() {
               {checklist.map((item) => (
                 <li key={item.label} className={cn('flex items-center gap-2', item.done ? 'text-foreground' : 'text-muted-foreground')}>
                   {item.done ? (
-                    <CheckCircle2Icon className="size-4 text-brand" aria-hidden="true" />
+                    <CheckCircleIcon className="size-4 text-brand" aria-hidden="true" />
                   ) : (
                     <CircleIcon className="size-4" aria-hidden="true" />
                   )}
@@ -561,7 +562,7 @@ export default function ListingFormPage() {
   )
 }
 
-function FormSection({ icon: Icon, title, hint, children }: { icon: LucideIcon; title: string; hint: string; children: ReactNode }) {
+function FormSection({ icon: Icon, title, hint, children }: { icon: Icon; title: string; hint: string; children: ReactNode }) {
   return (
     <fieldset className="surface rounded-2xl p-5 sm:p-6">
       <legend className="sr-only">{title}</legend>

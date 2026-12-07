@@ -6,6 +6,7 @@ import { Loading } from './components/ui'
 
 // Each page is its own chunk, so the first load only fetches the page it opens.
 const AccountPage = lazy(() => import('./pages/AccountPage'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const AdminApprovalsPage = lazy(() => import('./pages/AdminApprovalsPage'))
 const ListingDetailsPage = lazy(() => import('./pages/ListingDetailsPage'))
 const ListingFormPage = lazy(() => import('./pages/ListingFormPage'))
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="/pending" element={<Page><PendingApprovalPage /></Page>} />
         <Route element={<RequireApproved />}>
           <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<Page><DashboardPage /></Page>} />
             <Route path="/" element={<Page><MarketplacePage /></Page>} />
             <Route path="/sell" element={<Page><ListingFormPage /></Page>} />
             <Route path="/listings/:id" element={<Page><ListingDetailsPage /></Page>} />

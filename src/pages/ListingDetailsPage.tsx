@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { CheckCircle2Icon, HandCoinsIcon, MapPinIcon, PencilIcon, SearchXIcon, ShieldCheckIcon, TriangleAlertIcon } from 'lucide-react'
+import { BinocularsIcon, CheckCircleIcon, HandCoinsIcon, MapPinIcon, PencilSimpleIcon, ShieldCheckIcon, WarningIcon } from '@phosphor-icons/react'
+
 import { Link, useLocation, useParams } from 'react-router'
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
@@ -85,7 +86,7 @@ export default function ListingDetailsPage() {
   if (state.kind === 'missing') {
     return (
       <EmptyState
-        icon={SearchXIcon}
+        icon={BinocularsIcon}
         title="Listing not found"
         action={
           <Button asChild>
@@ -177,7 +178,7 @@ export default function ListingDetailsPage() {
                 {isOwner && listing.status === 'active' && listing.bid_count === 0 && (
                   <Button asChild variant="outline" className="h-10 rounded-full">
                     <Link to={`/listings/${listing.id}/edit`}>
-                      <PencilIcon /> Edit listing
+                      <PencilSimpleIcon /> Edit listing
                     </Link>
                   </Button>
                 )}
@@ -201,7 +202,7 @@ export default function ListingDetailsPage() {
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Button asChild className="h-10 rounded-full">
                         <Link to={`/listings/${listing.id}/edit`}>
-                          <PencilIcon /> Edit listing
+                          <PencilSimpleIcon /> Edit listing
                         </Link>
                       </Button>
                       <Button asChild variant="outline" className="h-10 rounded-full">
@@ -281,9 +282,9 @@ export default function ListingDetailsPage() {
               }
             >
               {hasDefects ? (
-                <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden="true" />
+                <WarningIcon className="mt-0.5 size-5 shrink-0 text-amber-700" aria-hidden="true" />
               ) : (
-                <CheckCircle2Icon className="mt-0.5 size-5 shrink-0 text-emerald-700" aria-hidden="true" />
+                <CheckCircleIcon className="mt-0.5 size-5 shrink-0 text-emerald-700" aria-hidden="true" />
               )}
               <div className="min-w-0">
                 <h3 className="font-semibold">Known defects</h3>

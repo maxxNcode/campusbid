@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { BadgeCheckIcon, HandshakeIcon, TagIcon } from 'lucide-react'
+import { HandshakeIcon, SealCheckIcon, TagIcon } from '@phosphor-icons/react'
+
 import { Wordmark } from './ui'
 
 const FACTS = [
-  { icon: BadgeCheckIcon, text: 'Every account is checked in person by a CampusBid admin before it can trade.' },
+  { icon: SealCheckIcon, text: 'Every account is checked in person by a CampusBid admin before it can trade.' },
   { icon: TagIcon, text: 'Fixed prices in pesos, with the condition and known defects written out.' },
   { icon: HandshakeIcon, text: 'You agree on a campus meetup; payment and handover happen in person.' },
 ]

@@ -9,7 +9,8 @@ import {
 import { reasonProblem } from '../lib/request-rules'
 import type { PurchaseRequest } from '../types/database'
 import { useConfirm } from './use-confirm'
-import { AlertTriangleIcon } from 'lucide-react'
+import { WarningIcon } from '@phosphor-icons/react'
+
 import { Alert, AlertDescription } from './ui/alert'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
@@ -132,7 +133,7 @@ export default function RequestActions({ request, role, itemTitle, onDone }: Pro
       {dialog}
       {meetupPassed && (
         <Alert role="note" className="border-amber-300 bg-amber-50 text-amber-950">
-          <AlertTriangleIcon />
+          <WarningIcon />
           <AlertDescription className="text-amber-950">
             The meetup time for this request has passed, so it cannot be accepted. Decline it and ask the buyer for new times.
           </AlertDescription>

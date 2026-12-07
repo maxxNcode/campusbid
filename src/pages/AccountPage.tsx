@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { BadgeCheckIcon, ChevronRightIcon, InboxIcon, InfoIcon, LogOutIcon, PackageIcon, PlusIcon, SendIcon, ShieldCheckIcon, UserIcon } from 'lucide-react'
+import { CaretRightIcon, InfoIcon, PackageIcon, PaperPlaneTiltIcon, PlusIcon, SealCheckIcon, ShieldCheckIcon, SignOutIcon, TrayIcon, UserIcon } from '@phosphor-icons/react'
+
 import { useAuth } from '../lib/auth-context'
 import { signOut } from '../lib/accounts'
 import { formatManilaDateTime } from '../lib/format'
@@ -41,8 +42,8 @@ export default function AccountPage() {
 
   const shortcuts = [
     { to: '/my-listings', label: 'My Listings', note: 'Edit, withdraw or check what sold', icon: PackageIcon },
-    { to: '/my-requests', label: 'My Requests', note: 'Items you asked to buy', icon: SendIcon },
-    { to: '/requests-received', label: 'Requests Received', note: 'Buyers asking for your items', icon: InboxIcon },
+    { to: '/my-requests', label: 'My Requests', note: 'Items you asked to buy', icon: PaperPlaneTiltIcon },
+    { to: '/requests-received', label: 'Requests Received', note: 'Buyers asking for your items', icon: TrayIcon },
     { to: '/sell', label: 'Sell an item', note: 'List something in a few minutes', icon: PlusIcon },
     ...(profile?.is_admin
       ? [{ to: '/admin/approvals', label: 'Account approvals', note: 'Review new registrations', icon: ShieldCheckIcon }]
@@ -70,7 +71,7 @@ export default function AccountPage() {
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1">
-                <BadgeCheckIcon className="size-3.5" aria-hidden="true" /> Approved member
+                <SealCheckIcon className="size-3.5" aria-hidden="true" /> Approved member
               </span>
               {profile?.is_admin && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1">
@@ -119,7 +120,7 @@ export default function AccountPage() {
                       <span className="block text-sm font-semibold">{item.label}</span>
                       <span className="block text-xs text-muted-foreground">{item.note}</span>
                     </span>
-                    <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    <CaretRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
@@ -132,7 +133,7 @@ export default function AccountPage() {
             onClick={handleSignOut}
             disabled={signingOut}
           >
-            <LogOutIcon /> {signingOut ? 'Signing out…' : 'Sign out'}
+            <SignOutIcon /> {signingOut ? 'Signing out…' : 'Sign out'}
           </Button>
         </div>
       </div>

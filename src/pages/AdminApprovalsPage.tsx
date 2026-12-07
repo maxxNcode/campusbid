@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { fetchPendingAccounts, reviewAccount } from '../lib/accounts'
 import { formatManilaDateTime } from '../lib/format'
 import type { PendingAccount } from '../types/database'
-import { CheckIcon, Loader2Icon, ShieldCheckIcon, UserCheckIcon, UsersIcon, XIcon } from 'lucide-react'
+import { CheckIcon, CircleNotchIcon, ShieldCheckIcon, UserCheckIcon, UsersIcon, XIcon } from '@phosphor-icons/react'
+
 import { cn } from '@/lib/utils'
 import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, StatusPill } from '../components/ui'
 import { initials } from '../lib/initials'
@@ -90,7 +91,7 @@ export default function AdminApprovalsPage() {
         disabled={busyAccountId !== null}
         onClick={() => handleDecision(account, 'approved')}
       >
-        {busyAccountId === account.id ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <CheckIcon />}
+        {busyAccountId === account.id ? <CircleNotchIcon className="animate-spin" aria-hidden="true" /> : <CheckIcon />}
         {busyAccountId === account.id ? 'Saving…' : 'Approve'}
         <span className="sr-only"> {account.full_name}</span>
       </Button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { ArrowDownUpIcon, LayoutGridIcon, PlusIcon, SearchXIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
+import { ArrowsDownUpIcon, BinocularsIcon, PlusIcon, SlidersHorizontalIcon, SquaresFourIcon, XIcon } from '@phosphor-icons/react'
+
 import { supabase } from '../lib/supabase'
 import { demo, demoMode } from '../lib/demo'
 import { PROGRAMS } from '../lib/programs'
@@ -222,7 +223,7 @@ function CategoryRail({
     <nav aria-label="Categories" className="-mx-4 mb-4 flex gap-2.5 overflow-x-auto px-4 pt-1 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
       <button type="button" className={chip(active === null)} aria-pressed={active === null} onClick={() => onPick(null)}>
         <span className={iconBox(active === null)} aria-hidden="true">
-          <LayoutGridIcon className="size-4" />
+          <SquaresFourIcon className="size-4" />
         </span>
         All items
       </button>
@@ -306,7 +307,7 @@ function FilterBar({ filters, sort, total, filtering, onSearch, onClear }: Filte
           Show reserved items
         </label>
         <div className="flex items-center gap-2 sm:ml-auto">
-          <ArrowDownUpIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          <ArrowsDownUpIcon className="size-4 text-muted-foreground" aria-hidden="true" />
           <Label htmlFor="browse-sort" className="sr-only">
             Sort
           </Label>
@@ -380,7 +381,7 @@ function BrowseResults({ results, sort, filtering, page, onPage, onClear }: Brow
   if (results.total === 0) {
     return filtering ? (
       <EmptyState
-        icon={SearchXIcon}
+        icon={BinocularsIcon}
         title="No listings match your search."
         action={<Button variant="outline" onClick={onClear}>Clear search and filters</Button>}
       >

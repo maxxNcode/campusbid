@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { ArchiveIcon, CheckCircle2Icon, ClockIcon, PackageIcon, PencilIcon, PlusIcon, TagIcon } from 'lucide-react'
+import { ArchiveIcon, CheckCircleIcon, ClockIcon, PackageIcon, PencilSimpleIcon, PlusIcon, TagIcon } from '@phosphor-icons/react'
+
 import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso, timeLeft, type ListingStatus } from '../lib/listing-rules'
@@ -116,7 +117,7 @@ export default function MyListingsPage() {
   const tiles: { status: ListingStatus; icon: typeof PackageIcon; tone: 'green' | 'amber' | 'brand' | 'grey' }[] = [
     { status: 'active', icon: TagIcon, tone: 'green' },
     { status: 'reserved', icon: ClockIcon, tone: 'amber' },
-    { status: 'sold', icon: CheckCircle2Icon, tone: 'brand' },
+    { status: 'sold', icon: CheckCircleIcon, tone: 'brand' },
     { status: 'withdrawn', icon: ArchiveIcon, tone: 'grey' },
   ]
 
@@ -230,7 +231,7 @@ export default function MyListingsPage() {
                               <>
                                 <Button asChild variant="outline" size="sm" className="flex-1 rounded-full md:flex-none">
                                   <Link to={`/listings/${listing.id}/edit`}>
-                                    <PencilIcon /> Edit<span className="sr-only"> {listing.title}</span>
+                                    <PencilSimpleIcon /> Edit<span className="sr-only"> {listing.title}</span>
                                   </Link>
                                 </Button>
                                 <Button

@@ -1,8 +1,48 @@
-/* CampusBid UI: shadcn/ui (Radix primitives) on Tailwind CSS v4.
+/* CampusBid UI: daisyUI 5 components on Tailwind CSS v4, plus a few Radix primitives.
    Brand tokens live in :root below; the logo palette is set here and nowhere
    else, so a palette change is one edit. See docs/design.md. */
 @import "tailwindcss";
 @import "tw-animate-css";
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+}
+
+/* The CampusBid daisyUI theme (brand/palette.md). */
+@plugin "daisyui/theme" {
+  name: "campusbid";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #fbf9f5;
+  --color-base-300: #f4efe6;
+  --color-base-content: #10201f;
+  --color-primary: #0f625d;
+  --color-primary-content: #ffffff;
+  --color-secondary: #e3efec;
+  --color-secondary-content: #0b3b39;
+  --color-accent: #f07a26;
+  --color-accent-content: #10201f;
+  --color-neutral: #10201f;
+  --color-neutral-content: #fbf9f5;
+  --color-info: #2f6f9f;
+  --color-info-content: #ffffff;
+  --color-success: #1f7a4c;
+  --color-success-content: #ffffff;
+  --color-warning: #f2b544;
+  --color-warning-content: #3a2600;
+  --color-error: #c2261d;
+  --color-error-content: #ffffff;
+  --radius-selector: 2rem;
+  --radius-field: 0.625rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -98,23 +138,7 @@
   }
 }
 
-/* Shimmer for skeleton blocks. Off when the visitor asks for less motion. */
-@keyframes cb-shimmer {
-  from {
-    background-position: -400px 0;
-  }
-  to {
-    background-position: 400px 0;
-  }
-}
-
 @layer components {
-  .skeleton {
-    border-radius: var(--radius-md);
-    background: linear-gradient(90deg, var(--muted) 0%, #fbf9f5 50%, var(--muted) 100%);
-    background-size: 800px 100%;
-    animation: cb-shimmer 1.4s linear infinite;
-  }
   .surface {
     background: var(--card);
     border: 1px solid var(--border);
@@ -124,9 +148,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
-    animation: none;
-  }
   *,
   ::before,
   ::after {

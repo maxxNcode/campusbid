@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ImageOffIcon } from 'lucide-react'
+import { ImageBrokenIcon } from '@phosphor-icons/react'
+
 import { cn } from '@/lib/utils'
 
 type ListingPhotoProps = {
@@ -20,7 +21,7 @@ export default function ListingPhoto({ url, title, className = '' }: ListingPhot
         role="img"
         aria-label={`No photo for ${title}`}
       >
-        <ImageOffIcon className="size-5" aria-hidden="true" />
+        <ImageBrokenIcon className="size-5" aria-hidden="true" />
         <span>No photo</span>
       </div>
     )

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { GavelIcon } from 'lucide-react'
+import { GavelIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { fetchMyBids, type MyBid } from '../lib/bids'
 import { biddingEnded, formatPeso, timeLeft } from '../lib/listing-rules'

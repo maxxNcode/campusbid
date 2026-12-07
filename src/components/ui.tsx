@@ -1,12 +1,12 @@
-// Small shared pieces of the CampusBid look, built on shadcn/ui: logo,
+// Small shared pieces of the CampusBid look, built on daisyUI: logo,
 // status badges, page headings, loading skeletons, empty and error states,
 // stat tiles and form fields.
 import { useId, type ReactNode } from 'react'
-import { AlertCircleIcon, CheckCircle2Icon, InboxIcon, type LucideIcon } from 'lucide-react'
+import { CheckCircleIcon, TrayIcon, WarningCircleIcon, type Icon } from '@phosphor-icons/react'
+
 import { LISTING_STATUS_LABELS, type ListingStatus } from '../lib/listing-rules'
 import { REQUEST_STATUS_LABELS, type RequestStatus } from '../lib/request-rules'
 import { cn } from '@/lib/utils'
-import { Alert, AlertDescription } from './ui/alert'
 import { Label } from './ui/label'
 
 // The CampusBid mark (brand/logo.svg, copied to public/brand/logo-mark.svg).
@@ -44,11 +44,11 @@ export function Wordmark({ className, light = false }: { className?: string; lig
 
 // Status is always written out; the dot and tint only repeat it.
 const TONES = {
-  green: 'border-emerald-200 bg-emerald-50 text-emerald-800 [&>i]:bg-emerald-600',
-  amber: 'border-amber-200 bg-amber-50 text-amber-900 [&>i]:bg-amber-500',
-  brand: 'border-brand/20 bg-brand-soft text-brand-ink [&>i]:bg-brand',
-  red: 'border-red-200 bg-red-50 text-red-800 [&>i]:bg-red-600',
-  grey: 'border-stone-200 bg-stone-100 text-stone-700 [&>i]:bg-stone-400',
+  green: 'badge-soft badge-success text-emerald-800 [&>i]:bg-emerald-600',
+  amber: 'badge-soft badge-warning text-amber-900 [&>i]:bg-amber-500',
+  brand: 'badge-soft badge-primary text-brand-ink [&>i]:bg-brand',
+  red: 'badge-soft badge-error text-red-800 [&>i]:bg-red-600',
+  grey: 'badge-ghost text-stone-700 [&>i]:bg-stone-400',
 } as const
 
 const LISTING_TONES: Record<ListingStatus, keyof typeof TONES> = {
@@ -70,7 +70,7 @@ export function StatusPill({ tone, children, className }: { tone: keyof typeof T
   return (
     <span data-slot="badge"
       className={cn(
-        'inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+        'badge badge-sm h-6 w-fit shrink-0 gap-1.5 px-2.5 text-xs font-semibold whitespace-nowrap',
         TONES[tone],
         className,
       )}
@@ -106,14 +106,14 @@ export function PageHeader({
   title: ReactNode
   children?: ReactNode
   actions?: ReactNode
-  icon?: LucideIcon
+  icon?: Icon
 }) {
   return (
     <header className="mb-6 flex flex-wrap items-end gap-4">
       <div className="mr-auto flex min-w-0 items-start gap-3.5">
         {Icon && (
           <span className="mt-0.5 hidden size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand sm:grid" aria-hidden="true">
-            <Icon className="size-5" />
+            <Icon className="size-5.5" weight="duotone" />
           </span>
         )}
         <div className="min-w-0">
@@ -181,17 +181,17 @@ export function EmptyState({
   title,
   children,
   action,
-  icon: Icon = InboxIcon,
+  icon: Icon = TrayIcon,
 }: {
   title: string
   children?: ReactNode
   action?: ReactNode
-  icon?: LucideIcon
+  icon?: Icon
 }) {
   return (
     <div className="surface mx-auto flex max-w-xl flex-col items-center px-6 py-12 text-center">
       <span className="grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand" aria-hidden="true">
-        <Icon className="size-6" />
+        <Icon className="size-7" weight="duotone" />
       </span>
       <h2 className="mt-4 text-lg font-semibold">{title}</h2>
       {children && <p className="mt-1.5 max-w-sm text-muted-foreground">{children}</p>}
@@ -202,10 +202,10 @@ export function EmptyState({
 
 export function ErrorNotice({ children }: { children: ReactNode }) {
   return (
-    <Alert variant="destructive" role="alert" className="mb-4 border-red-200 bg-red-50">
-      <AlertCircleIcon />
-      <AlertDescription className="text-red-800">{children}</AlertDescription>
-    </Alert>
+    <div role="alert" className="alert alert-soft alert-error mb-4 text-red-800">
+      <WarningCircleIcon className="size-5 shrink-0" weight="duotone" aria-hidden="true" />
+      <span>{children}</span>
+    </div>
   )
 }
 
@@ -217,10 +217,10 @@ export function Outcome({ outcome }: { outcome: { ok: boolean; message: string }
 
 export function SuccessNotice({ children }: { children: ReactNode }) {
   return (
-    <Alert role="status" className="mb-4 border-emerald-200 bg-emerald-50 text-emerald-900 animate-in fade-in slide-in-from-top-1">
-      <CheckCircle2Icon className="text-emerald-700" />
-      <AlertDescription className="text-emerald-900">{children}</AlertDescription>
-    </Alert>
+    <div role="status" className="alert alert-soft alert-success mb-4 text-emerald-900 animate-in fade-in slide-in-from-top-1">
+      <CheckCircleIcon className="size-5 shrink-0 text-emerald-700" weight="duotone" aria-hidden="true" />
+      <span>{children}</span>
+    </div>
   )
 }
 
@@ -235,7 +235,7 @@ export function StatTile({
 }: {
   label: string
   value: number
-  icon: LucideIcon
+  icon: Icon
   tone?: 'brand' | 'green' | 'amber' | 'grey'
   active?: boolean
   onClick?: () => void
@@ -249,7 +249,7 @@ export function StatTile({
   const body = (
     <>
       <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', toneClass)} aria-hidden="true">
-        <Icon className="size-5" />
+        <Icon className="size-5" weight="duotone" />
       </span>
       <span className="min-w-0 text-left">
         <span className="block text-2xl leading-tight font-bold tabular-nums">{value}</span>
@@ -303,7 +303,7 @@ export function Field({
       {hint && <p id={`${id}-hint`} className="text-sm text-muted-foreground">{hint}</p>}
       {error && (
         <p id={`${id}-error`} className="flex items-center gap-1.5 text-sm font-medium text-destructive">
-          <AlertCircleIcon className="size-3.5 shrink-0" aria-hidden="true" />
+          <WarningCircleIcon className="size-3.5 shrink-0" aria-hidden="true" />
           {error}
         </p>
       )}
@@ -317,7 +317,7 @@ export function NativeSelect({ className, ...props }: React.ComponentProps<'sele
   return (
     <select
       className={cn(
-        'h-10 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm shadow-xs transition-[border-color,box-shadow] outline-none hover:border-foreground/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive disabled:opacity-50',
+        'select w-full min-w-0 border-base-300 bg-base-100 text-sm focus:outline-primary/40 aria-invalid:border-error',
         className,
       )}
       {...props}

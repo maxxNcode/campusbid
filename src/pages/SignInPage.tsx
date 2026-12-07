@@ -20,7 +20,7 @@ export default function SignInPage() {
     setSubmitting(true)
     try {
       await signIn(email.trim(), password)
-      navigate('/', { replace: true })
+      navigate('/dashboard', { replace: true })
     } catch (error) {
       setErrorMessage(
         error instanceof Error && error.message === 'Invalid login credentials'

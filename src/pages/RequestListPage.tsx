@@ -7,7 +7,8 @@ import { formatPeso } from '../lib/listing-rules'
 import { fetchMemberNames, signedPhotoUrls } from '../lib/listings'
 import ListingPhoto from '../components/ListingPhoto'
 import { cn } from '@/lib/utils'
-import { CalendarClockIcon, CheckCircle2Icon, ChevronRightIcon, ClockIcon, HandshakeIcon, InboxIcon, MapPinIcon, SendIcon } from 'lucide-react'
+import { CalendarDotsIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HandshakeIcon, MapPinIcon, PaperPlaneTiltIcon, TrayIcon } from '@phosphor-icons/react'
+
 import { fetchMyRequests, fetchRequestsReceived } from '../lib/requests'
 import { REQUEST_STATUS_LABELS, type RequestStatus } from '../lib/request-rules'
 import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, RequestStatusBadge, StatTile, pillTabsList, pillTabsTrigger } from '../components/ui'
@@ -75,7 +76,7 @@ export default function RequestListPage({ role }: Props) {
   if (state.kind === 'loading') {
     return (
       <section>
-        <PageHeader title={title} icon={role === 'seller' ? InboxIcon : SendIcon}>{intro}</PageHeader>
+        <PageHeader title={title} icon={role === 'seller' ? TrayIcon : PaperPlaneTiltIcon}>{intro}</PageHeader>
         <Loading variant="list">Loading requests…</Loading>
       </section>
     )
@@ -83,7 +84,7 @@ export default function RequestListPage({ role }: Props) {
   if (state.kind === 'error') {
     return (
       <section>
-        <PageHeader title={title} icon={role === 'seller' ? InboxIcon : SendIcon}>{intro}</PageHeader>
+        <PageHeader title={title} icon={role === 'seller' ? TrayIcon : PaperPlaneTiltIcon}>{intro}</PageHeader>
         <ErrorNotice>Could not load your requests. Check your connection and reload.</ErrorNotice>
       </section>
     )
@@ -132,7 +133,7 @@ export default function RequestListPage({ role }: Props) {
                     <span className="break-words">{request.meetup_place}</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <CalendarClockIcon className="size-4 shrink-0 text-brand" aria-hidden="true" />
+                    <CalendarDotsIcon className="size-4 shrink-0 text-brand" aria-hidden="true" />
                     {formatManilaDateTime(request.meetup_at)}
                   </span>
                 </p>
@@ -145,7 +146,7 @@ export default function RequestListPage({ role }: Props) {
                 <Button asChild variant="link" className="mt-1 h-auto p-0">
                   <Link to={`/requests/${request.id}`}>
                     Open request and timeline<span className="sr-only"> for {itemTitle}</span>
-                    <ChevronRightIcon />
+                    <CaretRightIcon />
                   </Link>
                 </Button>
                 <RequestActions request={request} role={role} itemTitle={itemTitle} onDone={handleDone} />
@@ -163,7 +164,7 @@ export default function RequestListPage({ role }: Props) {
 
   return (
     <section className="mx-auto max-w-5xl">
-      <PageHeader title={title} icon={role === 'seller' ? InboxIcon : SendIcon}>
+      <PageHeader title={title} icon={role === 'seller' ? TrayIcon : PaperPlaneTiltIcon}>
         {intro}
       </PageHeader>
       {outcome && <Outcome outcome={outcome} />}
@@ -179,7 +180,7 @@ export default function RequestListPage({ role }: Props) {
             onClick={() => setFilter('pending')}
           />
           <StatTile label="Accepted, meetup set" value={accepted} icon={HandshakeIcon} active={filter === 'accepted'} onClick={() => setFilter('accepted')} />
-          <StatTile label="Completed" value={completed} icon={CheckCircle2Icon} tone="green" active={filter === 'completed'} onClick={() => setFilter('completed')} />
+          <StatTile label="Completed" value={completed} icon={CheckCircleIcon} tone="green" active={filter === 'completed'} onClick={() => setFilter('completed')} />
         </div>
       )}
 
@@ -188,7 +189,7 @@ export default function RequestListPage({ role }: Props) {
       {requests.length === 0 ? (
         role === 'seller' ? (
           <EmptyState
-            icon={InboxIcon}
+            icon={TrayIcon}
             title="No requests yet."
             action={
               <Button asChild variant="outline">
@@ -200,7 +201,7 @@ export default function RequestListPage({ role }: Props) {
           </EmptyState>
         ) : (
           <EmptyState
-            icon={SendIcon}
+            icon={PaperPlaneTiltIcon}
             title="You have not sent any requests yet."
             action={
               <Button asChild>

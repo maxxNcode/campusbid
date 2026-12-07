@@ -1,20 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import {
-  ArrowRightIcon,
-  BadgeCheckIcon,
-  CalculatorIcon,
-  CpuIcon,
-  EyeIcon,
-  HandCoinsIcon,
-  LockKeyholeIcon,
-  MapPinIcon,
-  PencilRulerIcon,
-  SearchIcon,
-  ShieldCheckIcon,
-  BookOpenIcon,
-  PackageIcon,
-} from 'lucide-react'
+import { ArrowRightIcon, BookOpenIcon, CalculatorIcon, CpuIcon, EyeIcon, HandCoinsIcon, LockKeyIcon, MagnifyingGlassIcon, MapPinIcon, PackageIcon, RulerIcon, SealCheckIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+
 import { LogoLockup, LogoMark } from '../components/Logo'
 import './landing.css'
 
@@ -32,7 +19,7 @@ const HERO_LISTINGS = [
 const CATEGORIES = [
   { name: 'Calculators', icon: CalculatorIcon, photo: 'casio-fx-991es-plus', examples: 'Scientific calculators such as the Casio fx-570MS and fx-991ES Plus.' },
   { name: 'Reference books', icon: BookOpenIcon, photo: 'strength-of-materials', examples: 'Strength of Materials, Technical Drawing, Data Structures in Java.' },
-  { name: 'Drafting tools', icon: PencilRulerIcon, photo: 'triangular-scale', examples: 'T-squares, triangular scales, triangles and dividers.' },
+  { name: 'Drafting tools', icon: RulerIcon, photo: 'triangular-scale', examples: 'T-squares, triangular scales, triangles and dividers.' },
   { name: 'Project kits', icon: CpuIcon, photo: 'breadboard-multimeter', examples: 'Arduino kits, breadboards, multimeters.' },
   { name: 'Other supplies', icon: PackageIcon, photo: 'mechanical-pencil-set', examples: 'Mechanical pencils and anything else a course asks for.' },
 ]
@@ -66,12 +53,12 @@ const STEPS = [
 
 const SAFETY = [
   {
-    icon: BadgeCheckIcon,
+    icon: SealCheckIcon,
     title: 'Approved students only',
     body: 'A CampusBid admin reviews every new account before it can browse, list or send a request.',
   },
   {
-    icon: LockKeyholeIcon,
+    icon: LockKeyIcon,
     title: 'Listings stay inside',
     body: 'Listings, seller names and requests are visible only to approved accounts, never to the public web.',
   },
@@ -140,7 +127,7 @@ function HeroBrowse() {
         <div className="flex items-center gap-2 border-b border-[#E4DED2] bg-[#FBF9F5] px-4 py-3">
           <LogoMark size={22} />
           <div className="ml-2 flex h-9 flex-1 items-center gap-2 rounded-lg border border-[#E4DED2] bg-white px-3 text-sm text-[#56625F]">
-            <SearchIcon className="size-4" aria-hidden="true" />
+            <MagnifyingGlassIcon className="size-4" aria-hidden="true" />
             <span className="truncate">Search calculators, books, tools</span>
           </div>
         </div>

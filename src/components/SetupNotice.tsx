@@ -1,4 +1,5 @@
-import { InfoIcon } from 'lucide-react'
+import { InfoIcon } from '@phosphor-icons/react'
+
 import { Wordmark } from './ui'
 import { Alert, AlertDescription } from './ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card'

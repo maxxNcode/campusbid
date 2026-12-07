@@ -1,40 +1,30 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
-  ChevronDownIcon,
-  InboxIcon,
-  LayoutGridIcon,
-  LogOutIcon,
-  MenuIcon,
+  CaretUpDownIcon,
+  ChartPieSliceIcon,
+  ListIcon,
+  MagnifyingGlassIcon,
   PackageIcon,
+  PaperPlaneTiltIcon,
   PlusIcon,
-  SearchIcon,
-  SendIcon,
   ShieldCheckIcon,
+  SignOutIcon,
+  SquaresFourIcon,
+  StorefrontIcon,
+  TrayIcon,
   UserIcon,
-  type LucideIcon,
-} from 'lucide-react'
+  type Icon,
+} from '@phosphor-icons/react'
+
 import { useAuth } from '../lib/auth-context'
 import { fetchPendingAccounts, signOut } from '../lib/accounts'
 import { fetchRequestsReceived } from '../lib/requests'
 import { cn } from '@/lib/utils'
 import { Wordmark } from './ui'
 import { initials } from '../lib/initials'
-import { Avatar, AvatarFallback } from './ui/avatar'
-import { Button } from './ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu'
-import { Input } from './ui/input'
-import { Separator } from './ui/separator'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './ui/sheet'
 
-type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; count?: number; countLabel?: string }
+type NavItem = { to: string; label: string; icon: Icon; end?: boolean; count?: number; countLabel?: string }
 
 // Real counts for the nav: requests waiting for this seller's answer, and
 // accounts waiting for an admin. Refreshed whenever the page changes.
@@ -59,6 +49,11 @@ function useNavCounts(userId: string | undefined, isAdmin: boolean) {
   return counts
 }
 
+// Close a focus-based daisyUI dropdown after a choice.
+function blurActive() {
+  ;(document.activeElement as HTMLElement | null)?.blur()
+}
+
 export default function AppLayout() {
   const { profile, session } = useAuth()
   const navigate = useNavigate()
@@ -70,29 +65,24 @@ export default function AppLayout() {
   const isAdmin = profile?.is_admin === true
   const counts = useNavCounts(session?.user.id, isAdmin)
 
-  const items: NavItem[] = [
-    { to: '/', label: 'Browse', icon: LayoutGridIcon, end: true },
-    { to: '/my-listings', label: 'My Listings', icon: PackageIcon },
-    { to: '/my-requests', label: 'My Requests', icon: SendIcon },
+  const market: NavItem[] = [
+    { to: '/dashboard', label: 'Overview', icon: ChartPieSliceIcon },
+    { to: '/', label: 'Browse', icon: SquaresFourIcon, end: true },
+  ]
+  const selling: NavItem[] = [
+    { to: '/my-listings', label: 'My listings', icon: PackageIcon },
     {
       to: '/requests-received',
-      label: 'Requests Received',
-      icon: InboxIcon,
+      label: 'Requests received',
+      icon: TrayIcon,
       count: counts.received,
       countLabel: 'waiting for your answer',
     },
-    ...(isAdmin
-      ? [
-          {
-            to: '/admin/approvals',
-            label: 'Admin approvals',
-            icon: ShieldCheckIcon,
-            count: counts.approvals,
-            countLabel: 'accounts waiting',
-          },
-        ]
-      : []),
   ]
+  const buying: NavItem[] = [{ to: '/my-requests', label: 'My requests', icon: PaperPlaneTiltIcon }]
+  const admin: NavItem[] = isAdmin
+    ? [{ to: '/admin/approvals', label: 'Approvals', icon: ShieldCheckIcon, count: counts.approvals, countLabel: 'accounts waiting' }]
+    : []
 
   // Start each page at the top.
   useEffect(() => {
@@ -100,6 +90,7 @@ export default function AppLayout() {
   }, [location.pathname])
 
   async function handleSignOut() {
+    blurActive()
     setSignOutError('')
     setSigningOut(true)
     try {
@@ -116,220 +107,189 @@ export default function AppLayout() {
     .join(', ')
 
   return (
-    <div className="flex min-h-svh flex-col">
-      <header className="sticky top-0 z-40 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-5 sm:px-6">
-          <Link
-            to="/"
-            aria-label="CampusBid, go to Browse"
-            className="shrink-0 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <Wordmark className="hidden sm:inline-flex" />
-            <Wordmark className="sm:hidden" />
-          </Link>
-          <div className="hidden max-w-xl flex-1 md:block">
-            <HeaderSearch />
-          </div>
-          <div className="ml-auto flex items-center gap-2">
-            <Button asChild className="hidden h-10 rounded-full px-5 sm:inline-flex">
-              <Link to="/sell">
-                <PlusIcon /> Sell an item
+    <div className="drawer min-h-svh lg:drawer-open">
+      <input
+        id="cb-drawer"
+        type="checkbox"
+        className="drawer-toggle"
+        checked={menuOpen}
+        onChange={(event) => setMenuOpen(event.target.checked)}
+        aria-label="Menu"
+      />
+
+      <div className="drawer-content flex min-h-svh min-w-0 flex-col">
+        <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/90 backdrop-blur">
+          <div className="navbar mx-auto min-h-16 max-w-7xl gap-3 px-4 sm:px-6">
+            <label htmlFor="cb-drawer" className="btn btn-square btn-ghost lg:hidden" aria-label="Open menu">
+              <ListIcon className="size-5.5" />
+            </label>
+            <Link to="/dashboard" aria-label="CampusBid, go to your overview" className="shrink-0 rounded-lg lg:hidden">
+              <Wordmark />
+            </Link>
+            <div className="hidden max-w-xl flex-1 md:block">
+              <HeaderSearch />
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <Link to="/sell" className="btn hidden rounded-full btn-primary px-5 sm:inline-flex">
+                <PlusIcon className="size-4.5" weight="bold" /> Sell an item
               </Link>
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="hidden h-10 gap-2 rounded-full border bg-card pr-3 pl-1 md:inline-flex"
+              <div className="dropdown dropdown-end hidden md:block">
+                <div
+                  tabIndex={0}
+                  role="button"
+                  className="btn gap-2 rounded-full border-base-300 bg-base-100 pr-3 pl-1 shadow-none hover:bg-base-200"
                   aria-label={`Account menu for ${name}`}
                 >
-                  <Avatar className="size-8">
-                    <AvatarFallback className="bg-brand text-xs font-semibold text-white">{initials(name)}</AvatarFallback>
-                  </Avatar>
-                  <span className="hidden max-w-36 truncate text-sm xl:inline">{name}</span>
-                  <ChevronDownIcon className="text-muted-foreground" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-72 rounded-xl p-1.5">
-                <DropdownMenuLabel className="flex items-center gap-3 font-normal">
-                  <Avatar className="size-10">
-                    <AvatarFallback className="bg-brand text-sm font-semibold text-white">{initials(name)}</AvatarFallback>
-                  </Avatar>
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">{name}</span>
-                    <span className="block text-xs text-muted-foreground">{who}</span>
-                  </span>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to="/account">
-                    <UserIcon /> My account
-                  </Link>
-                </DropdownMenuItem>
-                {items.slice(1).map((item) => (
-                  <DropdownMenuItem key={item.to} asChild>
-                    <Link to={item.to}>
-                      <item.icon /> {item.label}
-                      {item.count ? <CountBadge count={item.count} label={item.countLabel} className="ml-auto" /> : null}
+                  <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-content">{initials(name)}</span>
+                  <span className="hidden max-w-36 truncate text-sm font-medium xl:inline">{name}</span>
+                  <CaretUpDownIcon className="size-4 text-base-content/50" />
+                </div>
+                <ul tabIndex={0} className="dropdown-content menu z-50 mt-2 w-72 rounded-box border border-base-300 bg-base-100 p-2 shadow-lift">
+                  <li className="menu-title flex-row items-center gap-3 normal-case">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-content">{initials(name)}</span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold text-base-content">{name}</span>
+                      <span className="block text-xs font-normal">{who}</span>
+                    </span>
+                  </li>
+                  <li>
+                    <Link to="/account" onClick={blurActive}>
+                      <UserIcon className="size-4.5" /> My account
                     </Link>
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={handleSignOut} disabled={signingOut}>
-                  <LogOutIcon /> {signingOut ? 'Signing out…' : 'Sign out'}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-10 rounded-full md:hidden"
-              aria-label="Open menu"
-              onClick={() => setMenuOpen(true)}
-            >
-              <MenuIcon />
-            </Button>
-          </div>
-        </div>
-        <div className="px-4 pb-3 md:hidden">
-          <HeaderSearch />
-        </div>
-        <nav aria-label="Main" className="mx-auto hidden max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6 md:flex">
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-2 border-b-2 px-3 pt-1 pb-2.5 text-sm whitespace-nowrap transition-colors outline-none hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
-                  isActive ? 'border-brand font-semibold text-foreground' : 'border-transparent text-muted-foreground',
-                )
-              }
-            >
-              <item.icon className="size-4" aria-hidden="true" />
-              {item.label}
-              {item.count ? <CountBadge count={item.count} label={item.countLabel} /> : null}
-            </NavLink>
-          ))}
-        </nav>
-        {signOutError && (
-          <p className="mx-auto max-w-7xl px-4 pb-2 text-sm text-destructive sm:px-6" role="alert">
-            {signOutError}
-          </p>
-        )}
-      </header>
-
-      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="right" className="w-80 max-w-[85vw]">
-          <SheetHeader className="border-b">
-            <div className="flex items-center gap-3">
-              <Avatar className="size-11">
-                <AvatarFallback className="bg-brand font-semibold text-white">{initials(name)}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <SheetTitle className="truncate">{name}</SheetTitle>
-                <SheetDescription>{who}</SheetDescription>
+                  </li>
+                  <li>
+                    <button type="button" onClick={handleSignOut} disabled={signingOut}>
+                      <SignOutIcon className="size-4.5" /> {signingOut ? 'Signing out…' : 'Sign out'}
+                    </button>
+                  </li>
+                </ul>
               </div>
             </div>
-          </SheetHeader>
-          <nav aria-label="Menu" className="grid gap-1 px-3" onClick={(event) => (event.target as HTMLElement).closest('a') && setMenuOpen(false)}>
-            <Button asChild className="mb-2 h-11 justify-start rounded-xl">
-              <Link to="/sell">
-                <PlusIcon /> Sell an item
-              </Link>
-            </Button>
-            {[...items, { to: '/account', label: 'My account', icon: UserIcon } as NavItem].map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-3 rounded-xl px-3 py-3 text-sm outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                    isActive && 'bg-brand-soft font-semibold text-brand-ink',
-                  )
-                }
-              >
-                <item.icon className="size-4.5" aria-hidden="true" />
+          </div>
+          <div className="px-4 pb-3 md:hidden">
+            <HeaderSearch />
+          </div>
+          {signOutError && (
+            <p className="mx-auto max-w-7xl px-4 pb-2 text-sm text-error sm:px-6" role="alert">
+              {signOutError}
+            </p>
+          )}
+        </header>
+
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-10 sm:px-6 sm:pt-8 md:pb-12">
+          <div key={location.pathname} className="animate-in fade-in duration-300">
+            <Outlet />
+          </div>
+        </main>
+        <SiteFooter className="pb-20 md:pb-0" />
+        <BottomNav received={counts.received} />
+      </div>
+
+      <div className="drawer-side z-40">
+        <label htmlFor="cb-drawer" aria-label="Close menu" className="drawer-overlay" />
+        <aside onClick={(event) => (event.target as HTMLElement).closest('a') && setMenuOpen(false)} className="flex min-h-svh w-68 flex-col border-r border-base-300 bg-base-100">
+          <Link to="/dashboard" aria-label="CampusBid, go to your overview" className="flex h-16 shrink-0 items-center px-5">
+            <Wordmark />
+          </Link>
+          <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4">
+            <Link to="/sell" className="btn mb-3 w-full justify-start rounded-xl btn-primary">
+              <PlusIcon className="size-4.5" weight="bold" /> Sell an item
+            </Link>
+            <SideMenu title="Marketplace" items={market} />
+            <SideMenu title="Selling" items={selling} />
+            <SideMenu title="Buying" items={buying} />
+            {admin.length > 0 && <SideMenu title="Admin" items={admin} />}
+          </nav>
+          <div className="border-t border-base-300 p-3">
+            <NavLink
+              to="/account"
+              className={({ isActive }) =>
+                cn('flex items-center gap-3 rounded-xl p-2 hover:bg-base-200', isActive && 'bg-brand-soft text-brand-ink')
+              }
+            >
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-content">{initials(name)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{name}</span>
+                <span className="block truncate text-xs text-base-content/60">{who || 'My account'}</span>
+              </span>
+            </NavLink>
+            <button type="button" className="btn mt-1 w-full justify-start btn-ghost btn-sm font-medium text-base-content/70" onClick={handleSignOut} disabled={signingOut}>
+              <SignOutIcon className="size-4" /> {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  )
+}
+
+function SideMenu({ title, items }: { title: string; items: NavItem[] }) {
+  return (
+    <ul className="menu w-full gap-0.5 p-0 pt-2">
+      <li className="menu-title px-3 pt-2 text-xs font-semibold text-base-content/50">{title}</li>
+      {items.map((item) => (
+        <li key={item.to}>
+          <NavLink
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              cn('rounded-lg py-2.5 text-[15px] font-medium', isActive ? 'menu-active bg-brand-soft! font-semibold text-brand-ink!' : 'text-base-content/75')
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <item.icon className="size-5" weight={isActive ? 'fill' : 'regular'} aria-hidden="true" />
                 {item.label}
                 {item.count ? <CountBadge count={item.count} label={item.countLabel} className="ml-auto" /> : null}
-              </NavLink>
-            ))}
-            <Separator className="my-2" />
-            <Button variant="ghost" className="h-11 justify-start rounded-xl" onClick={handleSignOut} disabled={signingOut}>
-              <LogOutIcon /> {signingOut ? 'Signing out…' : 'Sign out'}
-            </Button>
-          </nav>
-        </SheetContent>
-      </Sheet>
-
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-10 sm:px-6 sm:pt-8 md:pb-12">
-        <div key={location.pathname} className="animate-in fade-in duration-300">
-          <Outlet />
-        </div>
-      </main>
-      <SiteFooter className="pb-20 md:pb-0" />
-      <BottomNav received={counts.received} />
-    </div>
+              </>
+            )}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
   )
 }
 
 function CountBadge({ count, label, className }: { count: number; label?: string; className?: string }) {
   return (
-    <span
-      className={cn(
-        'inline-grid h-5 min-w-5 place-items-center rounded-full bg-spark-ink px-1.5 text-[11px] leading-none font-bold text-white tabular-nums',
-        className,
-      )}
-    >
+    <span className={cn('badge badge-sm border-0 bg-spark-ink font-bold text-white tabular-nums', className)}>
       {count}
       {label && <span className="sr-only"> {label}</span>}
     </span>
   )
 }
 
-// Phone tab bar: the four places people go most, with Sell in the middle.
+// Phone tab bar (daisyUI dock): the places people go most, with Sell in the middle.
 function BottomNav({ received }: { received: number }) {
-  const tab = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      'relative flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-      isActive ? 'text-brand' : 'text-muted-foreground',
-    )
+  const tab = ({ isActive }: { isActive: boolean }) => cn('text-[11px] font-medium', isActive ? 'dock-active text-primary' : 'text-base-content/60')
   return (
-    <nav
-      aria-label="Quick links"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
-    >
-      <div className="mx-auto flex max-w-md items-end">
-        <NavLink to="/" end className={tab}>
-          <LayoutGridIcon className="size-5" aria-hidden="true" /> Browse
-        </NavLink>
-        <NavLink to="/my-listings" className={tab}>
-          <PackageIcon className="size-5" aria-hidden="true" /> Listings
-        </NavLink>
-        <NavLink to="/sell" className={({ isActive }) => cn(tab({ isActive }), 'text-foreground')}>
-          <span className="-mt-5 grid size-12 place-items-center rounded-full bg-brand text-white shadow-lift ring-4 ring-card">
-            <PlusIcon className="size-6" aria-hidden="true" />
-          </span>
-          Sell
-        </NavLink>
-        <NavLink to="/my-requests" className={tab}>
-          <SendIcon className="size-5" aria-hidden="true" /> Sent
-        </NavLink>
-        <NavLink to="/requests-received" className={tab}>
-          <span className="relative">
-            <InboxIcon className="size-5" aria-hidden="true" />
-            {received > 0 && (
-              <span className="absolute -top-1.5 -right-2.5 grid h-4 min-w-4 place-items-center rounded-full bg-spark-ink px-1 text-[10px] font-bold text-white">
-                {received}
-              </span>
-            )}
-          </span>
-          Received
-          {received > 0 && <span className="sr-only">, {received} waiting for your answer</span>}
-        </NavLink>
-      </div>
+    <nav aria-label="Quick links" className="dock dock-md z-30 border-t border-base-300 bg-base-100/95 backdrop-blur md:hidden">
+      <NavLink to="/dashboard" className={tab}>
+        <ChartPieSliceIcon className="size-5.5" aria-hidden="true" />
+        <span className="dock-label">Overview</span>
+      </NavLink>
+      <NavLink to="/" end className={tab}>
+        <StorefrontIcon className="size-5.5" aria-hidden="true" />
+        <span className="dock-label">Browse</span>
+      </NavLink>
+      <NavLink to="/sell" className="text-[11px] font-medium text-base-content">
+        <span className="-mt-6 grid size-12 place-items-center rounded-full bg-primary text-primary-content shadow-lift ring-4 ring-base-100">
+          <PlusIcon className="size-6" weight="bold" aria-hidden="true" />
+        </span>
+        <span className="dock-label">Sell</span>
+      </NavLink>
+      <NavLink to="/my-listings" className={tab}>
+        <PackageIcon className="size-5.5" aria-hidden="true" />
+        <span className="dock-label">Listings</span>
+      </NavLink>
+      <NavLink to="/requests-received" className={tab}>
+        <span className="indicator">
+          {received > 0 && <span className="indicator-item badge badge-xs border-0 bg-spark-ink px-1 font-bold text-white">{received}</span>}
+          <TrayIcon className="size-5.5" aria-hidden="true" />
+        </span>
+        <span className="dock-label">Received</span>
+        {received > 0 && <span className="sr-only">, {received} waiting for your answer</span>}
+      </NavLink>
     </nav>
   )
 }
@@ -355,29 +315,31 @@ function HeaderSearch() {
   }
 
   return (
-    <form onSubmit={submit} role="search" className="relative w-full">
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-      <Input
-        type="search"
-        aria-label="Search listings"
-        placeholder="Search calculators, books, kits…"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        className="h-10 rounded-full border-transparent bg-muted pl-10 shadow-none transition-colors focus-visible:border-ring focus-visible:bg-card"
-      />
+    <form onSubmit={submit} role="search" className="w-full">
+      <label className="input w-full rounded-full border-transparent bg-base-200 focus-within:border-primary/40 focus-within:bg-base-100">
+        <MagnifyingGlassIcon className="size-4.5 text-base-content/50" aria-hidden="true" />
+        <input
+          type="search"
+          aria-label="Search listings"
+          placeholder="Search calculators, books, kits…"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="grow"
+        />
+      </label>
     </form>
   )
 }
 
 export function SiteFooter({ className }: { className?: string }) {
   return (
-    <footer className={cn('border-t bg-card', className)}>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-6 text-sm text-muted-foreground sm:px-6">
+    <footer className={cn('border-t border-base-300 bg-base-100', className)}>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-6 text-sm text-base-content/65 sm:px-6">
         <p className="flex items-center gap-2">
           <img src="/brand/logo-mark.svg" alt="" aria-hidden="true" className="size-5" />
           <span>
-            <strong className="font-semibold text-foreground">CampusBid</strong>. A student project, not an
-            official university service.
+            <strong className="font-semibold text-base-content">CampusBid</strong>. A student project, not an official university
+            service.
           </span>
         </p>
         <p>Payment and handover happen in person, outside CampusBid. Inspect the item before you pay.</p>

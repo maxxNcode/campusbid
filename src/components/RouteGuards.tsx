@@ -35,7 +35,7 @@ export function RequireSignedIn() {
 export function RequireSignedOut() {
   const { session, loading } = useAuth()
   if (loading) return <LoadingNotice />
-  if (session) return <Navigate to="/" replace />
+  if (session) return <Navigate to="/dashboard" replace />
   return <Outlet />
 }
 

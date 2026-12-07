@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { GavelIcon, TimerIcon } from 'lucide-react'
+import { GavelIcon, TimerIcon } from '@phosphor-icons/react'
 import { Link, useNavigate } from 'react-router'
 import { acceptWinningBid, fetchBids, placeBid } from '../lib/bids'
 import { formatManilaDateTime } from '../lib/format'

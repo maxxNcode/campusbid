@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { ClockIcon, XCircleIcon } from 'lucide-react'
+import { ClockIcon, XCircleIcon } from '@phosphor-icons/react'
+
 import { useAuth } from '../lib/auth-context'
 import { signOut } from '../lib/accounts'
 import AuthShell from '../components/AuthShell'
