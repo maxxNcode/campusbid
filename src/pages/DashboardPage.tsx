@@ -138,7 +138,7 @@ export default function DashboardPage() {
       </section>
 
       {(auctions.length > 0 || liveBids.length > 0) && (
-        <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0 lg:grid-cols-2">
           <Panel title="Your auctions">
             {auctions.length === 0 ? (
               <Empty>
@@ -204,7 +204,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel
           title="Needs your answer"
           action={
@@ -269,7 +269,7 @@ export default function DashboardPage() {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 [&>*]:min-w-0 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel
           title="Your listings"
           action={
@@ -413,7 +413,7 @@ function Panel({ title, action, children }: { title: string; action?: ReactNode;
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-center gap-2 rounded-xl bg-base-200 px-4 py-6 text-sm text-base-content/65">
+    <p className="flex flex-none items-center gap-2 rounded-xl bg-base-200 px-4 py-6 text-sm text-base-content/65">
       <ArrowRightIcon className="size-4 shrink-0 text-primary" aria-hidden="true" />
       <span>{children}</span>
     </p>

@@ -147,6 +147,63 @@
   }
 }
 
+/* Form fields. daisyUI's default field edge (base-content at 20%) is close to
+   invisible on the cream page, so every input, select and textarea gets an
+   edge of at least 3:1 against white, the page and cream, a darker edge on
+   hover, a brand ring on focus and AA placeholder text. These rules sit in the
+   utilities layer above daisyUI's own sub-layers; per-field utilities such as
+   aria-invalid:border-error still win. */
+:root {
+  --field-border: #848b88; /* 3.5:1 on white, 3.3:1 on the page, 3.0:1 on cream */
+  --field-border-hover: #5f6966;
+  --field-placeholder: #6b7370; /* 4.9:1 on white */
+}
+@layer utilities {
+  .input,
+  .select,
+  .textarea {
+    --input-color: var(--field-border);
+    /* :root --border is the shadcn colour token, which breaks daisyUI's
+       "border: var(--border) solid" shorthand, so set the edge in full. */
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--input-color);
+    background-color: var(--color-base-100);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input:hover,
+  .select:hover,
+  .textarea:hover {
+    --input-color: var(--field-border-hover);
+  }
+  .input:focus,
+  .input:focus-within,
+  .select:focus,
+  .select:focus-within,
+  .textarea:focus,
+  .textarea:focus-within {
+    --input-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 28%, transparent);
+  }
+  .input::placeholder,
+  .input input::placeholder,
+  .textarea::placeholder {
+    color: var(--field-placeholder);
+    opacity: 1;
+  }
+  .input[aria-invalid="true"],
+  .select[aria-invalid="true"],
+  .textarea[aria-invalid="true"] {
+    --input-color: var(--color-error);
+  }
+  .input[aria-invalid="true"]:focus,
+  .select[aria-invalid="true"]:focus,
+  .textarea[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-error) 25%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

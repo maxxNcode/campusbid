@@ -122,7 +122,7 @@ export default function AdminApprovalsPage() {
   )
 
   return (
-    <section className="mx-auto max-w-5xl">
+    <section className="w-full">
       {dialog}
       <PageHeader title="Account approvals" icon={ShieldCheckIcon}>
         Approve an applicant only after confirming in person that they are a current UC Main Campus student and that

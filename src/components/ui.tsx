@@ -317,7 +317,7 @@ export function NativeSelect({ className, ...props }: React.ComponentProps<'sele
   return (
     <select
       className={cn(
-        'select w-full min-w-0 border-base-300 bg-base-100 text-sm focus:outline-primary/40 aria-invalid:border-error',
+        'select w-full min-w-0 text-sm',
         className,
       )}
       {...props}

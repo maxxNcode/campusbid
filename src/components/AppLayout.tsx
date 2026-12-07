@@ -316,7 +316,7 @@ function HeaderSearch() {
 
   return (
     <form onSubmit={submit} role="search" className="w-full">
-      <label className="input w-full rounded-full border-transparent bg-base-200 focus-within:border-primary/40 focus-within:bg-base-100">
+      <label className="input w-full rounded-full">
         <MagnifyingGlassIcon className="size-4.5 text-base-content/50" aria-hidden="true" />
         <input
           type="search"

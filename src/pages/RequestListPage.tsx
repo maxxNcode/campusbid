@@ -163,7 +163,7 @@ export default function RequestListPage({ role }: Props) {
   const completed = shownFor('completed').length
 
   return (
-    <section className="mx-auto max-w-5xl">
+    <section className="w-full">
       <PageHeader title={title} icon={role === 'seller' ? TrayIcon : PaperPlaneTiltIcon}>
         {intro}
       </PageHeader>
