@@ -65,3 +65,20 @@ export async function reviewAccount(profileId: string, decision: 'approved' | 'r
   })
   if (error) throw error
 }
+
+// Sends Supabase's password reset email. Supabase answers the same way whether
+// or not the address has an account, so the page cannot be used to find members.
+export async function requestPasswordReset(email: string) {
+  if (demoMode) throw new Error('Password reset is not available in the offline demo.')
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`,
+  })
+  if (error) throw error
+}
+
+// Called on /reset-password, after the recovery link has signed the user in.
+export async function setNewPassword(password: string) {
+  if (demoMode) throw new Error('Password reset is not available in the offline demo.')
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) throw error
+}

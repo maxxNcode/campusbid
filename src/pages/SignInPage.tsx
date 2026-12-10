@@ -60,6 +60,13 @@ export default function SignInPage() {
             />
           )}
         </Field>
+        {!demoMode && (
+          <p className="-mt-2 text-right text-sm">
+            <Link to="/forgot-password" className="font-medium text-primary underline-offset-4 hover:underline">
+              Forgot password?
+            </Link>
+          </p>
+        )}
         {errorMessage && <ErrorNotice>{errorMessage}</ErrorNotice>}
         <Button type="submit" size="lg" className="w-full" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}

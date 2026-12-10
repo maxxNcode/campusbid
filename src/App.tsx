@@ -16,6 +16,8 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const PendingApprovalPage = lazy(() => import('./pages/PendingApprovalPage'))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const RequestDetailPage = lazy(() => import('./pages/RequestDetailPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
 const RequestListPage = lazy(() => import('./pages/RequestListPage'))
 const SignInPage = lazy(() => import('./pages/SignInPage'))
 
@@ -30,7 +32,11 @@ export default function App() {
       <Route element={<RequireSignedOut />}>
         <Route path="/sign-in" element={<Page><SignInPage /></Page>} />
         <Route path="/register" element={<Page><RegisterPage /></Page>} />
+        <Route path="/forgot-password" element={<Page><ForgotPasswordPage /></Page>} />
       </Route>
+
+      {/* The recovery link signs the user in, so this page works either way. */}
+      <Route path="/reset-password" element={<Page><ResetPasswordPage /></Page>} />
 
       <Route element={<RequireSignedIn />}>
         <Route path="/pending" element={<Page><PendingApprovalPage /></Page>} />
