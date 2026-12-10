@@ -5,6 +5,7 @@ import { ClockIcon, XCircleIcon } from '@phosphor-icons/react'
 import { useAuth } from '../lib/auth-context'
 import { signOut } from '../lib/accounts'
 import AuthShell from '../components/AuthShell'
+import ReapplyForm from '../components/ReapplyForm'
 import { Alert, AlertDescription } from '../components/ui/alert'
 import { Badge } from '../components/ui/badge'
 import { Button } from '../components/ui/button'
@@ -14,6 +15,7 @@ export default function PendingApprovalPage() {
   const navigate = useNavigate()
   const [checking, setChecking] = useState(false)
   const [checkedAgain, setCheckedAgain] = useState(false)
+  const [reapplied, setReapplied] = useState(false)
 
   if (profile?.approval_status === 'approved') {
     return <Navigate to="/" replace />
@@ -70,6 +72,20 @@ export default function PendingApprovalPage() {
         <p className="mt-3 text-sm text-muted-foreground">
           Signed in as {profile.full_name}, {profile.program}, year {profile.year_level}.
         </p>
+      )}
+      {profile?.approval_status === 'rejected' && (
+        <ReapplyForm
+          profile={profile}
+          onDone={async () => {
+            await refreshProfile()
+            setReapplied(true)
+          }}
+        />
+      )}
+      {reapplied && pending && (
+        <Alert role="status" className="mt-4">
+          <AlertDescription>Sent. Your account is back in the queue for an admin to review.</AlertDescription>
+        </Alert>
       )}
       {checkedAgain && pending && (
         <Alert role="status" className="mt-4">
