@@ -58,7 +58,10 @@ export default function RejectReasonDialog({
                 required
                 maxLength={MAX_REASON}
                 value={reason}
-                onChange={(event) => setReason(event.target.value)}
+                onChange={(event) => {
+                  setReason(event.target.value)
+                  setError('')
+                }}
               />
             )}
           </Field>
