@@ -41,8 +41,9 @@ export default function PendingApprovalPage() {
       'Do not send a student ID photo or student number through this site.'
   } else if (profile?.approval_status === 'rejected') {
     heading = 'Your account was not approved'
-    explanation =
-      'An admin could not confirm your student status. Speak to a CampusBid admin if you think this is a mistake.'
+    explanation = profile.rejection_reason
+      ? 'An admin could not confirm your student status. Their reason is below.'
+      : 'An admin could not confirm your student status. Speak to a CampusBid admin if you think this is a mistake.'
   }
   const pending = profile?.approval_status === 'pending'
 
@@ -59,6 +60,12 @@ export default function PendingApprovalPage() {
       )}
       <h1 className="text-3xl font-extrabold tracking-tight">{heading}</h1>
       <p className="mt-2 text-sm">{explanation}</p>
+      {profile?.approval_status === 'rejected' && profile.rejection_reason && (
+        <figure className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-950">
+          <figcaption className="font-semibold">Reason from the admin</figcaption>
+          <blockquote className="mt-1 break-words whitespace-pre-line">{profile.rejection_reason}</blockquote>
+        </figure>
+      )}
       {profile && (
         <p className="mt-3 text-sm text-muted-foreground">
           Signed in as {profile.full_name}, {profile.program}, year {profile.year_level}.

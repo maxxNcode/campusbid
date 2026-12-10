@@ -179,6 +179,7 @@ export type Database = {
           id: string
           is_admin: boolean
           program: string
+          rejection_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           updated_at: string
@@ -192,6 +193,7 @@ export type Database = {
           id: string
           is_admin?: boolean
           program: string
+          rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           updated_at?: string
@@ -204,6 +206,7 @@ export type Database = {
           id?: string
           is_admin?: boolean
           program?: string
+          rejection_reason?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           updated_at?: string
@@ -464,9 +467,32 @@ export type Database = {
           year_level: number
         }[]
       }
+      reapply_account: {
+        Args: { new_full_name: string; new_program: string; new_year_level: number }
+        Returns: {
+          approval_status: Database["public"]["Enums"]["approval_status"]
+          created_at: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          program: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          year_level: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       review_account: {
         Args: {
           decision: Database["public"]["Enums"]["approval_status"]
+          reason?: string
           target_profile_id: string
         }
         Returns: {
@@ -476,6 +502,29 @@ export type Database = {
           id: string
           is_admin: boolean
           program: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          updated_at: string
+          year_level: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_my_profile: {
+        Args: { new_program: string; new_year_level: number }
+        Returns: {
+          approval_status: Database["public"]["Enums"]["approval_status"]
+          created_at: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          program: string
+          rejection_reason: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           updated_at: string
@@ -708,7 +757,8 @@ export const Constants = {
 type PublicSchema = Database['public']
 
 
-export type Profile = PublicSchema['Tables']['profiles']['Row']
+// rejection_reason is optional here so older demo data without it still fits.
+export type Profile = Omit<PublicSchema['Tables']['profiles']['Row'], 'rejection_reason'> & { rejection_reason?: string | null }
 export type Category = PublicSchema['Tables']['categories']['Row']
 export type Listing = PublicSchema['Tables']['listings']['Row']
 export type MeetupPlace = PublicSchema['Tables']['meetup_places']['Row']

@@ -10,6 +10,7 @@ import { initials } from '../lib/initials'
 import { Avatar, AvatarFallback } from '../components/ui/avatar'
 import { Button } from '../components/ui/button'
 import { useConfirm } from '../components/use-confirm'
+import RejectReasonDialog from '../components/RejectReasonDialog'
 
 type Decision = 'approved' | 'rejected'
 
@@ -21,6 +22,12 @@ export default function AdminApprovalsPage() {
   const [actionError, setActionError] = useState('')
   const [busyAccountId, setBusyAccountId] = useState<string | null>(null)
   const [confirm, dialog] = useConfirm()
+  const [rejecting, setRejecting] = useState<{ account: PendingAccount; resolve: (reason: string | null) => void } | null>(null)
+
+  // Opens the reason dialog and waits for the admin's reason (null if they go back).
+  function askReason(account: PendingAccount) {
+    return new Promise<string | null>((resolve) => setRejecting({ account, resolve }))
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -41,7 +48,13 @@ export default function AdminApprovalsPage() {
 
   async function handleDecision(account: PendingAccount, decision: Decision) {
     const approve = decision === 'approved'
-    const ok = await confirm({
+    let reason: string | undefined
+    if (!approve) {
+      const given = await askReason(account)
+      if (!given) return
+      reason = given
+    }
+    const ok = !approve || await confirm({
       title: approve ? `Approve ${account.full_name}?` : `Reject ${account.full_name}?`,
       body: (
         <p>
@@ -62,7 +75,7 @@ export default function AdminApprovalsPage() {
     let saved = ''
     let failed = ''
     try {
-      await reviewAccount(account.id, decision)
+      await reviewAccount(account.id, decision, reason)
       saved = `${account.full_name} was ${decision === 'approved' ? 'approved' : 'rejected'}.`
     } catch (error) {
       failed =
@@ -124,6 +137,16 @@ export default function AdminApprovalsPage() {
   return (
     <section className="w-full">
       {dialog}
+      {rejecting && (
+        <RejectReasonDialog
+          name={rejecting.account.full_name}
+          details={`${rejecting.account.email}, ${rejecting.account.program}, year ${rejecting.account.year_level}.`}
+          onClose={(reason) => {
+            rejecting.resolve(reason)
+            setRejecting(null)
+          }}
+        />
+      )}
       <PageHeader title="Account approvals" icon={ShieldCheckIcon}>
         Approve an applicant only after confirming in person that they are a current UC Main Campus student and that
         the name and program below match. Do not collect or keep student ID photos or student numbers. Your name and
