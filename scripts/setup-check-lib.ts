@@ -28,6 +28,8 @@ export const EXPECTED_FUNCTIONS: Record<string, Record<string, unknown>> = {
   complete_purchase_request: { target_request_id: -1 },
   place_bid: { target_listing_id: -1, bid_amount: 1 },
   accept_winning_bid: { target_listing_id: -1, place: 'setup-check', meetup_time: '2000-01-01T00:00:00Z' },
+  reapply_account: { new_full_name: 'setup-check', new_program: 'setup-check', new_year_level: 1 },
+  update_my_profile: { new_program: 'setup-check', new_year_level: 1 },
 }
 
 export const PHOTO_BUCKET = 'listing-photos'

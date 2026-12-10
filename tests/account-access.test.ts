@@ -173,13 +173,13 @@ describe.skipIf(!supabaseConfigured)('account approval and access', () => {
       expect((await readProfile(applicant.userId)).is_admin).toBe(false)
     })
 
-    it('still lets the applicant correct their own name', async () => {
+    it('refuses a direct profile update, even of the name (edits go through functions)', async () => {
       const { error } = await applicant.client
         .from('profiles')
         .update({ full_name: 'Test Applicant Renamed' })
         .eq('id', applicant.userId)
-      expect(error).toBeNull()
-      expect((await readProfile(applicant.userId)).full_name).toBe('Test Applicant Renamed')
+      expect(error).not.toBeNull()
+      expect((await readProfile(applicant.userId)).full_name).toBe('Test Applicant')
     })
 
     it('does not let an approved member change another member profile', async () => {
@@ -241,6 +241,7 @@ describe.skipIf(!supabaseConfigured)('account approval and access', () => {
       const { error } = await adminUser.client.rpc('review_account', {
         target_profile_id: applicant.userId,
         decision: 'rejected',
+        reason: 'Second review attempt',
       })
       expect(error?.message).toMatch(/already been reviewed/)
       expect((await readProfile(applicant.userId)).approval_status).toBe('approved')

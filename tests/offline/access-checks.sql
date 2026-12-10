@@ -45,16 +45,13 @@ update public.profiles set approval_status='approved' where id='00000000-0000-00
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000d',false);
 update public.profiles set is_admin=true where id='00000000-0000-0000-0000-00000000000d';
 
--- CHECK pending user can edit own name
+-- CHECK pending user cannot edit own profile with a direct update [error]
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000d',false);
 update public.profiles set full_name='Pending Renamed' where id='00000000-0000-0000-0000-00000000000d';
-select full_name = 'Pending Renamed' as pass from public.profiles where id='00000000-0000-0000-0000-00000000000d';
 
--- CHECK buyer cannot rename another user (0 rows updated)
+-- CHECK buyer cannot rename another user [error]
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
 update public.profiles set full_name='Hacked' where id='00000000-0000-0000-0000-00000000000c';
-reset role;
-select full_name = 'Seller' as pass from public.profiles where id='00000000-0000-0000-0000-00000000000c';
 
 -- CHECK pending user cannot call review_account on self [error]
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000d',false);
@@ -97,6 +94,7 @@ insert into public.listings (seller_id, category_id, program, title, description
 -- CHECK trigger alone blocks self-approval even if a column grant is added by mistake [error]
 reset role;
 grant update (approval_status) on public.profiles to authenticated;
+create policy "mistake" on public.profiles for update to authenticated using (true);
 insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-00000000000e','p2@example.test','{"full_name":"Pending Two","program":"BS Civil Engineering","year_level":2}');
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000e',false);
 update public.profiles set approval_status='approved' where id='00000000-0000-0000-0000-00000000000e';
@@ -947,3 +945,89 @@ select listing_id, buyer_id, meetup_place, meetup_at, price_seen from public.pur
 reset role;
 select array_agg(status::text order by id) = array['declined','pending'] as pass
   from public.purchase_requests where listing_id = (select id from public.listings where title = 'Review fix one');
+
+-- Rejection reasons, reapplying and profile edits (2026-12-10).
+
+-- CHECK setup a fresh applicant to reject
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f1','reject@example.test','{"full_name":"Wrong Name","program":"BS Civil Engineering","year_level":2}');
+select approval_status = 'pending' as pass from public.profiles where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- CHECK admin cannot reject without a reason [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+select public.review_account('00000000-0000-0000-0000-0000000000f1','rejected');
+
+-- CHECK admin cannot reject with a blank reason [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+select public.review_account('00000000-0000-0000-0000-0000000000f1','rejected','  ');
+
+-- CHECK admin rejects with a reason and it is stored
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+select public.review_account('00000000-0000-0000-0000-0000000000f1','rejected','  Name does not match your student ID  ');
+reset role;
+select (approval_status = 'rejected' and rejection_reason = 'Name does not match your student ID') as pass from public.profiles where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- CHECK the rejected applicant reads their own reason
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1',false);
+select rejection_reason = 'Name does not match your student ID' as pass from public.profiles where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- CHECK another approved member cannot read the reason
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+select count(*) = 0 as pass from public.profiles where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- CHECK the rejected applicant cannot clear the reason directly [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1',false);
+update public.profiles set rejection_reason = null where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- CHECK the rejected applicant cannot reapply with a one-letter name [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1',false);
+select public.reapply_account('X','BS Civil Engineering',2::smallint);
+
+-- CHECK the rejected applicant reapplies and is pending again with the review cleared
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1',false);
+select public.reapply_account(' Right Name ','BS Accountancy',3::smallint);
+reset role;
+select (approval_status = 'pending' and full_name = 'Right Name' and program = 'BS Accountancy' and year_level = 3
+        and reviewed_by is null and reviewed_at is null and rejection_reason is null and not is_admin) as pass
+from public.profiles where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- CHECK the admin sees the reapplied account in the pending list
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+select count(*) = 1 as pass from public.pending_accounts() where id = '00000000-0000-0000-0000-0000000000f1';
+
+-- CHECK a pending applicant cannot reapply [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1',false);
+select public.reapply_account('Right Name','BS Accountancy',3::smallint);
+
+-- CHECK an approved member cannot reapply [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+select public.reapply_account('Buyer','BS Accountancy',3::smallint);
+
+-- CHECK an anonymous visitor cannot reapply [error]
+reset role; set role anon;
+select public.reapply_account('Anyone','BS Accountancy',3::smallint);
+
+-- CHECK a pending applicant cannot use update_my_profile [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000f1',false);
+select public.update_my_profile('BS Information Technology',1::smallint);
+
+-- CHECK an approved member changes program and year; name, status and admin flag stay
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+select public.update_my_profile(' BS Accountancy ',2::smallint);
+reset role;
+select (program = 'BS Accountancy' and year_level = 2 and full_name = 'Buyer' and approval_status = 'approved' and not is_admin) as pass
+from public.profiles where id = '00000000-0000-0000-0000-00000000000b';
+
+-- CHECK update_my_profile refuses year 9 [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+select public.update_my_profile('BS Accountancy',9::smallint);
+
+-- CHECK an approved member cannot change program with a direct update [error]
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000b',false);
+update public.profiles set program = 'BS Criminology' where id = '00000000-0000-0000-0000-00000000000b';
+
+-- CHECK approving stores no reason, even if one is sent
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',false);
+select public.review_account('00000000-0000-0000-0000-0000000000f1','approved','ignored');
+reset role;
+select (approval_status = 'approved' and rejection_reason is null) as pass from public.profiles where id = '00000000-0000-0000-0000-0000000000f1';
