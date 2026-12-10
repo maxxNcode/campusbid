@@ -16,7 +16,7 @@ Needs Node.js 20.19 or newer (22.12+ also works; the project was built on Node 2
 git clone https://github.com/maxxNcode/campusbid.git
 cd campusbid
 npm install
-npm run test:offline   # 170 access-rule checks on an in-memory database; no Supabase, no .env
+npm run test:offline   # 170 access-rule checks on an in-memory database plus the demo store tests; no Supabase, no .env
 npm run dev            # then open http://localhost:5173
 ```
 
@@ -40,7 +40,7 @@ npm run demo           # then open http://localhost:5173
 Demo mode is a backup for when there is no internet or database. It is **not** evidence: never use demo mode screenshots for Checkpoint 2 or the final report. What the demo store does not mirror:
 
 - Sign-in is not real: any password works for an account in the store, and the store keeps no passwords.
-- The access rules and the request rules are rewritten in TypeScript (`src/lib/demo/store.ts`) from the migrations. Only the offline SQL checks and the Supabase tests check the real rules; the demo store has its own unit tests.
+- The access rules, the request rules and the bidding rules are rewritten in TypeScript (`src/lib/demo/store.ts`) from the migrations. Only the offline SQL checks and the Supabase tests check the real rules; the demo store has its own unit tests (`tests/demo-store.test.ts`, `tests/demo-bids.test.ts`, run by `npm run test:offline`).
 - No locking: two tabs that act at the same moment are not serialised like `FOR UPDATE` in Postgres. A tab reads the other tab's changes on its next action or reload.
 - Photos are scaled to at most 800 px and kept as data URLs in localStorage (about 5 MB in total per browser), not in the private bucket with signed links.
 - No email confirmation, no Supabase Storage limits, no database triggers beyond what the store sets itself (status, times, reviewer).

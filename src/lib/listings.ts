@@ -125,7 +125,7 @@ export async function updateListing(
   send: BidSettingsToSend = { locked: false, sendEndTime: true },
 ): Promise<Listing> {
   const { data, error } = demoMode
-    ? { data: demo.updateListing(id, { ...draftToColumns(draft), photo_path: photoPath }), error: null }
+    ? { data: demo.updateListing(id, { ...draftToColumns(draft, send), photo_path: photoPath }), error: null }
     : await supabase
         .from('listings')
         .update({ ...draftToColumns(draft, send), photo_path: photoPath })

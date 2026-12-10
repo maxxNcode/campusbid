@@ -195,6 +195,12 @@ export const demo = {
   completePurchaseRequest: (id: number) => change((data) => store.demoCompleteRequest(data, me(), id)),
   fetchRequestsReceived: () => store.demoRequestsReceived(load(), me()),
   fetchMyRequests: () => store.demoMyRequests(load(), me()),
+
+  fetchBids: (listingId: number) => store.demoBids(load(), me(), listingId),
+  fetchMyBids: () => store.demoMyBids(load(), me()),
+  placeBid: (listingId: number, amount: number) => change((data) => store.demoPlaceBid(data, me(), listingId, amount)),
+  acceptWinningBid: (listingId: number, place: string, meetupIso: string) =>
+    change((data) => store.demoAcceptWinningBid(data, me(), listingId, place, meetupIso)),
 }
 
 // Uploaded photos are kept as data URLs. They are scaled down to at most

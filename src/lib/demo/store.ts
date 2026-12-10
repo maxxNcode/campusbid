@@ -11,6 +11,7 @@ import { keywordWords, PAGE_SIZE, type ListingFilters, type ListingPage } from '
 import { MAX_NOTE_LENGTH, MEETUP_FIRST_HOUR, MEETUP_LAST_HOUR, MEETUP_WINDOW_DAYS } from '../request-rules.ts'
 import type {
   ApprovalStatus,
+  Bid,
   Category,
   Listing,
   MeetupPlace,
@@ -19,7 +20,7 @@ import type {
   PurchaseRequest,
 } from '../../types/database.ts'
 
-export const DEMO_DATA_VERSION = 2
+export const DEMO_DATA_VERSION = 3
 
 export type DemoData = {
   version: number
@@ -29,6 +30,7 @@ export type DemoData = {
   places: MeetupPlace[]
   listings: Listing[]
   requests: PurchaseRequest[]
+  bids: Bid[]
   photos: Record<string, string> // uploaded photo path -> data URL
   nextId: number
 }
@@ -49,8 +51,8 @@ export type ListingColumns = Pick<
 > &
   Partial<Pick<Listing, 'sale_mode' | 'starting_bid' | 'min_increment' | 'bid_ends_at'>>
 
-// The offline demo sells at fixed prices only; bidding needs the live database.
-export const FIXED_SALE = {
+// A new listing's bid columns before the form's choices are applied.
+const FIXED_SALE = {
   sale_mode: 'fixed',
   starting_bid: null,
   min_increment: 10,
@@ -88,6 +90,7 @@ export function seedDemoData(now: Date = new Date()): DemoData {
     places: [],
     listings: [],
     requests: [],
+    bids: [],
     photos: {},
     nextId: 0,
   }
@@ -142,6 +145,29 @@ export function seedDemoData(now: Date = new Date()): DemoData {
       ...FIXED_SALE,
     }
     data.listings.push(listing)
+    // Bid listings as in scripts/seed.ts: the end time is counted from now,
+    // the bids are placed lowest first, and the listing keeps the summary.
+    if (item.auction) {
+      listing.sale_mode = 'bid'
+      listing.starting_bid = listing.price
+      listing.min_increment = Number(item.auction.minIncrement)
+      listing.bid_ends_at = new Date(now.getTime() + item.auction.endsInHours * 60 * 60 * 1000).toISOString()
+      for (const bid of item.auction.bids) {
+        data.bids.push({
+          id: nextId(data),
+          listing_id: listing.id,
+          bidder_id: ids.get(bid.by)!,
+          amount: Number(bid.amount),
+          created_at: at(bid.hoursAgo * 60 * 60 * 1000),
+        })
+      }
+      const top = item.auction.bids[item.auction.bids.length - 1]
+      if (top) {
+        listing.current_bid = Number(top.amount)
+        listing.bid_count = item.auction.bids.length
+        listing.high_bidder_id = ids.get(top.by)!
+      }
+    }
     if (item.status === 'sold') {
       const handover = at(DAY)
       data.requests.push({
@@ -329,14 +355,19 @@ export function demoCreateListing(
   if (!isApproved(data, me)) throw new DemoError('new row violates row-level security policy for table "listings"', '42501')
   if (!columns.photo_path) throw new DemoError('A listing needs a photo.', '23502')
   const listing: Listing = {
-    ...columns,
     ...FIXED_SALE,
-    id: nextId(data),
+    ...columns,
+    current_bid: null,
+    bid_count: 0,
+    high_bidder_id: null,
+    id: 0,
     seller_id: me!,
     status: 'active',
     created_at: now.toISOString(),
     updated_at: now.toISOString(),
   }
+  checkBidSettings(data, null, listing, now)
+  listing.id = nextId(data)
   data.listings.push(listing)
   return { ...listing }
 }
@@ -352,7 +383,11 @@ export function demoUpdateListing(
 ): Listing | null {
   const listing = data.listings.find((candidate) => candidate.id === id)
   if (!listing || !isApproved(data, me) || listing.seller_id !== me || listing.status !== 'active') return null
-  Object.assign(listing, columns, FIXED_SALE, { updated_at: now.toISOString() })
+  // Members cannot set the bid summary columns (they are not granted).
+  const { current_bid: _bid, bid_count: _count, high_bidder_id: _bidder, ...allowed } = columns as Partial<Listing>
+  const next: Listing = { ...listing, ...allowed, updated_at: now.toISOString() }
+  checkBidSettings(data, listing, next, now)
+  Object.assign(listing, next)
   return { ...listing }
 }
 
@@ -425,6 +460,23 @@ function manilaMinutes(iso: string): { minutes: number; seconds: number } {
   return { minutes: local.getUTCHours() * 60 + local.getUTCMinutes(), seconds: local.getUTCSeconds() }
 }
 
+// The meetup place and time rules shared by send_purchase_request() and accept_winning_bid().
+function checkMeetup(data: DemoData, place: string, meetupIso: string, now: Date) {
+  const cleanPlace = (place ?? '').trim()
+  if (!data.places.some((candidate) => candidate.name === cleanPlace && candidate.is_active)) {
+    throw new DemoError('Choose one of the listed meetup places.')
+  }
+  const when = new Date(meetupIso).getTime()
+  if (Number.isNaN(when) || when <= now.getTime()) throw new DemoError('The meetup time must be in the future.')
+  if (when > now.getTime() + MEETUP_WINDOW_DAYS * DAY) throw new DemoError('Choose a meetup within the next 30 days.')
+  const local = manilaMinutes(meetupIso)
+  const tooLate = local.minutes > MEETUP_LAST_HOUR * 60 || (local.minutes === MEETUP_LAST_HOUR * 60 && local.seconds > 0)
+  if (local.minutes < MEETUP_FIRST_HOUR * 60 || tooLate) {
+    throw new DemoError('Choose a meetup time between 7:00 AM and 8:00 PM (Manila time).')
+  }
+  return { cleanPlace, when }
+}
+
 export function demoSendRequest(
   data: DemoData,
   me: string | null,
@@ -439,6 +491,7 @@ export function demoSendRequest(
   if (!listing) throw new DemoError('This listing was not found.', 'P0002')
   if (listing.seller_id === me) throw new DemoError('You cannot request your own item.')
   if (listing.status !== 'active') throw new DemoError('This item is no longer available for requests.')
+  if (listing.sale_mode === 'bid') throw new DemoError('This item is sold by bidding. Place a bid instead.')
   const open = data.requests.some(
     (request) =>
       request.listing_id === listing.id &&
@@ -448,18 +501,7 @@ export function demoSendRequest(
   if (open) throw new DemoError('You already have an open request for this item. You can send a new one only after it is declined or cancelled.')
   const cleanNote = (note ?? '').trim() || null
   if (cleanNote && cleanNote.length > MAX_NOTE_LENGTH) throw new DemoError('Keep the note under 500 characters.')
-  const cleanPlace = place.trim()
-  if (!data.places.some((candidate) => candidate.name === cleanPlace && candidate.is_active)) {
-    throw new DemoError('Choose one of the listed meetup places.')
-  }
-  const when = new Date(meetupIso).getTime()
-  if (Number.isNaN(when) || when <= now.getTime()) throw new DemoError('The meetup time must be in the future.')
-  if (when > now.getTime() + MEETUP_WINDOW_DAYS * DAY) throw new DemoError('Choose a meetup within the next 30 days.')
-  const local = manilaMinutes(meetupIso)
-  const tooLate = local.minutes > MEETUP_LAST_HOUR * 60 || (local.minutes === MEETUP_LAST_HOUR * 60 && local.seconds > 0)
-  if (local.minutes < MEETUP_FIRST_HOUR * 60 || tooLate) {
-    throw new DemoError('Choose a meetup time between 7:00 AM and 8:00 PM (Manila time).')
-  }
+  const { cleanPlace, when } = checkMeetup(data, place, meetupIso, now)
   const request: PurchaseRequest = {
     id: nextId(data),
     listing_id: listing.id,
@@ -581,6 +623,152 @@ export function demoCompleteRequest(data: DemoData, me: string | null, id: numbe
   request.completed_at = now.toISOString()
   request.updated_at = now.toISOString()
   listing.status = 'sold'
+  listing.updated_at = now.toISOString()
+  return { ...request }
+}
+
+// ---- bidding (copies supabase/migrations/20261207060000_add_bidding.sql) ----
+
+// check_listing_bid_settings(), as members meet it on create and edit.
+function checkBidSettings(data: DemoData, old: Listing | null, next: Listing, now: Date) {
+  if (next.sale_mode === 'bid') {
+    if (next.starting_bid === null || next.starting_bid === undefined || !next.bid_ends_at) {
+      throw new DemoError('A bidding listing needs a starting bid and an end time.')
+    }
+    next.price = next.starting_bid
+  }
+  if (
+    old &&
+    old.bid_count > 0 &&
+    (next.sale_mode !== old.sale_mode ||
+      next.starting_bid !== old.starting_bid ||
+      next.min_increment !== old.min_increment ||
+      next.bid_ends_at !== old.bid_ends_at)
+  ) {
+    throw new DemoError('This listing already has bids, so its bidding settings cannot change.')
+  }
+  if (
+    next.sale_mode === 'bid' &&
+    (!old || old.sale_mode !== 'bid' || new Date(next.bid_ends_at!).getTime() !== new Date(old.bid_ends_at ?? 0).getTime())
+  ) {
+    const ends = new Date(next.bid_ends_at!).getTime()
+    if (Number.isNaN(ends) || ends <= now.getTime() + 10 * 60 * 1000) {
+      throw new DemoError('Bidding must end at least 10 minutes from now.')
+    }
+    if (ends > now.getTime() + 30 * DAY) throw new DemoError('Bidding can run for at most 30 days.')
+  }
+  if (
+    old &&
+    next.sale_mode === 'bid' &&
+    old.sale_mode === 'fixed' &&
+    data.requests.some(
+      (request) => request.listing_id === old.id && (request.status === 'pending' || request.status === 'accepted'),
+    )
+  ) {
+    throw new DemoError('This listing has open requests. Answer them before switching to bidding.')
+  }
+}
+
+const peso = (amount: number) =>
+  amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+// Bids policy: approved members see the bids on listings they can see.
+// Highest first, then oldest first.
+export function demoBids(data: DemoData, me: string | null, listingId: number): Bid[] {
+  const listing = data.listings.find((candidate) => candidate.id === listingId)
+  if (!listing || !canSeeListing(data, me, listing)) return []
+  return data.bids
+    .filter((bid) => bid.listing_id === listingId)
+    .sort((a, b) => b.amount - a.amount || a.created_at.localeCompare(b.created_at))
+    .map((bid) => ({ ...bid }))
+}
+
+// What fetchMyBids returns: each listing you bid on, your top bid, and
+// whether you are leading. Newest bid first.
+export function demoMyBids(data: DemoData, me: string | null) {
+  const mine = data.bids
+    .filter((bid) => isApproved(data, me) && bid.bidder_id === me)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
+  const top = new Map<number, number>()
+  for (const bid of mine) top.set(bid.listing_id, Math.max(top.get(bid.listing_id) ?? 0, bid.amount))
+  return [...top.keys()].flatMap((id) => {
+    const listing = demoListing(data, me, id)
+    return listing ? [{ listing, myTopBid: top.get(id)!, leading: listing.high_bidder_id === me }] : []
+  })
+}
+
+export function demoPlaceBid(data: DemoData, me: string | null, listingId: number, amount: number, now: Date = new Date()): Bid {
+  if (!isApproved(data, me)) throw new DemoError('Only approved members can bid.', '42501')
+  const listing = data.listings.find((candidate) => candidate.id === listingId)
+  if (!listing) throw new DemoError('This listing was not found.', 'P0002')
+  if (listing.seller_id === me) throw new DemoError('You cannot bid on your own item.')
+  if (listing.sale_mode !== 'bid') throw new DemoError('This item is sold at a fixed price. Send a request instead.')
+  if (listing.status !== 'active') throw new DemoError('This item is no longer open for bids.')
+  if (now.getTime() >= new Date(listing.bid_ends_at!).getTime()) throw new DemoError('Bidding on this item has ended.')
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-6) {
+    throw new DemoError('Enter an amount in pesos with at most two decimals.')
+  }
+  if (amount > 99999999.99) throw new DemoError('That amount is too large.')
+  if (listing.high_bidder_id === me) throw new DemoError('You already have the highest bid.')
+  const minimum = listing.bid_count === 0 ? listing.starting_bid! : listing.current_bid! + listing.min_increment
+  if (amount < minimum - 1e-9) throw new DemoError(`Your bid must be at least ₱${peso(minimum)}.`)
+  const bid: Bid = {
+    id: nextId(data),
+    listing_id: listing.id,
+    bidder_id: me!,
+    amount: Math.round(amount * 100) / 100,
+    created_at: now.toISOString(),
+  }
+  data.bids.push(bid)
+  listing.current_bid = bid.amount
+  listing.bid_count += 1
+  listing.high_bidder_id = me
+  return { ...bid }
+}
+
+export function demoAcceptWinningBid(
+  data: DemoData,
+  me: string | null,
+  listingId: number,
+  place: string,
+  meetupIso: string,
+  now: Date = new Date(),
+): PurchaseRequest {
+  if (!isApproved(data, me)) throw new DemoError('Only approved members can accept bids.', '42501')
+  const listing = data.listings.find((candidate) => candidate.id === listingId)
+  if (!listing || listing.seller_id !== me) throw new DemoError('Listing not found, or it is not yours.', '42501')
+  if (listing.sale_mode !== 'bid') throw new DemoError('This listing is not a bidding listing.')
+  if (listing.status !== 'active') throw new DemoError(`This listing is no longer active. It is now ${listing.status}.`)
+  if (now.getTime() < new Date(listing.bid_ends_at!).getTime()) {
+    throw new DemoError('Bidding is still open. You can accept the winning bid after it ends.')
+  }
+  if (listing.bid_count === 0 || !listing.high_bidder_id) {
+    throw new DemoError('Nobody bid on this item. Relist it with a new end time or switch it to a fixed price.')
+  }
+  const { cleanPlace, when } = checkMeetup(data, place, meetupIso, now)
+  for (const other of data.requests) {
+    if (other.listing_id === listing.id && other.status === 'pending') {
+      close(other, 'declined', 'The item is no longer available: the seller accepted the winning bid.', now)
+    }
+  }
+  const request: PurchaseRequest = {
+    id: nextId(data),
+    listing_id: listing.id,
+    buyer_id: listing.high_bidder_id,
+    note: 'Winning bid',
+    status: 'accepted',
+    meetup_place: cleanPlace,
+    meetup_at: new Date(when).toISOString(),
+    price_seen: listing.current_bid!,
+    accepted_at: now.toISOString(),
+    completed_at: null,
+    closed_at: null,
+    closed_reason: null,
+    created_at: now.toISOString(),
+    updated_at: now.toISOString(),
+  }
+  data.requests.push(request)
+  listing.status = 'reserved'
   listing.updated_at = now.toISOString()
   return { ...request }
 }

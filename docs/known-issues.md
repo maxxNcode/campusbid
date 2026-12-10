@@ -36,5 +36,6 @@ Open items first, then closed ones. Owners marked "proposed" are not confirmed b
 | 2026-12-02 | `src/types/database.ts` was written by hand | Regenerated from the live schema |
 | 2026-12-07 | A buyer got one request per item for good, even after a decline or cancel | Decided: a buyer may send a new request after a decline or cancel, with one open (pending or accepted) request per item at a time. Migration `20261207050000`; tests check 4 and 4b, offline checks |
 | 2026-12-07 | No backup recording of the demo existed | A video of the 1440 px live run was recorded (kept outside the repository) |
+| 2026-12-10 | The offline demo (`npm run demo`) had no bidding, so it was not a full backup if the internet failed | The demo store now copies `place_bid` and `accept_winning_bid` (same rules and messages), seeds the same bid listings as `reset:demo` (the T-square has already ended, for the accept step) and supports relist or switch to fixed price. `tests/demo-bids.test.ts` mirrors `tests/bids.test.ts` and runs in `npm run test:offline` |
 | 2026-12-07 | The app ran only on `npm run dev` | Deployed to Vercel: https://campusbid-liart.vercel.app |
 | 2026-12-07 | Seeded sold items had their request, accept and handover times out of order | The seed dates them in order (af86eeb) |

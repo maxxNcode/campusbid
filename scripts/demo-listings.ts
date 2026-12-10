@@ -17,7 +17,7 @@ export type DemoListing = {
   includedParts: string | null
   knownDefects: string
   status: 'active' | 'sold' | 'withdrawn'
-  // Sold by bidding (live database only; the offline demo sells at fixed prices).
+  // Sold by bidding (reset:demo and the offline demo both seed these).
   // The end time is counted from the moment the seed runs, and each bid is
   // placed that many hours before it, lowest first.
   auction?: {

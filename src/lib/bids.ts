@@ -1,10 +1,10 @@
 import { supabase } from './supabase'
-import { demoMode } from './demo'
+import { demo, demoMode } from './demo'
 import type { Bid, Listing, PurchaseRequest } from '../types/database'
 
 // Bids on one listing, highest first.
 export async function fetchBids(listingId: number): Promise<Bid[]> {
-  if (demoMode) return []
+  if (demoMode) return demo.fetchBids(listingId)
   const { data, error } = await supabase
     .from('bids')
     .select('*')
@@ -16,12 +16,14 @@ export async function fetchBids(listingId: number): Promise<Bid[]> {
 }
 
 export async function placeBid(listingId: number, amount: number): Promise<Bid> {
+  if (demoMode) return demo.placeBid(listingId, amount)
   const { data, error } = await supabase.rpc('place_bid', { target_listing_id: listingId, bid_amount: amount })
   if (error) throw error
   return data
 }
 
 export async function acceptWinningBid(listingId: number, place: string, meetupIso: string): Promise<PurchaseRequest> {
+  if (demoMode) return demo.acceptWinningBid(listingId, place, meetupIso)
   const { data, error } = await supabase.rpc('accept_winning_bid', {
     target_listing_id: listingId,
     place,
@@ -36,7 +38,7 @@ export type MyBid = { listing: Listing; myTopBid: number; leading: boolean }
 // Listings the member has bid on, with their own highest bid and whether
 // they are leading. Newest bid first.
 export async function fetchMyBids(userId: string): Promise<MyBid[]> {
-  if (demoMode) return []
+  if (demoMode) return demo.fetchMyBids()
   const { data, error } = await supabase
     .from('bids')
     .select('*')
