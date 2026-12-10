@@ -1,19 +1,22 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { CaretRightIcon, InfoIcon, PackageIcon, PaperPlaneTiltIcon, PlusIcon, SealCheckIcon, ShieldCheckIcon, SignOutIcon, TrayIcon, UserIcon } from '@phosphor-icons/react'
+import { CaretRightIcon, InfoIcon, PencilSimpleIcon, PackageIcon, PaperPlaneTiltIcon, PlusIcon, SealCheckIcon, ShieldCheckIcon, SignOutIcon, TrayIcon, UserIcon } from '@phosphor-icons/react'
 
 import { useAuth } from '../lib/auth-context'
 import { signOut } from '../lib/accounts'
 import { formatManilaDateTime } from '../lib/format'
-import { ErrorNotice } from '../components/ui'
+import { ErrorNotice, SuccessNotice } from '../components/ui'
+import EditProgramYear from '../components/EditProgramYear'
 import { initials } from '../lib/initials'
 import { Avatar, AvatarFallback } from '../components/ui/avatar'
 import { Button } from '../components/ui/button'
 
-// The signed-in member's own details. Name, program and year are checked by an
-// admin at approval, so they are shown here but not editable in the app.
+// The signed-in member's own details. Program and year level can be changed
+// here; the name stays as an admin approved it.
 export default function AccountPage() {
-  const { session, profile } = useAuth()
+  const { session, profile, refreshProfile } = useAuth()
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
@@ -89,7 +92,26 @@ export default function AccountPage() {
             <UserIcon className="size-[18px] text-brand" aria-hidden="true" />
             Your details
           </h2>
-          <p className="text-sm text-muted-foreground">As an admin approved them.</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground">Your name is as an admin approved it.</p>
+            {!editing && profile && (
+              <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => { setSaved(false); setEditing(true) }}>
+                <PencilSimpleIcon /> Edit program and year
+              </Button>
+            )}
+          </div>
+          {saved && <div className="mt-3"><SuccessNotice>Your program and year level are saved.</SuccessNotice></div>}
+          {editing && profile && (
+            <EditProgramYear
+              profile={profile}
+              onCancel={() => setEditing(false)}
+              onSaved={async () => {
+                await refreshProfile()
+                setEditing(false)
+                setSaved(true)
+              }}
+            />
+          )}
           <dl className="mt-4 divide-y text-sm">
             {rows.map(([label, value]) => (
               <div key={label} className="grid gap-1 py-3 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4">
@@ -100,7 +122,7 @@ export default function AccountPage() {
           </dl>
           <p className="mt-4 flex gap-2 rounded-lg bg-cream p-3 text-sm">
             <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-            To correct your name, program or year level, speak to a CampusBid admin in person.
+            To correct your name, speak to a CampusBid admin in person.
           </p>
         </div>
 
