@@ -17,7 +17,7 @@ Updated 2026-12-07. Every promised feature ran on the team's Supabase project: t
 | Incoming and outgoing request views | Done | My Requests, Requests Received, request page; live run (seller and buyer see the same meetup) | |
 | One-step setup check and development-only demo reset | Done | `npm run setup:check`, `npm run reset:demo` on the real project, `tests/setup-scripts.test.ts` | |
 | Admin approval page | Done | `src/pages/AdminApprovalsPage.tsx`; live run | |
-| My account page | Done | `src/pages/AccountPage.tsx` | Read-only by design: name and program are checked at approval |
+| My account page | Done | `src/pages/AccountPage.tsx` | Program and year level editable (2026-12-10); the name stays as an admin approved it |
 | Bidding: list an item for bids, place bids, accept the winning bid | Done | `tests/bids.test.ts` (8 tests, two-bidder race included); live run 2026-12-07 (one demo user bid, another outbid, the first saw "You have been outbid" without a reload) | Added 2026-12-07, see the decision below |
 
 Outside this release: payments and fees, chat and notifications, ratings, multiple campuses, native apps, AI recommendations, maps.

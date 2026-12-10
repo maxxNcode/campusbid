@@ -1,14 +1,10 @@
 # Known issues
 
-Open items first, then closed ones. Owners marked "proposed" are not confirmed by the team. Updated 2026-12-07.
+Open items first, then closed ones. Owners marked "proposed" are not confirmed by the team. Updated 2026-12-10.
 
 | Issue | Impact | Workaround | Owner | Next action |
 | --- | --- | --- | --- | --- |
 | No real usability session (T01 to T03) has happened | Unaided task success is not measured | None | Rene (proposed) | Run and record sessions in `docs/feedback-template.md` |
-| No password reset in the app | A member who forgets their password cannot recover it alone | An admin sets a new password in the Supabase dashboard | Team | Fine for a closed pilot; add reset by email if the pilot opens up |
-| An admin rejects an applicant without a reason field | The applicant sees "not approved" but not why | The admin tells them in person, where student status is checked anyway | Team | Add a reason if the panel asks |
-| My account page is read-only | A member cannot change their name or program | By design: these were checked at approval. An admin edits them in the dashboard | Team | None |
-| A rejected applicant cannot reapply with the same email | They must ask an admin | An admin resets the profile in the Supabase dashboard | Team | Decide whether reapplication is needed |
 | The photo bucket checks the declared file type, not the file contents | A non-image could be uploaded with an image type | Photos are shown only in `<img>` tags through short-lived signed links to approved members | Team | Revisit if photos are ever served another way |
 | Functions owned by `supabase_admin` (some extension functions) keep Supabase's default grants; the revoke migration covers functions created by `postgres` only | An extension added later may expose functions to `anon` | Check new extension functions after adding one | Team | List functions in `public` that `anon` can execute after adding an extension (query in `docs/testing.md`) |
 | An expired pending request (meetup time passed) can only be declined | The buyer must pick new times | The seller declines with a reason; the buyer can then send a new request | Team | None |
@@ -16,6 +12,8 @@ Open items first, then closed ones. Owners marked "proposed" are not confirmed b
 | Offline demo mode (`npm run demo`) copies the database rules in TypeScript, without real sign-in, locking or the photo bucket | It could drift from the migrations, and it proves nothing about Supabase | Clearly labelled banner on every page; its own unit tests | Team | Use only as a backup; never as evidence |
 | A seller can mark a request completed before the meetup time | The handover may legitimately happen early, so it is allowed | None needed | Team | None |
 | Keyword search uses `ilike` on title, description and model/edition, without an index | Fine for hundreds of listings; slower with many thousands | None needed now | Team | Add a trigram or full-text index if the pilot grows |
+| Password reset emails come from Supabase's built-in mailer | It allows about 2 emails an hour for the whole project, and Supabase documents that it delivers only to addresses in the project's team, so real members may not get the email | An admin sets a new password in the Supabase dashboard | Team | Add a custom SMTP sender (Project Settings > Auth > SMTP) before real members rely on reset |
+| A member cannot change their own name | A typo in an approved name stays until an admin fixes it | An admin edits it in the Supabase dashboard. Before approval, a rejected applicant corrects it by reapplying | Team | None: the name is what the admin matched to the student in person, so changing it would need a new review |
 | The free Supabase project pauses after a week without use | The live app cannot sign in until it wakes | Open the Supabase dashboard before a demo | Team | Part of the demo setup in `docs/demo-plan.md` |
 
 ## Closed
@@ -38,4 +36,8 @@ Open items first, then closed ones. Owners marked "proposed" are not confirmed b
 | 2026-12-07 | No backup recording of the demo existed | A video of the 1440 px live run was recorded (kept outside the repository) |
 | 2026-12-10 | The offline demo (`npm run demo`) had no bidding, so it was not a full backup if the internet failed | The demo store now copies `place_bid` and `accept_winning_bid` (same rules and messages), seeds the same bid listings as `reset:demo` (the T-square has already ended, for the accept step) and supports relist or switch to fixed price. `tests/demo-bids.test.ts` mirrors `tests/bids.test.ts` and runs in `npm run test:offline` |
 | 2026-12-07 | The app ran only on `npm run dev` | Deployed to Vercel: https://campusbid-liart.vercel.app |
+| 2026-12-10 | No password reset in the app | "Forgot password?" on sign-in sends Supabase's reset email; /reset-password sets the new password from the link. The redirect allow-list has /reset-password for the live URL and localhost |
+| 2026-12-10 | An admin rejected an applicant without a reason | Reject asks for a reason (3 to 500 characters, required by `review_account()`); the applicant sees it on the not-approved screen. Only the applicant and admins can read it (migration `20261210090000`) |
+| 2026-12-10 | A rejected applicant could not reapply | The not-approved screen has an "Apply again" form; `reapply_account()` allows only rejected to pending on the caller's own row and clears the old review (migration `20261210091000`) |
+| 2026-12-10 | My account was read-only | An approved member edits program and year level through `update_my_profile()`; the name stays locked (see the open row). Direct profile updates from the browser are now refused entirely (migration `20261210092000`) |
 | 2026-12-07 | Seeded sold items had their request, accept and handover times out of order | The seed dates them in order (af86eeb) |

@@ -53,7 +53,9 @@ What works now:
 
 - Registration, sign in and sign out with email and password (Supabase Auth).
 - New accounts start as pending. Pending and rejected users see a status page and cannot browse.
-- An admin-only page lists pending applicants and approves or rejects them, recording who reviewed and when.
+- An admin-only page lists pending applicants and approves or rejects them, recording who reviewed and when. A rejection needs a reason, which the applicant sees; a rejected applicant can correct their details and apply again.
+- Password reset by email ("Forgot password?" on sign-in, Supabase's built-in mailer, about 2 emails an hour; see `docs/known-issues.md`).
+- My account: an approved member can change program and year level. The name stays as an admin approved it.
 - Database tables, Row Level Security and the admin review function (`supabase/migrations/`).
 - Approved members can list an item with a photo, price in pesos, condition, known defects, model or edition and included or missing parts, and edit it while it is available.
 - Browse: keyword search, category and program filters, newest first, 12 per page, with empty states. Only available items show unless "Also show reserved items" is ticked.
@@ -165,7 +167,7 @@ Demo flow (the five-minute script is in `docs/demo-plan.md`): a seller lists an 
 
 ## Known limitations
 
-See `docs/known-issues.md`. The seed, the 51 integration tests (including the two-buyer race) and the two-session main flow passed on the team's Supabase project on 2026-12-02, and the full flow passed on the live app on 2026-12-07; screenshots are in `docs/screenshots/`. There is no password reset (an admin resets a password in the Supabase dashboard), the My account page is read-only, and a rejection has no reason field.
+See `docs/known-issues.md`. The seed, the 51 integration tests (including the two-buyer race) and the two-session main flow passed on the team's Supabase project on 2026-12-02, and the full flow passed on the live app on 2026-12-07; screenshots are in `docs/screenshots/`. Password reset uses Supabase's built-in mailer, which is rate-limited and not meant for real members' inboxes; add a custom SMTP sender before relying on it. Members cannot change their own name.
 
 ## Deployment
 

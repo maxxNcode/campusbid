@@ -173,3 +173,12 @@ The two-session main flow (sell, search, request, accept, hand over) ran on the 
 - `src/lib/programs.ts` now lists the university's undergraduate programs; sources are in `docs/uc-main-programs.md`. Existing demo accounts keep valid programs.
 - There are eight categories now, all added through the seed's slug upsert, with no migration.
 - "A student project, not an official university service." was removed from the app. The footers show a BETA badge instead; the sign-in and register screens show neither. The orange accent bar, the faded logo watermark, the floating "Request pending" card and the orange arc on the landing page were removed.
+
+## 2026-12-10, account self-service
+
+- Student request: close the account items in `docs/known-issues.md`.
+- Password reset by email: "Forgot password?" on sign-in opens /forgot-password, which calls `resetPasswordForEmail` with a redirect to /reset-password; that page sets the new password with `updateUser` once the link has signed the user in. Both URLs (live and localhost) are on the Supabase Auth redirect allow-list. The built-in mailer allows about 2 emails an hour.
+- Reject with a reason: migration `20261210090000_add_rejection_reason` adds `profiles.rejection_reason` and a third argument to `review_account()`, required for a rejection. The admin types it in a dialog; the applicant sees it on the not-approved screen.
+- Reapply: migration `20261210091000_let_rejected_applicants_reapply` adds `reapply_account()` (rejected to pending, own row only, clears the reviewer, time and reason). The not-approved screen has an "Apply again" form.
+- Edit my profile: migration `20261210092000_let_members_edit_program_and_year` adds `update_my_profile()` for approved members (program and year level). Decision: the name stays locked because it is what an admin matched to the student in person; students do shift programs and move up a year, which does not change who they are. Direct profile updates from the browser are revoked, so every profile change now goes through a checked function.
+- Tests: `tests/profile-changes.test.ts` (18 tests on the real project) and 18 new offline checks: reasons required and visible only to the applicant and admins, reapply only from rejected, no escalation of name, status or admin flag.
