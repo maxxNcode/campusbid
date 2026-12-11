@@ -41,3 +41,5 @@ Open items first, then closed ones. Owners marked "proposed" are not confirmed b
 | 2026-12-10 | A rejected applicant could not reapply | The not-approved screen has an "Apply again" form; `reapply_account()` allows only rejected to pending on the caller's own row and clears the old review (migration `20261210091000`) |
 | 2026-12-10 | My account was read-only | An approved member edits program and year level through `update_my_profile()`; the name stays locked (see the open row). Direct profile updates from the browser are now refused entirely (migration `20261210092000`) |
 | 2026-12-07 | Seeded sold items had their request, accept and handover times out of order | The seed dates them in order (af86eeb) |
+
+- 2026-12-11: chat was out of scope in the handoff. The student added it (see `docs/scope.md`). Limits: plain text only, no photos, no push or email notifications (the unread badges show inside the app), and a chat is read-only once the request is completed, cancelled or declined.

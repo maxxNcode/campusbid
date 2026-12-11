@@ -167,6 +167,8 @@ Demo flow (the five-minute script is in `docs/demo-plan.md`): a seller lists an 
 
 ## Known limitations
 
+- Chat (added 2026-12-11) is plain text between the buyer and seller of an accepted request. There are no push or email notifications; unread badges show inside the app. A chat becomes read-only when the request is completed, cancelled or declined.
+
 See `docs/known-issues.md`. The seed, the 51 integration tests (including the two-buyer race) and the two-session main flow passed on the team's Supabase project on 2026-12-02, and the full flow passed on the live app on 2026-12-07; screenshots are in `docs/screenshots/`. Password reset uses Supabase's built-in mailer, which is rate-limited and not meant for real members' inboxes; add a custom SMTP sender before relying on it. Members cannot change their own name.
 
 ## Deployment
