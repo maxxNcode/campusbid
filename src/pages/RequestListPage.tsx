@@ -7,9 +7,10 @@ import { formatPeso } from '../lib/listing-rules'
 import { fetchMemberNames, signedPhotoUrls } from '../lib/listings'
 import ListingPhoto from '../components/ListingPhoto'
 import { cn } from '@/lib/utils'
-import { CalendarDotsIcon, CaretRightIcon, CheckCircleIcon, ClockIcon, HandshakeIcon, MapPinIcon, PaperPlaneTiltIcon, TrayIcon } from '@phosphor-icons/react'
+import { CalendarDotsIcon, CaretRightIcon, ChatCircleDotsIcon, CheckCircleIcon, ClockIcon, HandshakeIcon, MapPinIcon, PaperPlaneTiltIcon, TrayIcon } from '@phosphor-icons/react'
 
 import { fetchMyRequests, fetchRequestsReceived } from '../lib/requests'
+import { fetchUnreadCounts, watchUnread } from '../lib/chat'
 import { REQUEST_STATUS_LABELS, type RequestStatus } from '../lib/request-rules'
 import { EmptyState, ErrorNotice, Loading, Outcome, PageHeader, RequestStatusBadge, StatTile, pillTabsList, pillTabsTrigger } from '../components/ui'
 import { Button } from '../components/ui/button'
@@ -49,6 +50,26 @@ export default function RequestListPage({ role }: Props) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
   const [filter, setFilter] = useState<RequestStatus | 'all'>('all')
   const [outcome, setOutcome] = useState<{ ok: boolean; message: string } | null>(null)
+  const [unread, setUnread] = useState<Map<number, number>>(new Map())
+
+  // Unread chat messages per request, kept current while the page is open.
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    const count = () => {
+      fetchUnreadCounts()
+        .then(({ byRequest }) => {
+          if (!cancelled) setUnread(byRequest)
+        })
+        .catch(() => undefined)
+    }
+    count()
+    const stop = watchUnread(count)
+    return () => {
+      cancelled = true
+      stop()
+    }
+  }, [userId])
 
   useEffect(() => {
     let cancelled = false
@@ -101,6 +122,7 @@ export default function RequestListPage({ role }: Props) {
         const itemTitle = listing?.title ?? 'An item'
         const other = role === 'seller' ? names.get(request.buyer_id) : listing ? names.get(listing.seller_id) : undefined
         const needsAnswer = role === 'seller' && request.status === 'pending'
+        const unreadHere = unread.get(request.id) ?? 0
         return (
           <li key={request.id} className={cn('relative p-4 transition-colors hover:bg-background sm:p-5', needsAnswer && 'bg-spark-soft/40')}>
             <div className="flex gap-4">
@@ -119,7 +141,19 @@ export default function RequestListPage({ role }: Props) {
                       {itemTitle}
                     </Link>
                   </h2>
-                  <RequestStatusBadge status={request.status} />
+                  <span className="flex items-center gap-1.5">
+                    {unreadHere > 0 && (
+                      <Link
+                        to={`/requests/${request.id}#chat`}
+                        className="badge gap-1 border-0 bg-primary font-semibold text-primary-content"
+                      >
+                        <ChatCircleDotsIcon className="size-3.5" weight="fill" aria-hidden="true" />
+                        {unreadHere} new
+                        <span className="sr-only"> {unreadHere === 1 ? 'message' : 'messages'} about {itemTitle}</span>
+                      </Link>
+                    )}
+                    <RequestStatusBadge status={request.status} />
+                  </span>
                 </div>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {role === 'seller' ? 'From ' : 'Seller: '}
@@ -143,12 +177,21 @@ export default function RequestListPage({ role }: Props) {
                     {request.closed_reason}
                   </p>
                 )}
-                <Button asChild variant="link" className="mt-1 h-auto p-0">
-                  <Link to={`/requests/${request.id}`}>
-                    Open request and timeline<span className="sr-only"> for {itemTitle}</span>
-                    <CaretRightIcon />
-                  </Link>
-                </Button>
+                <div className="mt-1 flex flex-wrap gap-x-5">
+                  <Button asChild variant="link" className="h-auto p-0">
+                    <Link to={`/requests/${request.id}`}>
+                      Open request and timeline<span className="sr-only"> for {itemTitle}</span>
+                      <CaretRightIcon />
+                    </Link>
+                  </Button>
+                  {request.accepted_at && (
+                    <Button asChild variant="link" className="h-auto p-0">
+                      <Link to={`/requests/${request.id}#chat`}>
+                        <ChatCircleDotsIcon /> Chat<span className="sr-only"> about {itemTitle}</span>
+                      </Link>
+                    </Button>
+                  )}
+                </div>
                 <RequestActions request={request} role={role} itemTitle={itemTitle} onDone={handleDone} />
               </div>
             </div>

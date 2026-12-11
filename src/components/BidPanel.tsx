@@ -227,7 +227,7 @@ function OwnerClose({ listing, ended, winnerName }: { listing: Listing; ended: b
     setSending(true)
     try {
       const request = await acceptWinningBid(listing.id, place, iso)
-      navigate(`/requests/${request.id}`)
+      navigate(`/requests/${request.id}#chat`)
     } catch (caught) {
       setFormError(requestErrorMessage(caught as { code?: string; message: string }))
       setSending(false)

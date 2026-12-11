@@ -42,6 +42,24 @@ export async function fetchMyRequestForListing(listingId: number, buyerId: strin
   return data
 }
 
+// The seller's accepted or completed request on one of their listings (the
+// one with the open chat), or null.
+export async function fetchDealRequestForListing(listingId: number): Promise<PurchaseRequest | null> {
+  if (demoMode) {
+    const { requests } = demo.fetchRequestsReceived()
+    return requests.find((request) => request.listing_id === listingId && (request.status === 'accepted' || request.status === 'completed')) ?? null
+  }
+  const { data, error } = await supabase
+    .from('purchase_requests')
+    .select('*')
+    .eq('listing_id', listingId)
+    .in('status', ['accepted', 'completed'])
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  return data
+}
+
 export async function fetchRequest(id: number): Promise<PurchaseRequest | null> {
   if (demoMode) return demo.fetchRequest(id)
   const { data, error } = await supabase.from('purchase_requests').select('*').eq('id', id).maybeSingle()

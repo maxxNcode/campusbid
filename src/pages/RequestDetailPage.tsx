@@ -8,6 +8,7 @@ import { formatManilaDateTime } from '../lib/format'
 import { formatPeso } from '../lib/listing-rules'
 import { fetchListing, fetchMemberNames, signedPhotoUrls } from '../lib/listings'
 import RequestActions from '../components/RequestActions'
+import ChatPanel from '../components/ChatPanel'
 import { fetchRequest } from '../lib/requests'
 import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, Outcome, RequestStatusBadge, SuccessNotice } from '../components/ui'
 import ListingPhoto from '../components/ListingPhoto'
@@ -81,6 +82,12 @@ export default function RequestDetailPage() {
     setState(next)
     setOutcome(result)
   }
+
+  // Links to /requests/:id#chat land on the chat once the page has loaded.
+  const ready = state.kind === 'ready'
+  useEffect(() => {
+    if (ready && location.hash === '#chat') document.getElementById('chat')?.scrollIntoView({ block: 'start' })
+  }, [ready, location.hash])
 
   if (state.kind === 'loading') return <Loading>Loading the request…</Loading>
   if (state.kind === 'error') return <ErrorNotice>Could not load this request. Check your connection and reload.</ErrorNotice>
@@ -179,6 +186,8 @@ export default function RequestDetailPage() {
               Payment and handover happen in person, outside CampusBid. Inspect the item before you pay.
             </p>
           </section>
+
+          <ChatPanel key={request.id} request={request} userId={userId} otherName={otherName} />
 
           <section className="surface rounded-2xl p-5 sm:p-6" aria-labelledby="request-details-heading">
             <h2 id="request-details-heading" className="text-lg font-semibold">

@@ -6,7 +6,7 @@ import { useAuth } from '../lib/auth-context'
 import { formatManilaDateTime } from '../lib/format'
 import { CONDITION_LABELS, LISTING_STATUS_LABELS, formatPeso } from '../lib/listing-rules'
 import { fetchCategories, fetchListing, fetchMemberNames, signedPhotoUrls } from '../lib/listings'
-import { fetchMyRequestForListing } from '../lib/requests'
+import { fetchDealRequestForListing, fetchMyRequestForListing } from '../lib/requests'
 import { REQUEST_STATUS_LABELS } from '../lib/request-rules'
 import { EmptyState, ErrorNotice, ListingStatusBadge, Loading, RequestStatusBadge, SuccessNotice } from '../components/ui'
 import ListingPhoto from '../components/ListingPhoto'
@@ -31,6 +31,8 @@ type Details = {
   sellerName: string
   photoUrl?: string
   myRequest: PurchaseRequest | null
+  // For the seller: the accepted or completed request, which has the chat.
+  dealRequest: PurchaseRequest | null
 }
 
 type LoadState = { kind: 'loading' } | { kind: 'missing' } | { kind: 'error' } | { kind: 'ready'; details: Details }
@@ -53,11 +55,13 @@ export default function ListingDetailsPage() {
           return
         }
         const userId = session?.user.id
-        const [categories, names, urls, myRequest] = await Promise.all([
+        const isSeller = Boolean(userId) && listing.seller_id === userId
+        const [categories, names, urls, myRequest, dealRequest] = await Promise.all([
           fetchCategories(),
           fetchMemberNames([listing.seller_id]),
           signedPhotoUrls(listing.photo_path ? [listing.photo_path] : []),
           userId && listing.seller_id !== userId ? fetchMyRequestForListing(listing.id, userId) : Promise.resolve(null),
+          isSeller && listing.status !== 'active' ? fetchDealRequestForListing(listing.id).catch(() => null) : Promise.resolve(null),
         ])
         if (cancelled) return
         setState({
@@ -68,6 +72,7 @@ export default function ListingDetailsPage() {
             sellerName: names.get(listing.seller_id) ?? 'A CampusBid member',
             photoUrl: listing.photo_path ? urls.get(listing.photo_path) : undefined,
             myRequest,
+            dealRequest,
           },
         })
       } catch {
@@ -99,7 +104,7 @@ export default function ListingDetailsPage() {
     )
   }
 
-  const { listing, categoryName, sellerName, photoUrl, myRequest } = state.details
+  const { listing, categoryName, sellerName, photoUrl, myRequest, dealRequest } = state.details
   const isOwner = listing.seller_id === session?.user.id
   const defects = listing.known_defects.trim()
   // "None" or "None known" is the seller saying there are no defects, so it is shown in green.
@@ -170,9 +175,27 @@ export default function ListingDetailsPage() {
                 {myRequest && (
                   <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
                     <p className="font-semibold">You won this item.</p>
-                    <Link className="font-medium underline underline-offset-4" to={`/requests/${myRequest.id}`}>
-                      View the meetup and handover
-                    </Link>
+                    <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      <Link className="font-medium underline underline-offset-4" to={`/requests/${myRequest.id}#chat`}>
+                        Chat with the seller
+                      </Link>
+                      <Link className="font-medium underline underline-offset-4" to={`/requests/${myRequest.id}`}>
+                        View the meetup and handover
+                      </Link>
+                    </p>
+                  </div>
+                )}
+                {dealRequest && (
+                  <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-950">
+                    <p className="font-semibold">You accepted the winning bid.</p>
+                    <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      <Link className="font-medium underline underline-offset-4" to={`/requests/${dealRequest.id}#chat`}>
+                        Chat with the buyer
+                      </Link>
+                      <Link className="font-medium underline underline-offset-4" to={`/requests/${dealRequest.id}`}>
+                        View the meetup and handover
+                      </Link>
+                    </p>
                   </div>
                 )}
                 {isOwner && listing.status === 'active' && listing.bid_count === 0 && (
@@ -210,7 +233,14 @@ export default function ListingDetailsPage() {
                       </Button>
                     </div>
                   ) : (
-                    <p className="text-sm text-muted-foreground">Only available listings can be edited.</p>
+                    <>
+                      <p className="text-sm text-muted-foreground">Only available listings can be edited.</p>
+                      {dealRequest && (
+                        <Button asChild className="h-10 w-full rounded-full">
+                          <Link to={`/requests/${dealRequest.id}#chat`}>Chat with the buyer</Link>
+                        </Button>
+                      )}
+                    </>
                   )}
                 </div>
               ) : myRequest && (myRequest.status === 'pending' || myRequest.status === 'accepted' || listing.status !== 'active') ? (
@@ -222,6 +252,11 @@ export default function ListingDetailsPage() {
                   <Button asChild className="h-10 w-full rounded-full">
                     <Link to={`/requests/${myRequest.id}`}>View your request</Link>
                   </Button>
+                  {myRequest.accepted_at && (
+                    <Button asChild variant="outline" className="h-10 w-full rounded-full">
+                      <Link to={`/requests/${myRequest.id}#chat`}>Chat with the seller</Link>
+                    </Button>
+                  )}
                 </div>
               ) : listing.status === 'active' ? (
                 <div className="space-y-3">

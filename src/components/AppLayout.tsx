@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
   CaretUpDownIcon,
+  ChatCircleDotsIcon,
   ChartPieSliceIcon,
   ListIcon,
   MagnifyingGlassIcon,
@@ -20,11 +21,37 @@ import {
 import { useAuth } from '../lib/auth-context'
 import { fetchPendingAccounts, signOut } from '../lib/accounts'
 import { fetchRequestsReceived } from '../lib/requests'
+import { fetchUnreadCounts, watchUnread } from '../lib/chat'
 import { cn } from '@/lib/utils'
 import { Wordmark } from './ui'
 import { initials } from '../lib/initials'
 
-type NavItem = { to: string; label: string; icon: Icon; end?: boolean; count?: number; countLabel?: string }
+type NavItem = { to: string; label: string; icon: Icon; end?: boolean; count?: number; countLabel?: string; unread?: number }
+
+// Unread chat messages, as buyer and as seller. Counted again on every page
+// change, when a message arrives live and when a chat is read.
+function useUnreadChat(userId: string | undefined) {
+  const location = useLocation()
+  const [unread, setUnread] = useState({ asBuyer: 0, asSeller: 0 })
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    if (!userId) return
+    return watchUnread(() => setTick((value) => value + 1))
+  }, [userId])
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    fetchUnreadCounts()
+      .then(({ asBuyer, asSeller }) => {
+        if (!cancelled) setUnread({ asBuyer, asSeller })
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [userId, location.pathname, tick])
+  return unread
+}
 
 // Real counts for the nav: requests waiting for this seller's answer, and
 // accounts waiting for an admin. Refreshed whenever the page changes.
@@ -64,6 +91,8 @@ export default function AppLayout() {
   const name = profile?.full_name ?? ''
   const isAdmin = profile?.is_admin === true
   const counts = useNavCounts(session?.user.id, isAdmin)
+  const unread = useUnreadChat(session?.user.id)
+  const unreadTotal = unread.asBuyer + unread.asSeller
 
   const market: NavItem[] = [
     { to: '/dashboard', label: 'Overview', icon: ChartPieSliceIcon },
@@ -77,9 +106,10 @@ export default function AppLayout() {
       icon: TrayIcon,
       count: counts.received,
       countLabel: 'waiting for your answer',
+      unread: unread.asSeller,
     },
   ]
-  const buying: NavItem[] = [{ to: '/my-requests', label: 'My requests', icon: PaperPlaneTiltIcon }]
+  const buying: NavItem[] = [{ to: '/my-requests', label: 'My requests', icon: PaperPlaneTiltIcon, unread: unread.asBuyer }]
   const admin: NavItem[] = isAdmin
     ? [{ to: '/admin/approvals', label: 'Approvals', icon: ShieldCheckIcon, count: counts.approvals, countLabel: 'accounts waiting' }]
     : []
@@ -120,7 +150,12 @@ export default function AppLayout() {
       <div className="drawer-content flex min-h-svh min-w-0 flex-col">
         <header className="sticky top-0 z-30 border-b border-base-300 bg-base-100/90 backdrop-blur">
           <div className="navbar mx-auto min-h-16 max-w-7xl gap-3 px-4 sm:px-6">
-            <label htmlFor="cb-drawer" className="btn btn-square btn-ghost lg:hidden" aria-label="Open menu">
+            <label
+              htmlFor="cb-drawer"
+              className="btn indicator btn-square btn-ghost lg:hidden"
+              aria-label={unreadTotal > 0 ? `Open menu, ${unreadTotal} unread messages` : 'Open menu'}
+            >
+              {unreadTotal > 0 && <span className="indicator-item badge badge-xs border-0 bg-spark-ink px-1 font-bold text-white">{unreadTotal}</span>}
               <ListIcon className="size-5.5" />
             </label>
             <Link to="/dashboard" aria-label="CampusBid, go to your overview" className="shrink-0 rounded-lg lg:hidden">
@@ -240,7 +275,12 @@ function SideMenu({ title, items }: { title: string; items: NavItem[] }) {
               <>
                 <item.icon className="size-5" weight={isActive ? 'fill' : 'regular'} aria-hidden="true" />
                 {item.label}
-                {item.count ? <CountBadge count={item.count} label={item.countLabel} className="ml-auto" /> : null}
+                {item.unread || item.count ? (
+                  <span className="ml-auto flex items-center gap-1">
+                    {item.unread ? <UnreadBadge count={item.unread} /> : null}
+                    {item.count ? <CountBadge count={item.count} label={item.countLabel} /> : null}
+                  </span>
+                ) : null}
               </>
             )}
           </NavLink>
@@ -255,6 +295,16 @@ function CountBadge({ count, label, className }: { count: number; label?: string
     <span className={cn('badge badge-sm border-0 bg-spark-ink font-bold text-white tabular-nums', className)}>
       {count}
       {label && <span className="sr-only"> {label}</span>}
+    </span>
+  )
+}
+
+function UnreadBadge({ count }: { count: number }) {
+  return (
+    <span className="badge badge-sm gap-0.5 border-0 bg-primary px-1.5 font-bold text-primary-content tabular-nums">
+      <ChatCircleDotsIcon className="size-3.5" weight="fill" aria-hidden="true" />
+      {count}
+      <span className="sr-only"> unread {count === 1 ? 'message' : 'messages'}</span>
     </span>
   )
 }
