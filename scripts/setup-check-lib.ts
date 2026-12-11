@@ -6,7 +6,7 @@
 
 export type CheckResult = { name: string; ok: boolean; detail: string }
 
-export const EXPECTED_TABLES = ['profiles', 'categories', 'listings', 'purchase_requests', 'meetup_places', 'bids']
+export const EXPECTED_TABLES = ['profiles', 'categories', 'listings', 'purchase_requests', 'meetup_places', 'bids', 'messages']
 
 // Every function the app calls, with arguments that match no real row. A
 // function that exists answers with its own error ("not found", "not approved");
@@ -30,6 +30,10 @@ export const EXPECTED_FUNCTIONS: Record<string, Record<string, unknown>> = {
   accept_winning_bid: { target_listing_id: -1, place: 'setup-check', meetup_time: '2000-01-01T00:00:00Z' },
   reapply_account: { new_full_name: 'setup-check', new_program: 'setup-check', new_year_level: 1 },
   update_my_profile: { new_program: 'setup-check', new_year_level: 1 },
+  send_message: { target_request_id: -1, message_body: 'setup-check' },
+  mark_messages_read: { target_request_id: -1 },
+  unread_message_counts: {},
+  is_request_party: { target_request_id: -1 },
 }
 
 export const PHOTO_BUCKET = 'listing-photos'

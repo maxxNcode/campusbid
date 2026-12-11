@@ -42,6 +42,34 @@ export type Database = {
         }
         Relationships: []
       }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+          read_at: string | null
+          request_id: number
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: never
+          read_at?: string | null
+          request_id: number
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: never
+          read_at?: string | null
+          request_id?: number
+          sender_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -294,6 +322,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      send_message: {
+        Args: { target_request_id: number; message_body: string }
+        Returns: {
+          body: string
+          created_at: string
+          id: number
+          read_at: string | null
+          request_id: number
+          sender_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "messages"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      mark_messages_read: {
+        Args: { target_request_id: number }
+        Returns: number
+      }
+      unread_message_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: { request_id: number; unread: number; as_buyer: boolean }[]
+      }
+      is_request_party: {
+        Args: { target_request_id: number }
+        Returns: boolean
+      }
       place_bid: {
         Args: { target_listing_id: number; bid_amount: number }
         Returns: {
@@ -768,3 +825,4 @@ export type ApprovalStatus = PublicSchema['Enums']['approval_status']
 export type PendingAccount = PublicSchema['Functions']['pending_accounts']['Returns'][number]
 export type Bid = PublicSchema['Tables']['bids']['Row']
 export type SaleMode = PublicSchema['Enums']['sale_mode']
+export type Message = PublicSchema['Tables']['messages']['Row']
