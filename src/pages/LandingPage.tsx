@@ -202,8 +202,7 @@ export default function LandingPage() {
           <ul className="mx-auto mt-14 grid max-w-6xl gap-10 md:grid-cols-3 md:gap-8">
             {TRUST.map(([title, body], i) => (
               <li key={title} data-reveal style={{ transitionDelay: `${i * 90}ms` }} className="text-center md:text-left">
-                <span className="mx-auto block h-1 w-10 rounded-full bg-[#F07A26] md:mx-0" aria-hidden="true" />
-                <h3 className="font-display mt-5 text-xl font-bold tracking-tight">{title}</h3>
+                <h3 className="font-display text-xl font-bold tracking-tight">{title}</h3>
                 <p className="mt-2 leading-relaxed text-[#3E4A48]">{body}</p>
               </li>
             ))}
