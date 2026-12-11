@@ -15,12 +15,13 @@ import type {
   Category,
   Listing,
   MeetupPlace,
+  Message,
   PendingAccount,
   Profile,
   PurchaseRequest,
 } from '../../types/database.ts'
 
-export const DEMO_DATA_VERSION = 3
+export const DEMO_DATA_VERSION = 4
 
 export type DemoData = {
   version: number
@@ -31,6 +32,7 @@ export type DemoData = {
   listings: Listing[]
   requests: PurchaseRequest[]
   bids: Bid[]
+  messages: Message[]
   photos: Record<string, string> // uploaded photo path -> data URL
   nextId: number
 }
@@ -91,6 +93,7 @@ export function seedDemoData(now: Date = new Date()): DemoData {
     listings: [],
     requests: [],
     bids: [],
+    messages: [],
     photos: {},
     nextId: 0,
   }
@@ -771,4 +774,73 @@ export function demoAcceptWinningBid(
   listing.status = 'reserved'
   listing.updated_at = now.toISOString()
   return { ...request }
+}
+
+// ---- chat (send_message, mark_messages_read, unread_message_counts) --------
+
+export const MAX_MESSAGE_LENGTH = 1000
+export const MESSAGES_PER_MINUTE = 20
+
+function chatRequest(data: DemoData, me: string | null, requestId: number): PurchaseRequest {
+  const request = data.requests.find((candidate) => candidate.id === requestId)
+  if (!request || !canSeeRequest(data, me, request)) {
+    throw new DemoError('This chat was not found, or it is not yours.', '42501')
+  }
+  return request
+}
+
+export function demoMessages(data: DemoData, me: string | null, requestId: number): Message[] {
+  const request = data.requests.find((candidate) => candidate.id === requestId)
+  if (!request || !canSeeRequest(data, me, request)) return []
+  return data.messages.filter((message) => message.request_id === requestId).map((message) => ({ ...message }))
+}
+
+export function demoSendMessage(data: DemoData, me: string | null, requestId: number, body: string, now: Date = new Date()): Message {
+  if (!isApproved(data, me)) throw new DemoError('Only approved members can send messages.', '42501')
+  const request = chatRequest(data, me, requestId)
+  if (request.status !== 'accepted') {
+    if (request.status === 'pending') throw new DemoError('The chat opens when the seller accepts the request.')
+    throw new DemoError(`This request is ${request.status}, so the chat is read-only now.`)
+  }
+  const clean = (body ?? '').trim()
+  if (clean === '') throw new DemoError('Write a message first.')
+  if (clean.length > MAX_MESSAGE_LENGTH) throw new DemoError('Keep a message under 1000 characters.')
+  const minuteAgo = now.getTime() - 60 * 1000
+  const recent = data.messages.filter((message) => message.sender_id === me && new Date(message.created_at).getTime() > minuteAgo)
+  if (recent.length >= MESSAGES_PER_MINUTE) throw new DemoError('You are sending messages too fast. Wait a minute and try again.')
+  const message: Message = {
+    id: nextId(data),
+    request_id: request.id,
+    sender_id: me!,
+    body: clean,
+    created_at: now.toISOString(),
+    read_at: null,
+  }
+  data.messages.push(message)
+  return { ...message }
+}
+
+export function demoMarkMessagesRead(data: DemoData, me: string | null, requestId: number, now: Date = new Date()): number {
+  chatRequest(data, me, requestId)
+  let marked = 0
+  for (const message of data.messages) {
+    if (message.request_id === requestId && message.sender_id !== me && message.read_at === null) {
+      message.read_at = now.toISOString()
+      marked += 1
+    }
+  }
+  return marked
+}
+
+export function demoUnreadCounts(data: DemoData, me: string | null): { request_id: number; unread: number; as_buyer: boolean }[] {
+  const counts = new Map<number, { request_id: number; unread: number; as_buyer: boolean }>()
+  for (const message of data.messages) {
+    if (message.read_at !== null || message.sender_id === me) continue
+    const request = data.requests.find((candidate) => candidate.id === message.request_id)
+    if (!request || !canSeeRequest(data, me, request)) continue
+    const row = counts.get(request.id) ?? { request_id: request.id, unread: 0, as_buyer: request.buyer_id === me }
+    row.unread += 1
+    counts.set(request.id, row)
+  }
+  return [...counts.values()]
 }

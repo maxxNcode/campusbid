@@ -59,10 +59,29 @@ function change<T>(run: (data: DemoData) => T): T {
   try {
     const result = run(data)
     save(data)
+    window.dispatchEvent(new Event(LOCAL_CHANGE_EVENT))
     return result
   } catch (error) {
     cache = null
     throw error
+  }
+}
+
+const LOCAL_CHANGE_EVENT = 'campusbid-demo-changed'
+
+// Runs onChange after this tab or another tab of the browser changed the data
+// (the chat uses it to show new messages live). Returns a stop function.
+export function onDemoDataChange(onChange: () => void): () => void {
+  const fromOtherTab = (event: StorageEvent) => {
+    if (event.key !== DATA_KEY) return
+    cache = null
+    onChange()
+  }
+  window.addEventListener('storage', fromOtherTab)
+  window.addEventListener(LOCAL_CHANGE_EVENT, onChange)
+  return () => {
+    window.removeEventListener('storage', fromOtherTab)
+    window.removeEventListener(LOCAL_CHANGE_EVENT, onChange)
   }
 }
 
@@ -201,6 +220,11 @@ export const demo = {
   placeBid: (listingId: number, amount: number) => change((data) => store.demoPlaceBid(data, me(), listingId, amount)),
   acceptWinningBid: (listingId: number, place: string, meetupIso: string) =>
     change((data) => store.demoAcceptWinningBid(data, me(), listingId, place, meetupIso)),
+
+  fetchMessages: (requestId: number) => store.demoMessages(load(), me(), requestId),
+  sendMessage: (requestId: number, body: string) => change((data) => store.demoSendMessage(data, me(), requestId, body)),
+  markMessagesRead: (requestId: number) => change((data) => store.demoMarkMessagesRead(data, me(), requestId)),
+  unreadMessageCounts: () => store.demoUnreadCounts(load(), me()),
 }
 
 // Uploaded photos are kept as data URLs. They are scaled down to at most
